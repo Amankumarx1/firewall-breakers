@@ -38,6 +38,9 @@ func _ready() -> void:
 	)
 	confirm_no_btn.pressed.connect(_cancel_confirm)
 	confirm_yes_btn.pressed.connect(_confirm_yes)
+	var nm_p: Node = get_node_or_null("/root/NetworkManager")
+	if nm_p != null and bool(nm_p.call("is_multiplayer")) and restart_btn != null:
+		restart_btn.disabled = true
 	resume_btn.grab_focus()
 
 
@@ -64,8 +67,16 @@ func _confirm_yes() -> void:
 		Events.request_restart_wave.emit()
 	elif _pending_action == "exit_room":
 		AudioManager.play_music("build_loop")
-		UIManager.change_scene("res://scenes/ui/screens/map_select.tscn")
+		var nm_ex: Node = get_node_or_null("/root/NetworkManager")
+		if nm_ex != null and bool(nm_ex.call("is_multiplayer")):
+			nm_ex.call("end_match_cleanup")
+			UIManager.change_scene("res://scenes/ui/screens/multiplayer_lobby.tscn")
+		else:
+			UIManager.change_scene("res://scenes/ui/screens/map_select.tscn")
 	elif _pending_action == "quit_game":
+		var nm_q: Node = get_node_or_null("/root/NetworkManager")
+		if nm_q != null:
+			nm_q.call("end_match_cleanup")
 		if GameState.is_web():
 			AudioManager.play_music("build_loop")
 			UIManager.change_scene("res://scenes/ui/screens/title_screen.tscn")

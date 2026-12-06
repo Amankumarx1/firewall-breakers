@@ -3,7 +3,7 @@ extends Button
 
 ## Prominent primary mode navigation card/button with distinct Purple (Campaign) or Blue (Defence) theme.
 
-@export_enum("purple", "blue") var theme_variant: String = "blue"
+@export_enum("purple", "blue", "teal") var theme_variant: String = "blue"
 @export var title_text: String = "MODE"
 @export var subtitle_text: String = ""
 @export var icon_texture: Texture2D = null
@@ -48,11 +48,12 @@ func set_compact(is_compact: bool) -> void:
 
 func _apply_variant_style() -> void:
 	var is_purple: bool = (theme_variant == "purple")
-	var bg_n: Color = Color("#241447") if is_purple else Color("#113D7C")
-	var bg_h: Color = Color("#341E63") if is_purple else Color("#1764C5")
-	var bg_p: Color = Color("#1B0E36") if is_purple else Color("#0D2F60")
-	var bd_n: Color = UITokens.NEON_PURPLE if is_purple else UITokens.BLUE_PRIMARY
-	var bd_h: Color = Color("#D6ACFF") if is_purple else UITokens.BLUE_LIGHT
+	var is_teal: bool = (theme_variant == "teal")
+	var bg_n: Color = Color("#241447") if is_purple else (Color("#09353E") if is_teal else Color("#113D7C"))
+	var bg_h: Color = Color("#341E63") if is_purple else (Color("#0F515E") if is_teal else Color("#1764C5"))
+	var bg_p: Color = Color("#1B0E36") if is_purple else (Color("#06252B") if is_teal else Color("#0D2F60"))
+	var bd_n: Color = UITokens.NEON_PURPLE if is_purple else (UITokens.BRIGHT_TEAL if is_teal else UITokens.BLUE_PRIMARY)
+	var bd_h: Color = Color("#D6ACFF") if is_purple else (Color("#64F3DF") if is_teal else UITokens.BLUE_LIGHT)
 	if accent_strip != null:
 		accent_strip.color = bd_n
 	add_theme_stylebox_override("normal", UITokens.make_panel_box(bg_n, bd_n, 2, 4, 0.0, 0.0))
@@ -62,4 +63,4 @@ func _apply_variant_style() -> void:
 	if title_lbl != null:
 		title_lbl.add_theme_color_override("font_color", UITokens.PRIMARY_TEXT)
 	if sub_lbl != null:
-		sub_lbl.add_theme_color_override("font_color", Color("#CBB2FF") if is_purple else UITokens.BLUE_LIGHT)
+		sub_lbl.add_theme_color_override("font_color", Color("#CBB2FF") if is_purple else (Color("#7CF7E4") if is_teal else UITokens.BLUE_LIGHT))

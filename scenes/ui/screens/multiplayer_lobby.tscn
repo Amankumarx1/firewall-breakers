@@ -1,0 +1,276 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/multiplayer_lobby.gd" id="1_mplobby"]
+
+[node name="MultiplayerLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mplobby")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196078, 0.0431373, 0.0862745, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleCol" type="VBoxContainer" parent="Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Margin/VBox/Header/TitleCol"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(0, 0.74902, 0.65098, 1)
+theme_override_font_sizes/font_size = 20
+text = "MULTIPLAYER OPERATIONS"
+
+[node name="Sub" type="Label" parent="Margin/VBox/Header/TitleCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.756863, 0.858824, 1)
+theme_override_font_sizes/font_size = 10
+text = "CROSS-PLAY ROOMS FOR WEB & WINDOWS · 2P SOC CO-OP OR 1V1 BREACH DUEL"
+
+[node name="StatusBadge" type="Label" parent="Margin/VBox/Header"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.666667, 0.207843, 1)
+theme_override_font_sizes/font_size = 11
+text = "OFFLINE"
+
+[node name="BackBtn" type="Button" parent="Margin/VBox/Header"]
+custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
+size_flags_vertical = 4
+text = "BACK"
+
+[node name="RelayPanel" type="PanelContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="RelayVBox" type="VBoxContainer" parent="Margin/VBox/RelayPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RelayRow" type="HBoxContainer" parent="Margin/VBox/RelayPanel/RelayVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RelayLbl" type="Label" parent="Margin/VBox/RelayPanel/RelayVBox/RelayRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "RELAY SERVER:"
+
+[node name="RelayInput" type="LineEdit" parent="Margin/VBox/RelayPanel/RelayVBox/RelayRow"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ws://127.0.0.1:8765"
+placeholder_text = "ws://127.0.0.1:8765 or wss://your-relay.domain"
+
+[node name="ConnectBtn" type="Button" parent="Margin/VBox/RelayPanel/RelayVBox/RelayRow"]
+custom_minimum_size = Vector2(110, 32)
+layout_mode = 2
+text = "CONNECT"
+
+[node name="RelayHint" type="Label" parent="Margin/VBox/RelayPanel/RelayVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.756863, 0.858824, 1)
+theme_override_font_sizes/font_size = 9
+text = "Local LAN/Dev Relay: run 'node relay/server.js' in project folder  |  Online Web: enter any wss:// WebSocket relay URL"
+
+[node name="Body" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="LeftPanel" type="PanelContainer" parent="Margin/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LeftVBox" type="VBoxContainer" parent="Margin/VBox/Body/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HostHdr" type="Label" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.392157, 0.784314, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "HOST NEW ROOM"
+
+[node name="ModeLbl" type="Label" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "OPERATION MODE:"
+
+[node name="ModeRow" type="HBoxContainer" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CoopBtn" type="Button" parent="Margin/VBox/Body/LeftPanel/LeftVBox/ModeRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2P SOC CO-OP"
+
+[node name="DuelBtn" type="Button" parent="Margin/VBox/Body/LeftPanel/LeftVBox/ModeRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1V1 BREACH DUEL"
+
+[node name="MapLbl" type="Label" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "BATTLEFIELD TOPOLOGY:"
+
+[node name="MapRow" type="HBoxContainer" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Map1Btn" type="Button" parent="Margin/VBox/Body/LeftPanel/LeftVBox/MapRow"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "SERVER ROOM"
+
+[node name="Map2Btn" type="Button" parent="Margin/VBox/Body/LeftPanel/LeftVBox/MapRow"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "DATA CENTER"
+
+[node name="Map3Btn" type="Button" parent="Margin/VBox/Body/LeftPanel/LeftVBox/MapRow"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "CYBER CITY"
+
+[node name="HostBtn" type="Button" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "CREATE & HOST ROOM"
+
+[node name="Sep" type="HSeparator" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+
+[node name="JoinHdr" type="Label" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.960784, 0.835294, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "JOIN EXISTING ROOM"
+
+[node name="JoinRow" type="HBoxContainer" parent="Margin/VBox/Body/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CodeInput" type="LineEdit" parent="Margin/VBox/Body/LeftPanel/LeftVBox/JoinRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Enter 5-Char Code (e.g. FD7K2)"
+max_length = 8
+
+[node name="JoinBtn" type="Button" parent="Margin/VBox/Body/LeftPanel/LeftVBox/JoinRow"]
+custom_minimum_size = Vector2(118, 36)
+layout_mode = 2
+text = "JOIN ROOM"
+
+[node name="RightPanel" type="PanelContainer" parent="Margin/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RightVBox" type="VBoxContainer" parent="Margin/VBox/Body/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RoomCodeRow" type="HBoxContainer" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RoomCodeLabel" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox/RoomCodeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(0, 0.74902, 0.65098, 1)
+theme_override_font_sizes/font_size = 18
+text = "ROOM: NONE"
+
+[node name="CopyCodeBtn" type="Button" parent="Margin/VBox/Body/RightPanel/RightVBox/RoomCodeRow"]
+custom_minimum_size = Vector2(104, 30)
+layout_mode = 2
+disabled = true
+text = "COPY CODE"
+
+[node name="RoomMetaLabel" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.756863, 0.858824, 1)
+theme_override_font_sizes/font_size = 11
+text = "Create or join a room on the left to play 2P Co-Op or 1v1 Breach Duel."
+autowrap_mode = 2
+
+[node name="PlayersBox" type="VBoxContainer" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="FeedbackLabel" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392157, 0.784314, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "Ready to connect."
+autowrap_mode = 2
+
+[node name="RoomActions" type="HBoxContainer" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ReadyBtn" type="Button" parent="Margin/VBox/Body/RightPanel/RightVBox/RoomActions"]
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+disabled = true
+text = "READY"
+
+[node name="LaunchBtn" type="Button" parent="Margin/VBox/Body/RightPanel/RightVBox/RoomActions"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "LAUNCH MATCH"
+
+[node name="LeaveBtn" type="Button" parent="Margin/VBox/Body/RightPanel/RightVBox/RoomActions"]
+custom_minimum_size = Vector2(106, 38)
+layout_mode = 2
+disabled = true
+text = "LEAVE"

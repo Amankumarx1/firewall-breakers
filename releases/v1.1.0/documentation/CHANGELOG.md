@@ -13,6 +13,7 @@
 - **Audio & Web Load Optimization:** Compressed music tracks from `.wav` to `.ogg` Vorbis and added tactical `isolate_gate`, `scan_ping`, and `quiz_correct` SFX.
 - **Portable Save Codes & Custom Seeds:** Export/Import `FD1:...` save codes inside **Player Profile** to carry progress between Web & Windows, plus **Today Seed** and custom seed controls in **Challenge Mode**.
 - **Automated Release Pipeline (`tools/build_release.py`):** Automated Windows `.exe` + Web `.pck` content-hashing + `vercel.json` CSP sync.
+- **Cross-Play Multiplayer (2P SOC Co-Op & 1v1 Breach Duel):** Added `NetworkManager` WebSocket client, `MultiplayerLobby` (`Host Room` / `Join by Code`), zero-dependency Node.js RFC 6455 room relay (`relay/server.js`), synced Co-Op tower/upgrade/emergency actions + `P1`/`P2` ownership tags + Alt+Click map pings, and 1v1 Breach Duel opponent threat injection.
 
 ---
 

@@ -118,6 +118,8 @@ var _intel_action_1: Button = null
 var _intel_action_2: Button = null
 var _mission_log_vbox: VBoxContainer = null
 var _mission_log_entries: Array[Dictionary] = []
+var _mp_panel: PanelContainer = null
+var _mp_status_lbl: Label = null
 var _em_cooldowns: Dictionary = {
 	"isolate": 0.0,
 	"traffic_filter": 0.0,
@@ -303,6 +305,9 @@ func _connect_signals() -> void:
 	Events.route_status_changed.connect(_on_route_status_changed_hud)
 	Events.tower_upgraded.connect(_on_tower_upgraded)
 	Events.boss_spawned.connect(_on_boss_spawned)
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm != null and not nm.is_connected("opponent_status_updated", _on_mp_opponent_updated):
+		nm.connect("opponent_status_updated", _on_mp_opponent_updated)
 
 	start_wave_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click")
@@ -315,6 +320,10 @@ func _connect_signals() -> void:
 			spw.call("request_forecast_for_next_wave")
 	)
 	speed_btn.pressed.connect(func() -> void:
+		var nm_spd: Node = get_node_or_null("/root/NetworkManager")
+		if nm_spd != null and bool(nm_spd.call("is_multiplayer")):
+			Events.toast_requested.emit("Speed locked to 1X in Multiplayer.", false)
+			return
 		AudioManager.play_sfx("ui_click")
 		GameState.toggle_speed()
 	)
@@ -341,18 +350,29 @@ func _connect_signals() -> void:
 	target_btn.pressed.connect(func() -> void:
 		if _selected_tower != null and is_instance_valid(_selected_tower):
 			AudioManager.play_sfx("ui_click")
-			_selected_tower.cycle_targeting_mode()
+			var bm_t: BuildManager = get_tree().get_first_node_in_group("build_manager_group") as BuildManager
+			if bm_t != null:
+				bm_t.cycle_targeting_checked(_selected_tower)
+			else:
+				_selected_tower.cycle_targeting_mode()
 			_refresh_inspector()
+			_refresh_target_intel()
 	)
 	upgrade_btn.pressed.connect(func() -> void:
 		if _selected_tower != null and is_instance_valid(_selected_tower):
-			if _selected_tower.upgrade():
+			var bm_u: BuildManager = get_tree().get_first_node_in_group("build_manager_group") as BuildManager
+			var ok_u: bool = bm_u.upgrade_tower_checked(_selected_tower, false) if bm_u != null else _selected_tower.upgrade()
+			if ok_u:
 				_refresh_inspector()
+				_refresh_target_intel()
 	)
 	patch_upg_btn.pressed.connect(func() -> void:
 		if _selected_tower != null and is_instance_valid(_selected_tower):
-			if _selected_tower.upgrade_with_patch_points():
+			var bm_p: BuildManager = get_tree().get_first_node_in_group("build_manager_group") as BuildManager
+			var ok_p: bool = bm_p.upgrade_tower_checked(_selected_tower, true) if bm_p != null else _selected_tower.upgrade_with_patch_points()
+			if ok_p:
 				_refresh_inspector()
+				_refresh_target_intel()
 	)
 	sell_btn.pressed.connect(func() -> void:
 		if _selected_tower != null and is_instance_valid(_selected_tower):
@@ -710,7 +730,12 @@ func _confirm_room_action() -> void:
 	Engine.time_scale = 1.0
 	if action == "exit_room":
 		AudioManager.play_music("build_loop")
-		UIManager.change_scene("res://scenes/ui/screens/map_select.tscn")
+		var nm_ex: Node = get_node_or_null("/root/NetworkManager")
+		if nm_ex != null and bool(nm_ex.call("is_multiplayer")):
+			nm_ex.call("end_match_cleanup")
+			UIManager.change_scene("res://scenes/ui/screens/multiplayer_lobby.tscn")
+		else:
+			UIManager.change_scene("res://scenes/ui/screens/map_select.tscn")
 
 
 func _on_slot_pressed(td: TowerData) -> void:
@@ -900,6 +925,9 @@ func _exit_tree() -> void:
 		Events.tower_placed.disconnect(_on_tower_placed_hud)
 	if Events.route_status_changed.is_connected(_on_route_status_changed_hud):
 		Events.route_status_changed.disconnect(_on_route_status_changed_hud)
+	var nm_exit: Node = get_node_or_null("/root/NetworkManager")
+	if nm_exit != null and nm_exit.is_connected("opponent_status_updated", _on_mp_opponent_updated):
+		nm_exit.disconnect("opponent_status_updated", _on_mp_opponent_updated)
 	if Events.tower_upgraded.is_connected(_on_tower_upgraded):
 		Events.tower_upgraded.disconnect(_on_tower_upgraded)
 	if Events.boss_spawned.is_connected(_on_boss_spawned):
@@ -1227,6 +1255,8 @@ func _setup_command_rails() -> void:
 	fc_v.add_child(fc_open_btn)
 	UITokens.apply_blue_button(fc_open_btn, false)
 
+	_setup_multiplayer_rail_card()
+
 	# RIGHT COMMAND RAIL
 	_right_rail = VBoxContainer.new()
 	_right_rail.name = "RightCommandRail"
@@ -1506,7 +1536,9 @@ func _refresh_target_intel() -> void:
 
 func _on_intel_action_1() -> void:
 	if _selected_tower != null and is_instance_valid(_selected_tower):
-		if _selected_tower.upgrade():
+		var bm_1: BuildManager = get_tree().get_first_node_in_group("build_manager_group") as BuildManager
+		var ok_1: bool = bm_1.upgrade_tower_checked(_selected_tower, false) if bm_1 != null else _selected_tower.upgrade()
+		if ok_1:
 			_refresh_inspector()
 			_refresh_target_intel()
 		return
@@ -1522,7 +1554,11 @@ func _on_intel_action_1() -> void:
 func _on_intel_action_2() -> void:
 	if _selected_tower != null and is_instance_valid(_selected_tower):
 		AudioManager.play_sfx("ui_click")
-		_selected_tower.cycle_targeting_mode()
+		var bm_2: BuildManager = get_tree().get_first_node_in_group("build_manager_group") as BuildManager
+		if bm_2 != null:
+			bm_2.cycle_targeting_checked(_selected_tower)
+		else:
+			_selected_tower.cycle_targeting_mode()
 		_refresh_inspector()
 		_refresh_target_intel()
 		return
@@ -1538,3 +1574,96 @@ func _on_intel_action_2() -> void:
 	else:
 		Events.emergency_patch_requested.emit()
 		_refresh_target_intel()
+
+
+func _setup_multiplayer_rail_card() -> void:
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm == null or not bool(nm.call("is_multiplayer")) or _left_rail == null:
+		return
+	var is_duel_m: bool = bool(nm.call("is_duel"))
+	_mp_panel = PanelContainer.new()
+	var border_c: Color = UITokens.THREAT_RED if is_duel_m else UITokens.BRIGHT_TEAL
+	_mp_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#07182CEE"), border_c, 2, 6, 7.0, 7.0))
+	_left_rail.add_child(_mp_panel)
+
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	_mp_panel.add_child(v)
+
+	var hdr: Label = Label.new()
+	hdr.text = "1V1 BREACH OPS" if is_duel_m else ("CO-OP · %s" % str(nm.get("room_code")))
+	hdr.add_theme_font_size_override("font_size", 10)
+	hdr.add_theme_color_override("font_color", UITokens.THREAT_RED if is_duel_m else UITokens.BRIGHT_TEAL)
+	v.add_child(hdr)
+
+	_mp_status_lbl = Label.new()
+	_mp_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mp_status_lbl.add_theme_font_size_override("font_size", 8)
+	_mp_status_lbl.add_theme_color_override("font_color", UITokens.BLUE_TEXT)
+	v.add_child(_mp_status_lbl)
+
+	if is_duel_m:
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 4)
+		grid.add_theme_constant_override("v_separation", 4)
+		v.add_child(grid)
+		var attacks: Array[Array] = [
+			["phishing_bait", 90, "PHISH $90"],
+			["ddos_swarm", 130, "DDOS $130"],
+			["sql_injection", 180, "SQLI $180"],
+			["zero_day", 300, "0DAY $300"],
+		]
+		for a: Array in attacks:
+			var eid: String = str(a[0])
+			var cost: int = int(a[1])
+			var btn: Button = Button.new()
+			btn.text = str(a[2])
+			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			btn.custom_minimum_size = Vector2(0, 22)
+			btn.add_theme_font_size_override("font_size", 8)
+			btn.pressed.connect(func() -> void:
+				var spw_d: Node = get_tree().get_first_node_in_group("wave_spawner_group")
+				if spw_d != null and spw_d.has_method("send_duel_threat_to_opponent"):
+					var rid: String = _selected_gateway_id if not _selected_gateway_id.is_empty() else "east"
+					var res: Dictionary = spw_d.call("send_duel_threat_to_opponent", eid, cost, rid) as Dictionary
+					if not bool(res.get("ok", false)):
+						_show_toast(str(res.get("msg", "Cannot dispatch!")), true)
+			)
+			grid.add_child(btn)
+			UITokens.apply_blue_button(btn, false)
+	else:
+		var ping_btn: Button = Button.new()
+		ping_btn.text = "PING SELECTED GW"
+		ping_btn.custom_minimum_size = Vector2(0, 24)
+		ping_btn.add_theme_font_size_override("font_size", 8)
+		ping_btn.pressed.connect(func() -> void:
+			var rm_p: RouteManager = get_tree().get_first_node_in_group("route_manager_group") as RouteManager
+			var rid: String = _selected_gateway_id if not _selected_gateway_id.is_empty() else "north"
+			var rinfo: RouteManager.RouteInfo = rm_p.get_route(rid) if rm_p != null else null
+			var pos: Vector2 = rinfo.spawn_gate_pos if rinfo != null else Vector2(480, 232)
+			var my_slot: int = int(nm.get("local_slot"))
+			var pcol: Color = nm.call("get_peer_color", my_slot) as Color
+			Events.multiplayer_ping_requested.emit(pos, "P%d PING" % my_slot, pcol)
+			nm.call("send_action", "ping", {"x": pos.x, "y": pos.y})
+		)
+		v.add_child(ping_btn)
+		UITokens.apply_blue_button(ping_btn, false)
+	_on_mp_opponent_updated(int(nm.get("opponent_integrity")), int(nm.get("opponent_wave")))
+
+
+func _on_mp_opponent_updated(opp_int: int, opp_wave: int) -> void:
+	if _mp_status_lbl == null:
+		return
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm == null:
+		return
+	if bool(nm.call("is_duel")):
+		_mp_status_lbl.text = "RIVAL %s\nCORE %d%% | WAVE %02d\nSend to selected GW:" % [
+			str(nm.call("get_opponent_name")).to_upper(), opp_int, opp_wave
+		]
+	else:
+		_mp_status_lbl.text = "P1: %s\nP2: %s\nAlt+Click map to Ping" % [
+			str(nm.call("get_peer_name", 1)),
+			str(nm.call("get_peer_name", 2)),
+		]

@@ -127,13 +127,19 @@ func select_enemy(enemy: EnemyBase) -> void:
 	queue_redraw()
 
 
-func sell_tower(tower: TowerBase) -> void:
+func sell_tower(tower: TowerBase, from_net: bool = false) -> void:
 	if tower == null or not is_instance_valid(tower):
 		return
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if not from_net and nm != null and bool(nm.call("is_coop")) and tower.owner_slot != int(nm.get("local_slot")):
+		AudioManager.play_sfx("error")
+		Events.toast_requested.emit("Owned by %s (P%d)" % [str(nm.call("get_peer_name", tower.owner_slot)), tower.owner_slot], true)
+		return
+	var gpos: Vector2i = tower.grid_pos
 	var refund: int = tower.get_sell_refund()
 	for dx: int in range(2):
 		for dy: int in range(2):
-			var c: Vector2i = tower.grid_pos + Vector2i(dx, dy)
+			var c: Vector2i = gpos + Vector2i(dx, dy)
 			if occupied_cells.get(c, null) == tower:
 				occupied_cells.erase(c)
 	if _selected_tower == tower:
@@ -141,9 +147,12 @@ func sell_tower(tower: TowerBase) -> void:
 		Events.tower_deselected.emit()
 	if _hovered_tower == tower:
 		_hovered_tower = null
-	GameState.add_budget(refund, false)
-	Events.floating_text_requested.emit("+$%d" % refund, tower.global_position + Vector2(0, -14), UITokens.REWARD_GOLD)
-	Events.tower_sold.emit(tower, refund)
+	if not from_net:
+		GameState.add_budget(refund, false)
+		Events.floating_text_requested.emit("+$%d" % refund, tower.global_position + Vector2(0, -14), UITokens.REWARD_GOLD)
+		if nm != null and bool(nm.call("is_coop")):
+			nm.call("send_action", "sell_tower", {"x": gpos.x, "y": gpos.y})
+	Events.tower_sold.emit(tower, 0 if from_net else refund)
 	tower.queue_free()
 
 
@@ -190,8 +199,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("upgrade_tower"):
 		if _selected_tower != null and is_instance_valid(_selected_tower):
-			_selected_tower.upgrade()
-			Events.tower_selected.emit(_selected_tower)
+			upgrade_tower_checked(_selected_tower, false)
 	elif event.is_action_pressed("sell_tower"):
 		if _selected_tower != null and is_instance_valid(_selected_tower):
 			sell_tower(_selected_tower)
@@ -268,6 +276,14 @@ func _handle_left_click_at(local_pos: Vector2) -> void:
 		Events.enemy_deselected.emit()
 		return
 
+	var nm_ping: Node = get_node_or_null("/root/NetworkManager")
+	if _pending_tower == null and Input.is_key_pressed(KEY_ALT) and nm_ping != null and bool(nm_ping.call("is_coop")):
+		var my_slot: int = int(nm_ping.get("local_slot"))
+		var my_col: Color = nm_ping.call("get_peer_color", my_slot) as Color
+		Events.multiplayer_ping_requested.emit(local_pos, "P%d PING" % my_slot, my_col)
+		nm_ping.call("send_action", "ping", {"x": local_pos.x, "y": local_pos.y})
+		return
+
 	if _pending_tower != null:
 		if is_valid_placement(_hovered_grid):
 			_place_tower_at(_hovered_grid, _pending_tower)
@@ -340,19 +356,101 @@ func is_valid_placement(top_left: Vector2i) -> bool:
 func _place_tower_at(top_left: Vector2i, td: TowerData) -> void:
 	if not GameState.spend_budget(td.cost):
 		return
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	var my_slot: int = int(nm.get("local_slot")) if (nm != null and bool(nm.call("is_multiplayer"))) else 1
+	var is_mp_coop: bool = (nm != null and bool(nm.call("is_coop")))
+	var tower: TowerBase = _spawn_tower_node(top_left, td, my_slot, is_mp_coop)
+	if tower == null:
+		return
+	_first_tower_placed = true
+	if not GameState.towers_deployed_names.has(td.display_name):
+		GameState.towers_deployed_names.append(td.display_name)
+	GameState.unlock_codex_entry(td.id, td.display_name)
+	Events.tower_placed.emit(tower, td, top_left)
+	if is_mp_coop:
+		nm.call("send_action", "place_tower", {"x": top_left.x, "y": top_left.y, "id": td.id})
+
+
+func _spawn_tower_node(top_left: Vector2i, td: TowerData, p_owner_slot: int, p_mp_owned: bool) -> TowerBase:
 	var scene: PackedScene = tower_scene if tower_scene != null else load("res://scenes/towers/tower_base.tscn") as PackedScene
 	var tower: TowerBase = scene.instantiate() as TowerBase
+	if tower == null:
+		return null
+	tower.owner_slot = p_owner_slot
+	tower.is_multiplayer_owned = p_mp_owned
 	tower.position = Vector2((top_left.x + 1) * TILE_SIZE, (top_left.y + 1) * TILE_SIZE)
 	_towers_container.add_child(tower)
 	tower.setup(td, top_left)
 	for dx: int in range(2):
 		for dy: int in range(2):
 			occupied_cells[top_left + Vector2i(dx, dy)] = tower
-	_first_tower_placed = true
-	if not GameState.towers_deployed_names.has(td.display_name):
-		GameState.towers_deployed_names.append(td.display_name)
-	GameState.unlock_codex_entry(td.id, td.display_name)
-	Events.tower_placed.emit(tower, td, top_left)
+	return tower
+
+
+func _find_tower_at_grid(top_left: Vector2i) -> TowerBase:
+	var t: TowerBase = occupied_cells.get(top_left, null) as TowerBase
+	if t != null and is_instance_valid(t) and t.grid_pos == top_left:
+		return t
+	return null
+
+
+func apply_remote_place(top_left: Vector2i, tower_id: String, p_owner_slot: int) -> void:
+	if occupied_cells.has(top_left):
+		return
+	var td: TowerData = GameState.get_tower_data(tower_id)
+	if td == null:
+		return
+	var tower: TowerBase = _spawn_tower_node(top_left, td, p_owner_slot, true)
+	if tower != null:
+		Events.tower_placed.emit(tower, td, top_left)
+		Events.soc_log_emitted.emit("P%d" % p_owner_slot, "Teammate deployed %s!" % td.display_name, "info")
+
+
+func apply_remote_sell(top_left: Vector2i) -> void:
+	var t: TowerBase = _find_tower_at_grid(top_left)
+	if t != null:
+		sell_tower(t, true)
+
+
+func apply_remote_upgrade(top_left: Vector2i, target_level: int) -> void:
+	var t: TowerBase = _find_tower_at_grid(top_left)
+	if t != null:
+		t.apply_remote_level(target_level)
+
+
+func apply_remote_targeting(top_left: Vector2i, mode: int) -> void:
+	var t: TowerBase = _find_tower_at_grid(top_left)
+	if t != null:
+		t.targeting_mode = posmod(mode, 4)
+
+
+func upgrade_tower_checked(tower: TowerBase, use_patch: bool = false) -> bool:
+	if tower == null or not is_instance_valid(tower):
+		return false
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm != null and bool(nm.call("is_coop")) and tower.owner_slot != int(nm.get("local_slot")):
+		AudioManager.play_sfx("error")
+		Events.toast_requested.emit("Owned by %s (P%d)" % [str(nm.call("get_peer_name", tower.owner_slot)), tower.owner_slot], true)
+		return false
+	var ok: bool = tower.upgrade_with_patch_points() if use_patch else tower.upgrade()
+	if ok:
+		if nm != null and bool(nm.call("is_coop")):
+			nm.call("send_action", "upgrade_tower", {"x": tower.grid_pos.x, "y": tower.grid_pos.y, "level": tower.level})
+		Events.tower_selected.emit(tower)
+	return ok
+
+
+func cycle_targeting_checked(tower: TowerBase) -> void:
+	if tower == null or not is_instance_valid(tower):
+		return
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm != null and bool(nm.call("is_coop")) and tower.owner_slot != int(nm.get("local_slot")):
+		AudioManager.play_sfx("error")
+		Events.toast_requested.emit("Owned by %s (P%d)" % [str(nm.call("get_peer_name", tower.owner_slot)), tower.owner_slot], true)
+		return
+	tower.cycle_targeting_mode()
+	if nm != null and bool(nm.call("is_coop")):
+		nm.call("send_action", "target_tower", {"x": tower.grid_pos.x, "y": tower.grid_pos.y, "mode": tower.targeting_mode})
 
 
 func _draw() -> void:

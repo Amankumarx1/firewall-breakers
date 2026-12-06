@@ -228,6 +228,13 @@ title_text = "DEFENCE MODE · BLUE TEAM"
 subtitle_text = "4-Gateway Tower Defence Battles"
 icon_texture = ExtResource("7_ic_def")
 
+[node name="MultiplayerBtn" parent="Margin/Split/RightSection" instance=ExtResource("4_mbtn")]
+layout_mode = 2
+theme_variant = "teal"
+title_text = "MULTIPLAYER · CO-OP & 1V1"
+subtitle_text = "Cross-Play Co-Op & Breach Duel"
+icon_texture = ExtResource("7_ic_def")
+
 [node name="UtilHeader" type="Label" parent="Margin/Split/RightSection"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.662745, 0.756863, 0.858824, 1)

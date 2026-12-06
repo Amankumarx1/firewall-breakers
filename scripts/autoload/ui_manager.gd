@@ -61,6 +61,10 @@ func sync_pause_state() -> void:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm != null and bool(nm.call("is_multiplayer")):
+		tree.paused = false
+		return
 	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
 	var portrait_locked: bool = bool(rmgr.get("is_portrait")) if rmgr != null else false
 	tree.paused = (not _modal_stack.is_empty()) or portrait_locked or (_external_pause_count > 0)

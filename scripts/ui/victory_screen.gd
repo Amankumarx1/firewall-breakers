@@ -27,7 +27,13 @@ func setup(data: Dictionary) -> void:
 				tex.texture = STAR_FULL if i < stars else STAR_EMPTY
 
 	if summary_label != null:
-		if data.has("challenge"):
+		if data.has("duel_summary"):
+			summary_label.text = "1V1 BREACH DUEL VICTORY vs %s\n%s  |  WAVES %d/%d  |  STOPPED %d  |  CORE %d%%" % [
+				str(data.get("opponent_name", "Rival")).to_upper(),
+				str(data.get("duel_summary", "")),
+				waves, total_w, kills, integ,
+			]
+		elif data.has("challenge"):
 			var ch_d: Dictionary = data["challenge"] as Dictionary
 			var elapsed: int = int(round(float(data.get("elapsed_sec", 0.0))))
 			var rw: Dictionary = data.get("challenge_rewards", {})
@@ -52,7 +58,11 @@ func setup(data: Dictionary) -> void:
 func _ready() -> void:
 	continue_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click")
-		if not GameState.active_challenge.is_empty():
+		var nm_v: Node = get_node_or_null("/root/NetworkManager")
+		if nm_v != null and bool(nm_v.call("is_multiplayer")):
+			nm_v.call("end_match_cleanup")
+			UIManager.change_scene("res://scenes/ui/screens/multiplayer_lobby.tscn")
+		elif not GameState.active_challenge.is_empty():
 			GameState.active_challenge.clear()
 			GameState.challenge_upgrades_disabled = false
 			GameState.challenge_perfect_network = false
@@ -67,6 +77,9 @@ func _ready() -> void:
 	)
 	menu_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click")
+		var nm_m: Node = get_node_or_null("/root/NetworkManager")
+		if nm_m != null:
+			nm_m.call("end_match_cleanup")
 		UIManager.change_scene("res://scenes/ui/screens/main_menu.tscn")
 	)
 	continue_btn.grab_focus()

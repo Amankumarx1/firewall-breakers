@@ -121,7 +121,7 @@ func get_next_wave_preview() -> String:
 	return "W%02d [%s]: %s" % [next_w, "/".join(r_names), ", ".join(e_names)]
 
 
-func start_next_wave() -> void:
+func start_next_wave(from_net: bool = false) -> void:
 	if _wave_running or GameState.level_finished:
 		return
 	if GameState.current_wave >= get_total_waves():
@@ -134,6 +134,50 @@ func start_next_wave() -> void:
 	_wave_start_patch_points = GameState.patch_points
 	_current_plan = wave_director.get_wave_plan(GameState.current_wave)
 	_begin_wave(_current_plan)
+	if not from_net:
+		var nm: Node = get_node_or_null("/root/NetworkManager")
+		if nm != null and bool(nm.call("is_coop")):
+			nm.call("send_action", "start_wave", {"wave": GameState.current_wave})
+
+
+func start_wave_from_net(target_wave: int) -> void:
+	if target_wave <= GameState.current_wave or GameState.level_finished:
+		return
+	start_next_wave(true)
+
+
+func spawn_duel_threat(enemy_id: String, route_id: String) -> void:
+	if GameState.level_finished or route_manager == null:
+		return
+	var rinfo: RouteManager.RouteInfo = route_manager.get_route(route_id)
+	if rinfo == null:
+		route_id = "east"
+	else:
+		rinfo.is_active = true
+	var e: EnemyBase = _spawn_enemy(enemy_id, 0.0, route_id)
+	if e != null:
+		_wave_running = true
+		_spawning_done = true
+		GameState.wave_active = true
+		GameState.enemies_remaining = _active_enemies.size()
+		Events.enemies_remaining_changed.emit(GameState.enemies_remaining)
+		var ed: EnemyData = GameState.get_enemy_data(enemy_id)
+		var ename: String = ed.display_name if ed != null else enemy_id
+		Events.soc_log_emitted.emit("RIVAL", "Opponent injected %s into %s GW!" % [ename, route_id.to_upper()], "alert")
+		Events.toast_requested.emit("INCOMING RIVAL THREAT: %s (%s)!" % [ename, route_id.to_upper()], true)
+
+
+func send_duel_threat_to_opponent(enemy_id: String, cost: int, route_id: String) -> Dictionary:
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm == null or not bool(nm.call("is_duel")):
+		return {"ok": false, "msg": "Only available in 1v1 Breach Duel."}
+	if not GameState.spend_budget(cost):
+		return {"ok": false, "msg": "Need $%d!" % cost}
+	nm.call("send_action", "duel_threat", {"enemy_id": enemy_id, "route_id": route_id})
+	var ed: EnemyData = GameState.get_enemy_data(enemy_id)
+	var ename: String = ed.display_name if ed != null else enemy_id
+	Events.soc_log_emitted.emit("BREACH", "Dispatched %s (-$%d) to rival %s GW!" % [ename, cost, route_id.to_upper()], "good")
+	return {"ok": true, "msg": "Dispatched %s!" % ename}
 
 
 func restart_current_wave() -> void:
@@ -187,6 +231,12 @@ func _begin_wave(plan: Dictionary) -> void:
 		route_manager.set_active_routes(active_routes)
 
 	# Attack type and route are independent variables: any attack type may arrive on any active route.
+	var route_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	if GameState.challenge_seed > 0:
+		route_rng.seed = GameState.challenge_seed + GameState.current_wave * 97
+	else:
+		route_rng.randomize()
+
 	var scheduled_count: int = 0
 	var groups: Array = plan.get("groups", [])
 	for grp: Variant in groups:
@@ -197,7 +247,7 @@ func _begin_wave(plan: Dictionary) -> void:
 		var eid: String = str(g["enemy_id"])
 		for i: int in range(cnt):
 			var t: float = delay + float(i) * interval
-			var chosen_route: String = active_routes[randi() % active_routes.size()]
+			var chosen_route: String = active_routes[route_rng.randi() % active_routes.size()]
 			_spawn_queue.append({
 				"time": t,
 				"enemy_id": eid,
@@ -359,8 +409,8 @@ func _on_sandbox_spawn(enemy_id: String, route_id: String) -> void:
 		Events.enemies_remaining_changed.emit(GameState.enemies_remaining)
 
 
-func _on_emergency_patch() -> void:
-	if not GameState.spend_patch_points(3):
+func _on_emergency_patch(from_net: bool = false) -> void:
+	if not from_net and not GameState.spend_patch_points(3):
 		return
 	AudioManager.play_sfx("upgrade")
 	for e: EnemyBase in _active_enemies:
@@ -369,7 +419,11 @@ func _on_emergency_patch() -> void:
 			if not e.is_revealed:
 				e.reveal()
 	Events.soc_log_emitted.emit("IR", "Emergency CVE Patch applied across all active threats!", "good")
-	Events.toast_requested.emit("Emergency Patch Deployed! (-3 PP)", false)
+	if not from_net:
+		Events.toast_requested.emit("Emergency Patch Deployed! (-3 PP)", false)
+		var nm: Node = get_node_or_null("/root/NetworkManager")
+		if nm != null and bool(nm.call("is_coop")):
+			nm.call("send_action", "emergency", {"kind": "emrg_patch", "route_id": ""})
 
 
 func _on_isolate_gateway() -> void:
@@ -395,7 +449,7 @@ func _pick_target_gateway_id() -> String:
 	return "north"
 
 
-func isolate_specific_gateway(target_rid: String, show_pp_cost: bool = false) -> Dictionary:
+func isolate_specific_gateway(target_rid: String, show_pp_cost: bool = false, from_net: bool = false) -> Dictionary:
 	if route_manager == null or target_rid.is_empty():
 		return {"ok": false, "msg": "No route active."}
 	var dur: float = 6.0 if show_pp_cost else 4.5
@@ -407,16 +461,20 @@ func isolate_specific_gateway(target_rid: String, show_pp_cost: bool = false) ->
 			e.apply_slow(slow_amt, dur)
 			affected += 1
 	AudioManager.play_sfx("isolate_gate" if AudioManager.has_sfx("isolate_gate") else "wave_start")
-	var cost_suffix: String = " (-4 PP)" if show_pp_cost else ""
+	var cost_suffix: String = " (-4 PP)" if (show_pp_cost and not from_net) else ""
 	Events.soc_log_emitted.emit("IR", "Isolated %s Gateway (%.0f%% throttle, %d target(s))." % [target_rid.to_upper(), slow_amt * 100.0, affected], "good")
 	Events.toast_requested.emit("Gateway %s Isolated!%s" % [target_rid.to_upper(), cost_suffix], false)
+	if not from_net:
+		var nm: Node = get_node_or_null("/root/NetworkManager")
+		if nm != null and bool(nm.call("is_coop")):
+			nm.call("send_action", "emergency", {"kind": "isolate_pp" if show_pp_cost else "isolate", "route_id": target_rid})
 	return {"ok": true, "msg": "Isolated %s Gateway (%.1fs)" % [target_rid.to_upper(), dur]}
 
 
-func filter_specific_gateway(target_rid: String) -> Dictionary:
+func filter_specific_gateway(target_rid: String, from_net: bool = false) -> Dictionary:
 	if route_manager == null or target_rid.is_empty():
 		return {"ok": false, "msg": "No gateway selected."}
-	if not GameState.spend_patch_points(2):
+	if not from_net and not GameState.spend_patch_points(2):
 		return {"ok": false, "msg": "Need 2 Patch Points!"}
 	var hits: int = 0
 	for e: EnemyBase in _active_enemies:
@@ -425,14 +483,18 @@ func filter_specific_gateway(target_rid: String) -> Dictionary:
 			e.take_damage(10.0, "rate_limiter", false)
 			hits += 1
 	AudioManager.play_sfx("waf_shot")
-	Events.soc_log_emitted.emit("FILTER", "Scoped Ingress Filter scrubbed %d threat(s) on %s Gateway (-2 PP)." % [hits, target_rid.to_upper()], "good")
+	Events.soc_log_emitted.emit("FILTER", "Scoped Ingress Filter scrubbed %d threat(s) on %s Gateway." % [hits, target_rid.to_upper()], "good")
+	if not from_net:
+		var nm: Node = get_node_or_null("/root/NetworkManager")
+		if nm != null and bool(nm.call("is_coop")):
+			nm.call("send_action", "emergency", {"kind": "filter_gw", "route_id": target_rid})
 	return {"ok": true, "msg": "Scoped Filter on %s (%d hits)" % [target_rid.to_upper(), hits]}
 
 
-func trigger_emergency_action(action_id: String) -> Dictionary:
+func trigger_emergency_action(action_id: String, from_net: bool = false) -> Dictionary:
 	match action_id:
 		"isolate":
-			return isolate_specific_gateway(_pick_target_gateway_id(), false)
+			return isolate_specific_gateway(_pick_target_gateway_id(), false, from_net)
 		"traffic_filter":
 			var hits: int = 0
 			for t_node: Node in get_tree().get_nodes_in_group("towers"):
@@ -445,16 +507,24 @@ func trigger_emergency_action(action_id: String) -> Dictionary:
 					hits += 1
 			AudioManager.play_sfx("waf_shot")
 			Events.soc_log_emitted.emit("ACTION", "Traffic Filtering scrubbed firewall saturation & slowed %d network threat(s)." % hits, "good")
+			if not from_net:
+				var nm: Node = get_node_or_null("/root/NetworkManager")
+				if nm != null and bool(nm.call("is_coop")):
+					nm.call("send_action", "emergency", {"kind": "traffic_filter", "route_id": ""})
 			return {"ok": true, "msg": "Traffic Scrub cleared saturation (%d hits)" % hits}
 		"rapid_patch":
-			if not GameState.spend_patch_points(1):
+			if not from_net and not GameState.spend_patch_points(1):
 				return {"ok": false, "msg": "Need 1 Patch Point!"}
 			for e: EnemyBase in _active_enemies:
 				if is_instance_valid(e) and e.is_alive():
 					e.strip_armor(6.0)
 			AudioManager.play_sfx("upgrade")
-			Events.soc_log_emitted.emit("ACTION", "Rapid Patch stripped vulnerability armor (-1 PP)!", "good")
-			return {"ok": true, "msg": "Rapid Patch deployed (-1 PP)"}
+			Events.soc_log_emitted.emit("ACTION", "Rapid Patch stripped vulnerability armor!", "good")
+			if not from_net:
+				var nm: Node = get_node_or_null("/root/NetworkManager")
+				if nm != null and bool(nm.call("is_coop")):
+					nm.call("send_action", "emergency", {"kind": "rapid_patch", "route_id": ""})
+			return {"ok": true, "msg": "Rapid Patch deployed"}
 		"backup_recovery":
 			if _wave_backup_uses >= 2:
 				return {"ok": false, "msg": "Max 2 Emergency Recoveries per wave! Deploy Backup Vault."}
@@ -465,6 +535,10 @@ func trigger_emergency_action(action_id: String) -> Dictionary:
 					t_node.call("clear_wave_debuffs")
 			AudioManager.play_sfx("upgrade")
 			Events.soc_log_emitted.emit("ACTION", "Emergency Backup Recovery (+8%% Core Integrity, %d/2 wave uses)!" % _wave_backup_uses, "good")
+			if not from_net:
+				var nm: Node = get_node_or_null("/root/NetworkManager")
+				if nm != null and bool(nm.call("is_coop")):
+					nm.call("send_action", "emergency", {"kind": "backup_recovery", "route_id": ""})
 			return {"ok": true, "msg": "Backup Recovery +8%% (%d/2)" % _wave_backup_uses}
 		"security_scan":
 			var found: int = 0
@@ -475,5 +549,23 @@ func trigger_emergency_action(action_id: String) -> Dictionary:
 					e.take_damage(4.0, "edr_sentinel", false)
 			AudioManager.play_sfx("scan_ping" if AudioManager.has_sfx("scan_ping") else "wave_clear")
 			Events.soc_log_emitted.emit("ACTION", "Security Sweep flagged %d cloaked threat(s) for 6.5s!" % found, "good")
+			if not from_net:
+				var nm: Node = get_node_or_null("/root/NetworkManager")
+				if nm != null and bool(nm.call("is_coop")):
+					nm.call("send_action", "emergency", {"kind": "security_scan", "route_id": ""})
 			return {"ok": true, "msg": "Temp Sweep exposed %d (6.5s)" % found}
 	return {"ok": false, "msg": "Unknown action"}
+
+
+func apply_remote_emergency(kind: String, route_id: String) -> void:
+	match kind:
+		"emrg_patch":
+			_on_emergency_patch(true)
+		"isolate_pp":
+			isolate_specific_gateway(route_id, true, true)
+		"isolate":
+			isolate_specific_gateway(route_id, false, true)
+		"filter_gw":
+			filter_specific_gateway(route_id, true)
+		_:
+			trigger_emergency_action(kind, true)

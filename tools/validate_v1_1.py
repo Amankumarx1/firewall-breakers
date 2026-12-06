@@ -19,6 +19,7 @@ def check(cond: bool, msg: str) -> None:
 pg = (ROOT / "project.godot").read_text(encoding="utf-8")
 check('config/version="1.1.0"' in pg, "project.godot must be version 1.1.0")
 check('GameplayLearningManager="*res://scripts/autoload/gameplay_learning_manager.gd"' in pg, "Missing GameplayLearningManager autoload")
+check('NetworkManager="*res://scripts/autoload/network_manager.gd"' in pg, "Missing NetworkManager autoload")
 
 # 2. All res:// references across .gd, .tscn, .tres
 res_re = re.compile(r"res://[A-Za-z0-9_./\-]+")
@@ -60,6 +61,7 @@ scene_pairs = [
     ("scenes/ui/screens/campaign_screen.tscn", "scripts/ui/campaign_screen.gd"),
     ("scenes/ui/screens/challenge_screen.tscn", "scripts/ui/challenge_screen.gd"),
     ("scenes/ui/screens/settings_screen.tscn", "scripts/ui/settings_screen.gd"),
+    ("scenes/ui/screens/multiplayer_lobby.tscn", "scripts/ui/multiplayer_lobby.gd"),
     ("scenes/levels/level_01.tscn", "scripts/systems/level_controller.gd"),
 ]
 onready_re = re.compile(r"@onready var [A-Za-z0-9_]+(?:\s*:\s*[^=]+)?=\s*\$([A-Za-z0-9_/]+)")

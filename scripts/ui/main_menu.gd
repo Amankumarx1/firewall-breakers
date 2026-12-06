@@ -13,6 +13,7 @@ extends Control
 @onready var player_card: PlayerProgressCard = $Margin/Split/RightSection/PlayerCard
 @onready var campaign_btn: ModeButton = $Margin/Split/RightSection/CampaignBtn
 @onready var defence_btn: ModeButton = $Margin/Split/RightSection/DefenceBtn
+@onready var multiplayer_btn: ModeButton = $Margin/Split/RightSection/MultiplayerBtn
 @onready var profile_btn: MainMenuButton = $Margin/Split/RightSection/NavScroll/Buttons/ProfileBtn
 @onready var settings_btn: MainMenuButton = $Margin/Split/RightSection/NavScroll/Buttons/SettingsBtn
 @onready var credits_btn: MainMenuButton = $Margin/Split/RightSection/NavScroll/Buttons/CreditsBtn
@@ -38,6 +39,8 @@ func _ready() -> void:
 	GameState.challenge_perfect_network = false
 	GameState.challenge_endless = false
 	GameState.challenge_seed = 0
+	if NetworkManager != null:
+		NetworkManager.end_match_cleanup()
 	AudioManager.play_music("build_loop")
 	quit_btn.visible = not GameState.is_web()
 
@@ -62,6 +65,13 @@ func _ready() -> void:
 		GameState.sandbox_mode = false
 		UIManager.change_scene("res://scenes/ui/screens/map_select.tscn")
 	)
+	if multiplayer_btn != null:
+		multiplayer_btn.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click")
+			ModeManager.set_mode(ModeManager.GameMode.DEFENCE)
+			GameState.sandbox_mode = false
+			UIManager.change_scene("res://scenes/ui/screens/multiplayer_lobby.tscn")
+		)
 	profile_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click")
 		UIManager.push_modal("res://scenes/ui/screens/player_profile.tscn")
@@ -139,7 +149,7 @@ func _apply_responsive_layout() -> void:
 		diorama.custom_minimum_size.y = 120.0 if is_mobile else 180.0
 	if player_card != null:
 		player_card.set_compact(is_mobile or is_tablet)
-	for mb: ModeButton in [campaign_btn, defence_btn]:
+	for mb: ModeButton in [campaign_btn, defence_btn, multiplayer_btn]:
 		if mb != null:
 			mb.set_compact(is_mobile or is_tablet)
 	for ub: MainMenuButton in [profile_btn, settings_btn, credits_btn, quit_btn, gallery_btn, lab_btn, challenges_btn, research_btn]:
@@ -161,7 +171,7 @@ func _request_exit_confirmation() -> void:
 
 func _setup_nav_focus_chain() -> void:
 	var btns: Array[Button] = [
-		campaign_btn, defence_btn,
+		campaign_btn, defence_btn, multiplayer_btn,
 		profile_btn, settings_btn, credits_btn, quit_btn,
 	]
 	for i: int in range(btns.size()):

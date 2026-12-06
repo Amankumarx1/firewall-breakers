@@ -18,6 +18,8 @@ var is_selected: bool = false
 var is_hovered: bool = false
 var is_disabled: bool = false
 var is_saturated: bool = false
+var owner_slot: int = 1
+var is_multiplayer_owned: bool = false
 var disabled_timer: float = 0.0
 var restore_progress: float = 0.0
 var is_being_restored: bool = false
@@ -251,6 +253,10 @@ func _draw() -> void:
 	if _pulse_alpha > 0.0:
 		draw_arc(Vector2.ZERO, r_px * (1.0 - _pulse_alpha * 0.25), 0.0, TAU, 40, Color(_pulse_color.r, _pulse_color.g, _pulse_color.b, _pulse_alpha), 2.0)
 		draw_circle(Vector2.ZERO, r_px, Color(_pulse_color.r, _pulse_color.g, _pulse_color.b, _pulse_alpha * 0.12))
+	if is_multiplayer_owned:
+		var owner_col: Color = UITokens.NEON_CYAN if owner_slot == 1 else UITokens.WARNING_ORANGE
+		draw_rect(Rect2(-15, -15, 7, 5), owner_col)
+		draw_rect(Rect2(-15, -15, 7, 5), Color(0.02, 0.05, 0.10, 0.9), false, 1.0)
 
 
 func get_effective_range_tiles() -> float:
@@ -386,6 +392,17 @@ func upgrade() -> bool:
 	Events.tower_upgraded.emit(self, level, cost)
 	Events.floating_text_requested.emit("LV %d!" % level, global_position + Vector2(0, -18), UITokens.SUCCESS_GREEN)
 	return true
+
+
+func apply_remote_level(target_level: int) -> void:
+	if target_level <= level or target_level > 3:
+		return
+	level = target_level
+	_apply_level_stats()
+	_refresh_edr_buff()
+	_play_place_pop()
+	Events.tower_upgraded.emit(self, level, 0)
+	Events.floating_text_requested.emit("LV %d!" % level, global_position + Vector2(0, -18), UITokens.SUCCESS_GREEN)
 
 
 func is_protected_by_immutable_backup() -> bool:

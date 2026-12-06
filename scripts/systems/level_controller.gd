@@ -36,6 +36,8 @@ var _shake_timer: float = 0.0
 var _pending_end_state: String = ""
 var _pending_end_data: Dictionary = {}
 var _sparks: Array[Dictionary] = []
+var _pings: Array[Dictionary] = []
+var _duel_sync_accum: float = 0.0
 var _spark_drawer: Node2D = null
 
 
@@ -73,8 +75,18 @@ func _open_initial_forecast() -> void:
 		route_manager.set_active_routes(["north", "east", "south", "west"])
 		Events.toast_requested.emit("CYBER LAB SANDBOX: Build freely & spawn threats below!", false)
 		return
+	if _is_mp():
+		var nm: Node = get_node_or_null("/root/NetworkManager")
+		var mode_str: String = "2P SOC CO-OP" if (nm != null and bool(nm.call("is_coop"))) else "1V1 BREACH DUEL"
+		Events.toast_requested.emit("%s ACTIVE! Alt+Click to Ping | Real-Time Sync" % mode_str, false)
+		return
 	if not GameState.level_finished:
 		wave_spawner.request_forecast_for_next_wave()
+
+
+func _is_mp() -> bool:
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	return nm != null and bool(nm.call("is_multiplayer"))
 
 
 func _connect_signals() -> void:
@@ -91,6 +103,13 @@ func _connect_signals() -> void:
 	Events.level_won.connect(_on_level_won)
 	Events.level_lost.connect(_on_level_lost)
 	Events.wave_cleared.connect(_on_wave_cleared)
+	Events.multiplayer_ping_requested.connect(_on_multiplayer_ping)
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	if nm != null:
+		if not nm.is_connected("game_action_received", _on_network_action):
+			nm.connect("game_action_received", _on_network_action)
+		if not nm.is_connected("duel_result_received", _on_duel_result):
+			nm.connect("duel_result_received", _on_duel_result)
 	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
 	if rmgr != null and not rmgr.is_connected("layout_changed", _on_responsive_layout_changed):
 		rmgr.connect("layout_changed", _on_responsive_layout_changed)
@@ -457,6 +476,29 @@ func _process(delta: float) -> void:
 	elif _spark_drawer != null and _sparks.is_empty():
 		pass
 
+	if not _pings.is_empty():
+		var pi: int = _pings.size() - 1
+		while pi >= 0:
+			var prem: float = float(_pings[pi]["life"]) - delta
+			if prem <= 0.0:
+				_pings.remove_at(pi)
+			else:
+				_pings[pi]["life"] = prem
+			pi -= 1
+		if _spark_drawer != null:
+			_spark_drawer.queue_redraw()
+
+	var nm_tick: Node = get_node_or_null("/root/NetworkManager")
+	if nm_tick != null and bool(nm_tick.call("is_duel")) and not GameState.level_finished:
+		_duel_sync_accum += delta
+		if _duel_sync_accum >= 1.0:
+			_duel_sync_accum = 0.0
+			nm_tick.call("send_action", "duel_status", {
+				"integrity": GameState.integrity,
+				"wave": GameState.current_wave,
+				"kills": GameState.total_kills,
+			})
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
@@ -480,8 +522,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		wave_spawner.start_next_wave()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("speed_toggle"):
-		AudioManager.play_sfx("ui_click")
-		GameState.toggle_speed()
+		if _is_mp():
+			Events.toast_requested.emit("Speed locked at 1X during live Multiplayer.", false)
+		else:
+			AudioManager.play_sfx("ui_click")
+			GameState.toggle_speed()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("open_build_panel"):
 		AudioManager.play_sfx("ui_click")
@@ -490,7 +535,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("upgrade_tower"):
 		var sel_u: TowerBase = build_manager.get_selected_tower()
 		if sel_u != null and is_instance_valid(sel_u) and sel_u.can_upgrade():
-			sel_u.upgrade()
+			build_manager.upgrade_tower_checked(sel_u, false)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("sell_tower"):
 		var sel_s: TowerBase = build_manager.get_selected_tower()
@@ -517,6 +562,75 @@ func _on_spark_drawer_draw() -> void:
 		var sz: float = float(sp["size"]) * (0.45 + 0.55 * ratio)
 		var p: Vector2 = _spark_drawer.to_local(sp["pos"] as Vector2)
 		_spark_drawer.draw_rect(Rect2(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz), Color(col.r, col.g, col.b, ratio))
+	for pg: Dictionary in _pings:
+		var pr: float = clampf(float(pg["life"]) / 1.8, 0.0, 1.0)
+		var pcol: Color = pg["color"] as Color
+		var wp: Vector2 = _spark_drawer.to_local(pg["pos"] as Vector2)
+		var rad: float = 10.0 + (1.0 - pr) * 28.0
+		_spark_drawer.draw_arc(wp, rad, 0.0, TAU, 28, Color(pcol.r, pcol.g, pcol.b, pr), 2.5)
+		_spark_drawer.draw_circle(wp, 4.0, Color(pcol.r, pcol.g, pcol.b, pr))
+
+
+func _on_multiplayer_ping(world_pos: Vector2, label_txt: String, col: Color) -> void:
+	AudioManager.play_sfx("scan_ping" if AudioManager.has_sfx("scan_ping") else "ui_click")
+	_pings.append({"pos": world_pos, "life": 1.8, "color": col})
+	_spawn_floating_text(label_txt, world_pos + Vector2(-18, -18), col)
+	if _spark_drawer != null:
+		_spark_drawer.queue_redraw()
+
+
+func _on_network_action(_sender_id: int, sender_slot: int, action: String, data: Dictionary) -> void:
+	if GameState.level_finished:
+		return
+	match action:
+		"place_tower":
+			if build_manager != null:
+				build_manager.apply_remote_place(Vector2i(int(data.get("x", 0)), int(data.get("y", 0))), str(data.get("id", "packet_filter")), sender_slot)
+		"sell_tower":
+			if build_manager != null:
+				build_manager.apply_remote_sell(Vector2i(int(data.get("x", 0)), int(data.get("y", 0))))
+		"upgrade_tower":
+			if build_manager != null:
+				build_manager.apply_remote_upgrade(Vector2i(int(data.get("x", 0)), int(data.get("y", 0))), int(data.get("level", 2)))
+		"target_tower":
+			if build_manager != null:
+				build_manager.apply_remote_targeting(Vector2i(int(data.get("x", 0)), int(data.get("y", 0))), int(data.get("mode", 0)))
+		"start_wave":
+			if wave_spawner != null:
+				wave_spawner.start_wave_from_net(int(data.get("wave", GameState.current_wave + 1)))
+		"emergency":
+			if wave_spawner != null:
+				wave_spawner.apply_remote_emergency(str(data.get("kind", "")), str(data.get("route_id", "")))
+		"ping":
+			var nm: Node = get_node_or_null("/root/NetworkManager")
+			var pcol: Color = nm.call("get_peer_color", sender_slot) as Color if nm != null else UITokens.NEON_CYAN
+			_on_multiplayer_ping(Vector2(float(data.get("x", 480.0)), float(data.get("y", 232.0))), "P%d PING" % sender_slot, pcol)
+		"duel_threat":
+			if wave_spawner != null:
+				wave_spawner.spawn_duel_threat(str(data.get("enemy_id", "phishing_bait")), str(data.get("route_id", "east")))
+
+
+func _on_duel_result(won: bool, reason: String) -> void:
+	if GameState.level_finished:
+		return
+	GameState.level_finished = true
+	var nm: Node = get_node_or_null("/root/NetworkManager")
+	var payload: Dictionary = {
+		"stars": 3 if won else 0,
+		"waves_survived": GameState.current_wave,
+		"total_waves": GameState.total_waves,
+		"total_kills": GameState.total_kills,
+		"integrity": GameState.integrity,
+		"elapsed_sec": GameState.run_elapsed_sec,
+		"duel_summary": reason,
+		"opponent_name": str(nm.call("get_opponent_name")) if nm != null else "Rival",
+	}
+	if won:
+		AudioManager.play_sfx("win_jingle")
+		UIManager.push_modal("res://scenes/ui/screens/victory_screen.tscn", payload)
+	else:
+		AudioManager.play_sfx("lose_jingle")
+		UIManager.push_modal("res://scenes/ui/screens/game_over_screen.tscn", payload)
 
 
 func _spawn_spark_burst(world_pos: Vector2, spark_color: Color, count: int, life: float, max_spd: float) -> void:
@@ -568,18 +682,24 @@ func _on_wave_cleared(wave_num: int, bonus: int) -> void:
 
 
 func _on_social_event_requested() -> void:
+	if _is_mp():
+		Events.soc_log_emitted.emit("SOC", "Social engineering alert countered in live multiplayer!", "info")
+		return
 	var modal: Control = UIManager.push_modal("res://scenes/ui/screens/social_event.tscn", {"in_game": true})
 	if modal != null and modal.has_signal("closed"):
 		modal.connect("closed", _on_threat_report_closed)
 
 
 func _on_threat_forecast_requested(fc_data: Dictionary) -> void:
-	if UIManager.has_open_modals() or GameState.level_finished:
+	if UIManager.has_open_modals() or GameState.level_finished or _is_mp():
 		return
 	UIManager.push_modal("res://scenes/ui/screens/threat_forecast.tscn", fc_data)
 
 
 func _on_threat_report_requested(enemy_id: String, wave_number: int, total_waves: int) -> void:
+	if _is_mp():
+		Events.soc_log_emitted.emit("CLEAR", "Wave %d/%d telemetry logged (%s)." % [wave_number, total_waves, enemy_id], "good")
+		return
 	var modal: Control = UIManager.push_modal("res://scenes/ui/screens/threat_report.tscn", {
 		"enemy_id": enemy_id,
 		"wave_number": wave_number,
@@ -602,6 +722,9 @@ func _on_threat_report_closed() -> void:
 
 
 func _on_level_won(stars: int, stats: Dictionary) -> void:
+	var nm_w: Node = get_node_or_null("/root/NetworkManager")
+	if nm_w != null and bool(nm_w.call("is_duel")):
+		nm_w.call("send_action", "duel_status", {"integrity": GameState.integrity, "wave": GameState.current_wave, "kills": GameState.total_kills})
 	var payload: Dictionary = stats.duplicate()
 	payload["stars"] = stars
 	payload["elapsed_sec"] = GameState.run_elapsed_sec
@@ -634,6 +757,9 @@ func _on_level_won(stars: int, stats: Dictionary) -> void:
 
 
 func _on_level_lost(waves_survived: int, stats: Dictionary) -> void:
+	var nm_l: Node = get_node_or_null("/root/NetworkManager")
+	if nm_l != null and bool(nm_l.call("is_duel")):
+		nm_l.call("send_action", "duel_lost", {"waves": waves_survived})
 	var payload: Dictionary = stats.duplicate()
 	payload["waves_survived"] = waves_survived
 	payload["elapsed_sec"] = GameState.run_elapsed_sec
@@ -694,6 +820,14 @@ func _exit_tree() -> void:
 		Events.level_lost.disconnect(_on_level_lost)
 	if Events.wave_cleared.is_connected(_on_wave_cleared):
 		Events.wave_cleared.disconnect(_on_wave_cleared)
+	if Events.multiplayer_ping_requested.is_connected(_on_multiplayer_ping):
+		Events.multiplayer_ping_requested.disconnect(_on_multiplayer_ping)
+	var nm_ex: Node = get_node_or_null("/root/NetworkManager")
+	if nm_ex != null:
+		if nm_ex.is_connected("game_action_received", _on_network_action):
+			nm_ex.disconnect("game_action_received", _on_network_action)
+		if nm_ex.is_connected("duel_result_received", _on_duel_result):
+			nm_ex.disconnect("duel_result_received", _on_duel_result)
 	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
 	if rmgr != null and rmgr.is_connected("layout_changed", _on_responsive_layout_changed):
 		rmgr.disconnect("layout_changed", _on_responsive_layout_changed)
