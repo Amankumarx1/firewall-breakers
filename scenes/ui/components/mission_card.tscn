@@ -1,0 +1,46 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/mission_card.gd" id="1_mc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/lock_indicator.tscn" id="2_li"]
+
+[node name="MissionCard" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 66)
+script = ExtResource("1_mc")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Top" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLbl" type="Label" parent="VBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Mission Title"
+
+[node name="LockIndicator" parent="VBox/Top" instance=ExtResource("2_li")]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MetaLbl" type="Label" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 10
+text = "Category · Difficulty · +100 XP"
+
+[node name="DescLbl" type="Label" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.643137, 0.721569, 0.827451, 1)
+theme_override_font_sizes/font_size = 10
+text = "Short description"
+autowrap_mode = 2
+
+[node name="ClickBtn" type="Button" parent="."]
+layout_mode = 2
+flat = true

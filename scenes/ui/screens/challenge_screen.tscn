@@ -1,0 +1,147 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/challenge_screen.gd" id="1_chl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_chl_panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0392157, 0.0862745, 0.168627, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.85098, 1, 0.72)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="ChallengeScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_chl")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0196078, 0.0431373, 0.101961, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleBox" type="VBoxContainer" parent="Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Margin/VBox/Header/TitleBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(0.960784, 0.72549, 0.258824, 1)
+theme_override_font_sizes/font_size = 17
+text = "CHALLENGE MODE — SEEDED SCENARIOS"
+
+[node name="Sub" type="Label" parent="Margin/VBox/Header/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "Offline deterministic local challenges & personal replay records (no online leaderboards or sync claimed)."
+
+[node name="BackBtn" type="Button" parent="Margin/VBox/Header"]
+custom_minimum_size = Vector2(100, 34)
+layout_mode = 2
+text = "BACK"
+
+[node name="Body" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="LeftPanel" type="PanelContainer" parent="Margin/VBox/Body"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_chl_panel")
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox/Body/LeftPanel"]
+layout_mode = 2
+
+[node name="ChallengeList" type="VBoxContainer" parent="Margin/VBox/Body/LeftPanel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RightPanel" type="PanelContainer" parent="Margin/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBox_chl_panel")
+
+[node name="RightVBox" type="VBoxContainer" parent="Margin/VBox/Body/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ChlTitle" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_font_sizes/font_size = 16
+text = "SELECT CHALLENGE"
+
+[node name="ChlMeta" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "GROUP | SEED | REWARDS"
+autowrap_mode = 2
+
+[node name="ChlDesc" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="ChlRules" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.82, 0.9, 0.98, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 2
+
+[node name="ChlRecord" type="Label" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.72549, 0.258824, 1)
+theme_override_font_sizes/font_size = 11
+text = "PERSONAL RECORD: None"
+autowrap_mode = 2
+
+[node name="LaunchBtn" type="Button" parent="Margin/VBox/Body/RightPanel/RightVBox"]
+custom_minimum_size = Vector2(220, 40)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"PrimaryButton"
+text = "START CHALLENGE"

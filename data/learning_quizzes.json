@@ -1,0 +1,144 @@
+[
+  {
+    "difficulty": "Beginner",
+    "type": "True or False",
+    "topic": "Firewalls",
+    "q": "True or False: A single Perimeter Firewall guarantees 100% protection against all cyberattacks.",
+    "opts": [
+      "False \u2014 defense in depth layers network, app, endpoint, and identity controls",
+      "True \u2014 no attacker can ever cross a firewall"
+    ],
+    "ans": 0,
+    "explain": "Phishing, stolen logins, and application-layer flaws require layered controls beyond L3/L4 firewalls."
+  },
+  {
+    "difficulty": "Beginner",
+    "type": "Multiple Choice",
+    "topic": "Phishing",
+    "q": "Which combination provides the strongest protection against credential phishing?",
+    "opts": [
+      "Phishing-resistant MFA + Email authentication (SPF/DKIM/DMARC) + Awareness",
+      "Longer email signatures",
+      "Disabling HTTPS"
+    ],
+    "ans": 0,
+    "explain": "Domain-bound MFA stops stolen password reuse while DMARC & awareness catch spoofed lures."
+  },
+  {
+    "difficulty": "Beginner",
+    "type": "Select Defence",
+    "topic": "Backups",
+    "q": "A company is hit by Ransomware. Why did network-mounted online backups also get encrypted?",
+    "opts": [
+      "Because live ransomware encrypted every writable mapped share it could reach; offline/immutable backups are needed",
+      "Because backups run on UDP",
+      "Because backups were too small"
+    ],
+    "ans": 0,
+    "explain": "Offline or immutable WORM storage prevents malware from modifying historical snapshots."
+  },
+  {
+    "difficulty": "Beginner",
+    "type": "Identify Threat",
+    "topic": "Trojan",
+    "q": "An employee downloads a free 'PDF Helper' that secretly opens a remote backdoor. What malware type is this?",
+    "opts": [
+      "Trojan",
+      "Subnet Mask",
+      "DNS Cache"
+    ],
+    "ans": 0,
+    "explain": "Trojans hide malicious payloads inside seemingly helpful or trusted programs."
+  },
+  {
+    "difficulty": "Beginner",
+    "type": "Order the Steps",
+    "topic": "Incident Response",
+    "q": "Which order correctly sequences Incident Response?",
+    "opts": [
+      "Identify -> Contain -> Eradicate -> Recover -> Lessons Learned",
+      "Recover -> Pay Ransom -> Delete Logs -> Identify",
+      "Turn Off Firewall -> Reboot -> Ignore"
+    ],
+    "ans": 0,
+    "explain": "Stop active spread (Contain) and remove root cause (Eradicate) before clean Recovery."
+  },
+  {
+    "difficulty": "Intermediate",
+    "type": "Scenario",
+    "topic": "SQL Injection",
+    "q": "Even with a WAF enabled, why must developers still convert concatenated SQL queries to Prepared Statements?",
+    "opts": [
+      "Prepared statements structurally prevent input characters from becoming SQL code regardless of bypass tricks",
+      "WAFs cannot inspect HTTP headers",
+      "Databases reject placeholders"
+    ],
+    "ans": 0,
+    "explain": "Parameterized queries fix the root flaw in code while WAF provides external defense-in-depth."
+  },
+  {
+    "difficulty": "Intermediate",
+    "type": "Match Concept",
+    "topic": "IDOR",
+    "q": "Logged-in user #104 changes `?invoice=104` to `?invoice=103` and sees someone else's bill. Name this flaw:",
+    "opts": [
+      "IDOR (Insecure Direct Object Reference / Broken Object Authorization)",
+      "ARP Spoofing",
+      "TCP Three-Way Handshake"
+    ],
+    "ans": 0,
+    "explain": "Missing server-side object ownership validation causes IDOR exposures."
+  },
+  {
+    "difficulty": "Intermediate",
+    "type": "Select Defence",
+    "topic": "Password Spraying",
+    "q": "Attackers try 'Summer2026!' once across 300 employee emails hourly. Which SIEM control catches this best?",
+    "opts": [
+      "Cross-account authentication anomaly correlation + mandatory MFA",
+      "Per-user 5-try lockout alone",
+      "Plaintext HTTP logging"
+    ],
+    "ans": 0,
+    "explain": "Single-account lockouts never trigger at 1 guess per user; cross-user SIEM correlation spots sprays."
+  },
+  {
+    "difficulty": "Advanced",
+    "type": "Scenario",
+    "topic": "Zero-Day",
+    "q": "A brand-new software flaw has no vendor patch or AV signature yet. Which layered controls reduce impact most?",
+    "opts": [
+      "Behavioral EDR + Network Segmentation + Least Privilege + Prompt emergency patching when ready",
+      "Turning off all logs until next year",
+      "Using identical admin passwords everywhere"
+    ],
+    "ans": 0,
+    "explain": "Behavioral monitoring, isolation, and least privilege contain unknown exploits until patches arrive."
+  },
+  {
+    "difficulty": "Advanced",
+    "type": "Match Concept",
+    "topic": "Supply Chain",
+    "q": "A compromised third-party build server distributes signed backdoored updates downstream. What attack class is this?",
+    "opts": [
+      "Supply Chain Attack",
+      "Dictionary Attack",
+      "Directory Traversal"
+    ],
+    "ans": 0,
+    "explain": "Supply chain attacks compromise trusted third-party dependencies/updates rather than hitting targets directly."
+  },
+  {
+    "difficulty": "Advanced",
+    "type": "Scenario",
+    "topic": "Rootkit",
+    "q": "Why can external IDS/SIEM alerts detect a Rootkit that local host tools claim isn't running?",
+    "opts": [
+      "A kernel Rootkit can falsify local host APIs, while external network sensors observe actual transmitted packets",
+      "External IDS reads BIOS pixels",
+      "Local clocks run backwards"
+    ],
+    "ans": 0,
+    "explain": "Out-of-band network telemetry remains trustworthy even if host OS APIs are hooked."
+  }
+]

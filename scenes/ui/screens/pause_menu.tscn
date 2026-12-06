@@ -1,0 +1,108 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pause")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196078, 0.0431373, 0.101961, 0.7)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(320, 340)
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_font_sizes/font_size = 20
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="MenuBox" type="VBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="Center/Panel/VBox/MenuBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "RESUME"
+
+[node name="SettingsBtn" type="Button" parent="Center/Panel/VBox/MenuBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "SETTINGS"
+
+[node name="RestartBtn" type="Button" parent="Center/Panel/VBox/MenuBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "RESTART WAVE"
+
+[node name="ExitRoomBtn" type="Button" parent="Center/Panel/VBox/MenuBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "EXIT ROOM"
+
+[node name="QuitGameBtn" type="Button" parent="Center/Panel/VBox/MenuBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "QUIT GAME"
+
+[node name="ConfirmBox" type="VBoxContainer" parent="Center/Panel/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ConfirmLabel" type="Label" parent="Center/Panel/VBox/ConfirmBox"]
+layout_mode = 2
+text = "Are you sure?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Center/Panel/VBox/ConfirmBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="YesBtn" type="Button" parent="Center/Panel/VBox/ConfirmBox/Row"]
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "CONFIRM"
+
+[node name="NoBtn" type="Button" parent="Center/Panel/VBox/ConfirmBox/Row"]
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "CANCEL"

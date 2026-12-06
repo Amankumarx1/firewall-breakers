@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/currency_label.gd" id="1_cur"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coin.png" id="2_coin"]
+
+[node name="CurrencyLabel" type="HBoxContainer"]
+custom_minimum_size = Vector2(96, 32)
+theme_override_constants/separation = 6
+alignment = 1
+script = ExtResource("1_cur")
+
+[node name="CoinIcon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ValueLabel" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.960784, 0.72549, 0.258824, 1)
+theme_override_font_sizes/font_size = 14
+text = "$300"
+vertical_alignment = 1

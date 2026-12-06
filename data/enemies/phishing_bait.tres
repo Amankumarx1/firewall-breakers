@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/phishing_bait.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/phishing_bait_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "phishing_bait"
+display_name = "Phishing Bait"
+threat_class = "Social Eng"
+max_hp = 20.0
+speed_tiles_per_sec = 3.0
+reward = 5
+integrity_damage = 2
+armor_vs_non_counter = 0.0
+counter_tower_ids = Array[String](["email_filter", "packet_filter"])
+recommended_counter_id = "email_filter"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Steals $10 credentials if unstopped; Email Filter neutralizes lures."
+stopped_by_summary = "Email Filter (SMTP), Packet Filter"
+bypassed_summary = "Steals $10 creds if unblocked"
+health_pips = 1
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")

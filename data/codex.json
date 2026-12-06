@@ -1,0 +1,252 @@
+{
+  "enemies": {
+    "phishing_bait": {
+      "id": "phishing_bait",
+      "name": "Phishing Bait",
+      "attack_type": "Social Engineering",
+      "what_it_does": "Races toward your server in fast groups by disguising malicious links as trusted messages.",
+      "real_world": "Phishing tricks people into clicking fake links or sharing passwords.",
+      "defense_tip": "Defend with email filtering, link checking, and security awareness training.",
+      "best_counter_id": "email_filter",
+      "best_counter_name": "Email Filter / Packet Filter"
+    },
+    "ddos_swarm": {
+      "id": "ddos_swarm",
+      "name": "DDoS Swarm",
+      "attack_type": "Denial of Service",
+      "what_it_does": "Floods the network path with dozens of tiny requests at once to overwhelm defenses.",
+      "real_world": "A DDoS attack floods a service with traffic until it stops responding.",
+      "defense_tip": "Rate limiting and traffic scrubbing keep online services responsive under heavy load.",
+      "best_counter_id": "rate_limiter",
+      "best_counter_name": "Rate Limiter"
+    },
+    "sql_injection": {
+      "id": "sql_injection",
+      "name": "SQL Injection",
+      "attack_type": "Web Application Exploit",
+      "what_it_does": "Carries heavy armor against basic packet rules and deals high damage to your server.",
+      "real_world": "Attackers type database commands into forms to read or change private data.",
+      "defense_tip": "Use parameterized queries, input validation, and a Web Application Firewall.",
+      "best_counter_id": "waf",
+      "best_counter_name": "WAF"
+    },
+    "worm": {
+      "id": "worm",
+      "name": "Worm",
+      "attack_type": "Self-Replicating Malware",
+      "what_it_does": "Scans laterally and splits into two mini-worms unless patched or quarantined by Antivirus.",
+      "real_world": "Worms copy themselves across a network automatically without anyone clicking a file.",
+      "defense_tip": "Apply software patches quickly and segment networks to contain the spread.",
+      "best_counter_id": "antivirus",
+      "best_counter_name": "Antivirus + Patch Server"
+    },
+    "trojan": {
+      "id": "trojan",
+      "name": "Trojan",
+      "attack_type": "Stealth Malware",
+      "what_it_does": "Stays hidden from normal targeting towers until revealed by an intrusion sensor.",
+      "real_world": "A Trojan hides malicious code inside software that looks completely legitimate.",
+      "defense_tip": "Network monitoring and intrusion detection reveal suspicious hidden behavior early.",
+      "best_counter_id": "ids_ips",
+      "best_counter_name": "IDS/IPS"
+    },
+    "ransomware": {
+      "id": "ransomware",
+      "name": "Ransomware",
+      "attack_type": "Encrypting Extortion Boss",
+      "what_it_does": "Encrypts nearby towers in a 3.5-tile radius for 4.5s every 5.5s while resisting basic L4 rules.",
+      "real_world": "Ransomware locks and encrypts files, then demands payment for the decryption key.",
+      "defense_tip": "Offline backups, rapid patching, and least privilege make recovery possible without paying.",
+      "best_counter_id": "backup_vault",
+      "best_counter_name": "Backup Vault"
+    },
+    "zero_day": {
+      "id": "zero_day",
+      "name": "Zero-Day",
+      "attack_type": "Unknown Exploit",
+      "what_it_does": "Bypasses signature firewalls (Packet Filter, WAF, Email Filter) until patched or scanned by AV/IDS.",
+      "real_world": "A zero-day targets a software flaw unknown to defenders before a vendor patch exists.",
+      "defense_tip": "Use behavioral detection, heuristic antivirus, and rapid emergency patching.",
+      "best_counter_id": "patch_server",
+      "best_counter_name": "Patch Server"
+    },
+    "credential_thief": {
+      "id": "credential_thief",
+      "name": "Credential Thief",
+      "attack_type": "Identity & Auth",
+      "what_it_does": "Races toward auth gateways and drains budget on breach unless blocked.",
+      "real_world": "Stolen or stuffed credentials compromise accounts lacking MFA.",
+      "defense_tip": "Deploy MFA Gateway, Rate Limiter, or Honeypot traps.",
+      "best_counter_id": "mfa_gateway",
+      "best_counter_name": "MFA Gateway"
+    },
+    "dns_impersonator": {
+      "id": "dns_impersonator",
+      "name": "DNS Impersonator",
+      "attack_type": "Infrastructure Spoof",
+      "what_it_does": "Masks nearby traffic and speeds adjacent enemies via spoofed lookups.",
+      "real_world": "DNS spoofing redirects victims to attacker-controlled infrastructure.",
+      "defense_tip": "Use Encryption Gateway, IDS/IPS, and DNSSEC validation.",
+      "best_counter_id": "encryption_gateway",
+      "best_counter_name": "Encryption Gateway"
+    },
+    "insider_threat": {
+      "id": "insider_threat",
+      "name": "Insider Threat",
+      "attack_type": "Privilege Misuse",
+      "what_it_does": "Uses valid credentials to bypass external-only perimeter Packet Filters.",
+      "real_world": "Over-scoped internal accounts abuse legitimate access to extract data.",
+      "defense_tip": "Enforce EDR Sentinel, MFA Gateway, and Network Segmentation.",
+      "best_counter_id": "edr_sentinel",
+      "best_counter_name": "EDR Sentinel"
+    },
+    "supply_chain_intruder": {
+      "id": "supply_chain_intruder",
+      "name": "Supply Chain Intruder",
+      "attack_type": "Third-Party Exploit",
+      "what_it_does": "Carries heavy CVE armor hidden inside compromised software packages.",
+      "real_world": "Tampered vendor packages infiltrate trusted build pipelines.",
+      "defense_tip": "Strip vulnerability armor with Patch Server & EDR Sentinel.",
+      "best_counter_id": "patch_server",
+      "best_counter_name": "Patch Server"
+    },
+    "data_exfiltrator": {
+      "id": "data_exfiltrator",
+      "name": "Data Exfiltrator",
+      "attack_type": "Outbound Theft",
+      "what_it_does": "Deals heavy Server Core integrity damage unless transport is encrypted.",
+      "real_world": "Unauthorized bulk transfers siphon confidential records externally.",
+      "defense_tip": "Deploy Encryption Gateway to cut siphon loss + Network Segmentation.",
+      "best_counter_id": "encryption_gateway",
+      "best_counter_name": "Encryption Gateway"
+    },
+    "zero_day_phantom": {
+      "id": "zero_day_phantom",
+      "name": "Zero-Day Phantom",
+      "attack_type": "Unknown Stealth Exploit",
+      "what_it_does": "Starts cloaked and evades static Packet Filter & signature Antivirus.",
+      "real_world": "Unknown vulnerabilities evade signature rules until behavior telemetry catches them.",
+      "defense_tip": "Combine EDR Sentinel, Patch Server, and Lv3 IDS/IPS.",
+      "best_counter_id": "edr_sentinel",
+      "best_counter_name": "EDR Sentinel"
+    }
+  },
+  "towers": {
+    "packet_filter": {
+      "id": "packet_filter",
+      "name": "Packet Filter Firewall",
+      "short_desc": "Affordable all-rounder turret that inspects and blocks bad traffic.",
+      "real_world": "Checks packet headers like IP addresses and ports against allow or block rules.",
+      "counter_info": "Great for Phishing Bait and cleaning up split Mini-Worms."
+    },
+    "waf": {
+      "id": "waf",
+      "name": "Web Application Firewall",
+      "short_desc": "High-damage tower that pierces armor and hits SQL Injection for 2x damage.",
+      "real_world": "Inspects HTTP web requests to block exploits like SQL Injection and cross-site scripting.",
+      "counter_info": "Essential counter against armored SQL Injection threats."
+    },
+    "ids_ips": {
+      "id": "ids_ips",
+      "name": "IDS / IPS Sensor",
+      "short_desc": "Wide-range detector that reveals hidden Trojans and slows nearby enemies by 20%.",
+      "real_world": "Intrusion Detection and Prevention Systems spot suspicious behavior and throttle threats.",
+      "counter_info": "Required to reveal cloaked Trojans so other towers can lock on."
+    },
+    "rate_limiter": {
+      "id": "rate_limiter",
+      "name": "Rate Limiter",
+      "short_desc": "Token-bucket cap: throttles allowed requests and drops excess flood packets (HTTP 429).",
+      "real_world": "Caps requests per second and sheds traffic spikes while scrubbing DDoS congestion off firewalls.",
+      "counter_info": "Drops DDoS Swarms directly and keeps nearby firewalls uncongested."
+    },
+    "backup_vault": {
+      "id": "backup_vault",
+      "name": "Backup Vault",
+      "short_desc": "Monitors nearby towers and restores disabled defenses after 2 seconds.",
+      "real_world": "Clean, isolated backups let teams recover locked systems after ransomware strikes.",
+      "counter_info": "Place near front-line towers before Wave 10 to counter Ransomware."
+    },
+    "email_filter": {
+      "id": "email_filter",
+      "name": "Email Filter",
+      "short_desc": "Rapid-fire mail gateway dealing 2.5x damage against Phishing Bait.",
+      "real_world": "Inspects sender reputation, SPF/DKIM, and suspicious links before emails reach users.",
+      "counter_info": "Shreds fast Phishing Bait packs in early and mixed waves."
+    },
+    "antivirus": {
+      "id": "antivirus",
+      "name": "Antivirus Scanner",
+      "short_desc": "Precision scanner dealing 2x vs Worms & Trojans and piercing Zero-Day defenses.",
+      "real_world": "Combines malware signatures and behavioral heuristics to quarantine active payloads.",
+      "counter_info": "Essential against Worms, revealed Trojans, and Zero-Day exploits."
+    },
+    "patch_server": {
+      "id": "patch_server",
+      "name": "Patch Server",
+      "short_desc": "Broadcasts an aura that strips SQL armor and removes Zero-Day immunity.",
+      "real_world": "Centralized patch management closes known software vulnerabilities across the fleet.",
+      "counter_info": "Place at chokepoints in Data Center and Cyber City to neutralize Zero-Days."
+    }
+  },
+  "concepts": [
+    {
+      "id": "defense_in_depth",
+      "name": "Defense in Depth",
+      "short_desc": "Layering multiple security controls so one single failure never exposes the server.",
+      "real_world": "Real networks combine firewalls, monitoring, rate limiting, and backups instead of relying on one tool.",
+      "counter_info": "Mix Packet Filters, WAFs, IDS/IPS, and Rate Limiters along bends."
+    },
+    {
+      "id": "least_privilege",
+      "name": "Least Privilege",
+      "short_desc": "Giving users and apps only the minimum access needed for their job.",
+      "real_world": "Limiting permissions stops a compromised account from infecting the entire server room.",
+      "counter_info": "Limits blast radius when malware tries to spread laterally."
+    },
+    {
+      "id": "patch_management",
+      "name": "Patch Management",
+      "short_desc": "Regularly updating software to close known security flaws before attackers abuse them.",
+      "real_world": "Many major worm and ransomware outbreaks exploited bugs that already had fixes available.",
+      "counter_info": "Upgrading towers early mirrors keeping defenses up to date."
+    },
+    {
+      "id": "offline_backups",
+      "name": "3-2-1 Backup Rule",
+      "short_desc": "Keep 3 copies of data on 2 media types with 1 copy stored offline.",
+      "real_world": "Offline backups cannot be encrypted by ransomware running on the live network.",
+      "counter_info": "Always pair high-value defenses with a Backup Vault in Wave 10."
+    }
+  ],
+  "tips": [
+    {
+      "id": "tip_bends",
+      "name": "Guard Every Corner",
+      "short_desc": "Place towers inside path bends so enemies stay inside their range ring longer.",
+      "real_world": "Chokepoints let fewer security sensors inspect more passing network traffic.",
+      "counter_info": "Rate Limiters on U-turns maximize slow uptime."
+    },
+    {
+      "id": "tip_upgrades",
+      "name": "Upgrade Key Towers",
+      "short_desc": "Level 2 and 3 upgrades boost damage, range, and special effects for less space.",
+      "real_world": "Tuning existing tools often outperforms adding noisy unconfigured hardware.",
+      "counter_info": "Level 3 WAF deals massive anti-armor damage."
+    },
+    {
+      "id": "tip_trojans",
+      "name": "Prepare for Wave 6",
+      "short_desc": "Trojans stay invisible until an IDS/IPS sensor covers their lane.",
+      "real_world": "Blind spots in monitoring allow attackers to linger undetected for weeks.",
+      "counter_info": "Place an IDS/IPS near the entry and mid-path before Wave 6."
+    },
+    {
+      "id": "tip_boss",
+      "name": "Recover From Ransomware",
+      "short_desc": "Wave 10 Ransomware disables nearby towers every 6 seconds.",
+      "real_world": "Incident response drills and verified backups cut downtime from days to minutes.",
+      "counter_info": "Keep a Backup Vault covering your main WAF cluster."
+    }
+  ]
+}

@@ -1,0 +1,586 @@
+[
+  {
+    "id": "lab_threat_id",
+    "title": "Lab 1: Identify the Threat",
+    "difficulty": "Beginner",
+    "xp_reward": 80,
+    "briefing": "Review simulated NovaCorp security events and separate suspicious attack indicators from normal operational activity.",
+    "objectives": [
+      "Evaluate 3 simulated event logs and identify the true threat pattern",
+      "Pass the post-lab assessment check"
+    ],
+    "tasks": [
+      {
+        "prompt": "Event Log A: Workday 09:05 AM \u2014 140 employees receive failed single login attempts using 'Winter2026!' from external IP 198.51.100.77. What threat is occurring?",
+        "opts": [
+          "Password Spraying (testing 1 common password across many accounts)",
+          "Normal OS screen saver activation",
+          "Scheduled automated local backup"
+        ],
+        "ans": 0,
+        "hint": "Notice one common seasonal password is tested slowly across MANY user IDs to dodge per-account lockouts.",
+        "feedback_ok": "Correct! Single guesses distributed across hundreds of accounts is classic Password Spraying.",
+        "feedback_bad": "Look closely at the 140 accounts tested once each with the same seasonal string \u2014 that's Password Spraying."
+      },
+      {
+        "prompt": "Event Log B: Internal Workstation .40 scans SMB Port 445 rapidly across 60 internal hosts after opening an attachment. What behavior is this?",
+        "opts": [
+          "Automated Worm lateral propagation attempt",
+          "Normal browser font update",
+          "Scheduled DNS cache flush"
+        ],
+        "ans": 0,
+        "hint": "Workstations don't normally probe port 445 across dozens of peer IPs.",
+        "feedback_ok": "Spot on! Fast internal SMB scanning from an endpoint indicates Worm propagation.",
+        "feedback_bad": "Sudden automated scanning across port 445 on 60 internal hosts is Worm lateral movement."
+      },
+      {
+        "prompt": "Event Log C: Web Server receives GET /search?q=1' OR '1'='1 followed by raw PostgreSQL syntax error trace. Identify the threat:",
+        "opts": [
+          "SQL Injection probe against unsafe concatenated query",
+          "Valid HTTPS handshake",
+          "Switch hardware upgrade"
+        ],
+        "ans": 0,
+        "hint": "Unbalanced single quotes + PostgreSQL error indicate raw text breaking SQL structure.",
+        "feedback_ok": "Correct! Fix with Parameterized Queries + suppress raw database errors.",
+        "feedback_bad": "Single quotes + OR clause + SQL error output indicates an SQL Injection probe."
+      }
+    ],
+    "quiz": {
+      "q": "Why should workstations be blocked from scanning SMB port 445 across sensitive server subnets?",
+      "opts": [
+        "To prevent rapid Worm and Ransomware lateral propagation",
+        "To slow down mice",
+        "To disable HTTPS"
+      ],
+      "ans": 0,
+      "explain": "Network Segmentation + host firewall rules block lateral SMB spread."
+    }
+  },
+  {
+    "id": "lab_secure_net",
+    "title": "Lab 2: Secure the Network",
+    "difficulty": "Beginner",
+    "xp_reward": 90,
+    "briefing": "NovaCorp needs proper defense placement across 3 architectural security checkpoints. Assign the right control at each point!",
+    "objectives": [
+      "Protect the Public Web Portal, Internal Database Zone, and Recovery Tier",
+      "Avoid single-tool overreliance misconceptions"
+    ],
+    "tasks": [
+      {
+        "prompt": "Checkpoint 1 (Public Web Gateway handling HTTP logins): Which control protects against application-layer SQLi/XSS traffic alongside safe code?",
+        "opts": [
+          "Web Application Firewall (WAF)",
+          "Plaintext HTTP port 80",
+          "Open guest Wi-Fi"
+        ],
+        "ans": 0,
+        "hint": "Basic L3/L4 rules inspect ports, whereas Layer-7 inspection looks inside HTTP bodies.",
+        "feedback_ok": "Correct! A WAF inspects HTTP/L7 web requests (paired cleanly with parameterized SQL).",
+        "feedback_bad": "Layer-7 Web Application Firewalls inspect HTTP payloads for web vulnerabilities."
+      },
+      {
+        "prompt": "Checkpoint 2 (Between Public Web Tier and Customer DB Server): Which architecture stops compromised web servers from freely scanning all internal files?",
+        "opts": [
+          "Network Segmentation (DMZ isolated by internal ACLs)",
+          "Connecting DB directly to public internet",
+          "Sharing Admin passwords"
+        ],
+        "ans": 0,
+        "hint": "Think about separating trust zones cleanly.",
+        "feedback_ok": "Great! Segmenting DMZ web servers from Internal DB/File zones restricts blast radius.",
+        "feedback_bad": "Network Segmentation isolates trust zones and restricts ports between DMZ and Internal subnets."
+      },
+      {
+        "prompt": "Checkpoint 3 (Protecting company data from destructive Ransomware wipe): What ensures clean recovery even if an endpoint encrypts files?",
+        "opts": [
+          "Immutable / Offline Backups + tested restore drills",
+          "Turning off SIEM logging",
+          "Granting everyone local Admin"
+        ],
+        "ans": 0,
+        "hint": "Recovery requires copies unreachable by live ransomware encryption.",
+        "feedback_ok": "Verified! Offline/immutable Backups enable clean recovery alongside EDR prevention.",
+        "feedback_bad": "Offline/immutable Backups guarantee recoverable copies unreachable by encryption malware."
+      }
+    ],
+    "quiz": {
+      "q": "Does placing a strong perimeter firewall remove the need for internal Network Segmentation?",
+      "opts": [
+        "No \u2014 internal segmentation contains threats that bypass the outer perimeter",
+        "Yes, perimeter firewalls stop everything forever",
+        "No, because firewalls need larger pixels"
+      ],
+      "ans": 0,
+      "explain": "Defense in depth combines perimeter filtering with internal trust boundaries."
+    }
+  },
+  {
+    "id": "lab_phishing",
+    "title": "Lab 3: Detect Phishing",
+    "difficulty": "Beginner",
+    "xp_reward": 80,
+    "briefing": "Inspect 3 fictional emails carefully and classify genuine notifications vs deceptive phishing attempts.",
+    "objectives": [
+      "Spot lookalike domains, fake urgency, and Reply-To mismatches",
+      "Distinguish authentic internal workflows cleanly"
+    ],
+    "tasks": [
+      {
+        "prompt": "Email 1: From `security@paypa1-verify.sim` | Subject: `URGENT: Account Locked in 10 Minutes` | Link: `http://paypa1-verify.sim/reset`. Verdict?",
+        "opts": [
+          "PHISHING \u2014 Typosquatted domain (`paypa1`), urgent threat, unencrypted HTTP link",
+          "SAFE \u2014 Looks completely authentic"
+        ],
+        "ans": 0,
+        "hint": "Examine the digit '1' replacing 'l' and artificial 10-minute panic.",
+        "feedback_ok": "Correct! Typosquatting (`paypa1`) + urgency + plain HTTP are strong phishing indicators.",
+        "feedback_bad": "Look closely at `paypa1` (number 1) and urgent panic language \u2014 definite Phishing!"
+      },
+      {
+        "prompt": "Email 2: From `payroll@novacorp.sim` | Reply-To `cfo.urgent@freemail-drop.sim` | Body: `Do not call me, urgently wire $18,000 today.` Verdict?",
+        "opts": [
+          "PHISHING / BEC \u2014 Mismatched Reply-To external address + secrecy bypassing approval",
+          "SAFE \u2014 Normal finance workflow"
+        ],
+        "ans": 0,
+        "hint": "Check the Reply-To header and secrecy instruction ('Do not call me').",
+        "feedback_ok": "Correct! BEC attackers isolate victims and hide external Reply-To mailboxes.",
+        "feedback_bad": "External Reply-To mismatches and instructions to bypass phone verification signal BEC fraud."
+      },
+      {
+        "prompt": "Email 3: Signed internal ticket reply from `helpdesk@novacorp.sim` inside authenticated company portal, no password links, references your actual open Ticket #412. Verdict?",
+        "opts": [
+          "LEGITIMATE \u2014 Matches domain, no credential harvest link, aligns with real ticket",
+          "PHISHING \u2014 All emails are fake"
+        ],
+        "ans": 0,
+        "hint": "Check whether domain authentication, context, and lack of credential traps align cleanly.",
+        "feedback_ok": "Correct! Always evaluate objective indicators cleanly rather than guessing blindly.",
+        "feedback_bad": "Authenticated domain + genuine ticket context + zero password requests = legitimate notice."
+      }
+    ],
+    "quiz": {
+      "q": "If unsure whether a payment request from a manager is genuine, what is safest?",
+      "opts": [
+        "Verify out-of-band using a known trusted phone/chat directory, never via email Reply",
+        "Click link immediately",
+        "Forward MFA code"
+      ],
+      "ans": 0,
+      "explain": "Out-of-band verification breaks attacker control of email threads."
+    }
+  },
+  {
+    "id": "lab_fix_vuln",
+    "title": "Lab 4: Fix the Vulnerability",
+    "difficulty": "Intermediate",
+    "xp_reward": 95,
+    "briefing": "Audit 3 snippets from a fictional training app and pick the secure remediation pattern.",
+    "objectives": [
+      "Fix SQL Injection, XSS, and weak Password Storage cleanly",
+      "Explain structurally why each fix works"
+    ],
+    "tasks": [
+      {
+        "prompt": "Code 1 (Login): `db.query(\"SELECT * FROM users WHERE name='\" + input_name + \"'\")`. Choose the secure fix:",
+        "opts": [
+          "`db.execute(\"SELECT * FROM users WHERE name = ?\", [input_name])` (Parameterized)",
+          "`\"SELECT * FROM users WHERE name='\" + input_name.replace(\"OR\",\"\") + \"'\"` (Blacklist only)"
+        ],
+        "ans": 0,
+        "hint": "Keyword stripping misses alternate syntax; bind parameters strictly as data.",
+        "feedback_ok": "Correct! Parameterized placeholders force all user input to remain harmless data.",
+        "feedback_bad": "String blacklists are easy to evade \u2014 always use Parameterized Queries."
+      },
+      {
+        "prompt": "Code 2 (Comment Board): `html_out = \"<div>\" + comment_text + \"</div>\"`. Choose the secure fix against XSS:",
+        "opts": [
+          "Apply context-aware HTML escaping (`escape_html(comment_text)`) + strict CSP header",
+          "Change font color to red"
+        ],
+        "ans": 0,
+        "hint": "Prevent `<script>` characters from being interpreted as active HTML markup.",
+        "feedback_ok": "Spot on! Escaping converts `<` into literal `&lt;` text while CSP adds defense-in-depth.",
+        "feedback_bad": "Styling does not stop browser script execution; output escaping + CSP does."
+      },
+      {
+        "prompt": "Code 3 (User Passwords): `user.pw_hash = sha1(password)` (fast unsalted hash). Choose the secure fix:",
+        "opts": [
+          "Use unique random per-user salt + slow adaptive Argon2id or bcrypt hash",
+          "Store passwords directly in comments"
+        ],
+        "ans": 0,
+        "hint": "Prevent rainbow tables and high-speed GPU guessing.",
+        "feedback_ok": "Correct! Salted Argon2id/bcrypt makes leaked hash cracking orders of magnitude harder.",
+        "feedback_bad": "Unsalted fast SHA1 fails quickly offline \u2014 use per-user salted Argon2id or bcrypt."
+      }
+    ],
+    "quiz": {
+      "q": "Why does separating code structure from user data cure both SQLi and XSS fundamentally?",
+      "opts": [
+        "Untrusted characters cannot jump from data values into executable SQL or HTML commands",
+        "It removes database tables",
+        "It turns off TLS"
+      ],
+      "ans": 0,
+      "explain": "Clean separation between instructions and data eliminates injection."
+    }
+  },
+  {
+    "id": "lab_ir",
+    "title": "Lab 5: Incident Response",
+    "difficulty": "Intermediate",
+    "xp_reward": 100,
+    "briefing": "A fictional workstation shows suspicious ransomware behavior. Guide the Incident Response lifecycle safely from Containment through Recovery!",
+    "objectives": [
+      "Execute Incident Response phases in sound priority order",
+      "Prevent re-infection during restoration"
+    ],
+    "tasks": [
+      {
+        "prompt": "Phase 1 (Containment): Workstation WS-04 begins renaming network share files. First immediate action?",
+        "opts": [
+          "Isolate WS-04 from network via EDR/switch immediately while preserving forensic state",
+          "Reboot all servers without investigation",
+          "Delete all security logs"
+        ],
+        "ans": 0,
+        "hint": "Stop active lateral encryption spread right away without wiping evidence.",
+        "feedback_ok": "Correct! Rapid network isolation stops ongoing encryption spread while keeping telemetry intact.",
+        "feedback_bad": "Isolate the infected endpoint immediately via EDR/network switch before wiping logs!"
+      },
+      {
+        "prompt": "Phase 2 (Eradication & Root Cause): Investigation finds WS-04 was breached via stolen VPN password with NO MFA. Before restoring, what must happen?",
+        "opts": [
+          "Revoke compromised sessions, enforce MFA, verify other accounts clean, and clean-rebuild WS-04",
+          "Reconnect old drive immediately with same password"
+        ],
+        "ans": 0,
+        "hint": "Restoring into an open vulnerability invites instant repeat ransomware.",
+        "feedback_ok": "Verified! Closing the initial entry path + resetting compromised creds stops re-infection.",
+        "feedback_bad": "Always remove root cause (enforce MFA + reset credentials + clean rebuild) prior to restore!"
+      },
+      {
+        "prompt": "Phase 3 (Recovery & Lessons Learned): How should affected shared folders be restored cleanly?",
+        "opts": [
+          "Restore from verified offline/immutable clean backups taken prior to incident & monitor closely",
+          "Pay ransom first and hope nothing breaks"
+        ],
+        "ans": 0,
+        "hint": "Rely on verified pre-incident immutable backups + enhanced SIEM alerts.",
+        "feedback_ok": "Complete! Clean immutable restore + post-incident review strengthens long-term resilience.",
+        "feedback_bad": "Clean immutable backups taken before compromise allow safe restoration without paying attackers."
+      }
+    ],
+    "quiz": {
+      "q": "Why does the Incident Response cycle include a 'Lessons Learned' phase after recovery?",
+      "opts": [
+        "To fix systemic gaps (like missing MFA or segmentation) so similar incidents don't recur",
+        "To delete old logs",
+        "To turn off alerts"
+      ],
+      "ans": 0,
+      "explain": "Post-incident review turns every crisis into measurable hardening."
+    }
+  },
+  {
+    "id": "lab_soc_triage",
+    "title": "Lab 6: SOC Alert Triage",
+    "difficulty": "Intermediate",
+    "xp_reward": 95,
+    "briefing": "Classify simulated SOC alerts across Severity, Confidence, Impact, and Response Priority.",
+    "objectives": [
+      "Assess Severity & Confidence across 3 realistic SIEM alerts",
+      "Prioritize highest-risk compromise first"
+    ],
+    "tasks": [
+      {
+        "prompt": "Alert 1: Unsigned child process svchost_upd.exe spawned by macro document opening outbound port 4444 on Finance PC (Confidence: 95%). Classify Priority:",
+        "opts": [
+          "P1 CRITICAL \u2014 Immediate containment & endpoint isolation",
+          "P4 LOW \u2014 Log only at end of month",
+          "Ignore alert completely"
+        ],
+        "ans": 0,
+        "hint": "High confidence + active internal C2 behavior on Finance asset = P1.",
+        "feedback_ok": "Correct! High-confidence internal compromise requires immediate isolation.",
+        "feedback_bad": "Unsigned macro-child C2 traffic is an active high-confidence incident (P1 CRITICAL)."
+      },
+      {
+        "prompt": "Alert 2: Single blocked port 22 scan from an internet scanner against Perimeter Firewall (Action: DROPPED). Classify Priority:",
+        "opts": [
+          "P1 CRITICAL \u2014 Shut down company network immediately",
+          "P4 LOW / Informational \u2014 Perimeter control already blocked routine internet scan",
+          "Reset all CEO backups"
+        ],
+        "ans": 1,
+        "hint": "External blocked scans happen constantly; perimeter drops indicate controls worked.",
+        "feedback_ok": "Spot on! Blocked edge probes are routine low-priority noise compared to internal anomalies.",
+        "feedback_bad": "When edge firewalls drop routine scans cleanly, impact is negligible (P4 Low)."
+      },
+      {
+        "prompt": "Alert 3: 45 failed logins then 1 successful login from an unfamiliar country on a non-MFA admin account (Confidence: 85%). Best Priority & Action:",
+        "opts": [
+          "P1 HIGH/CRITICAL \u2014 Revoke session, lock/reset account, enable MFA immediately",
+          "Wait 2 weeks to ask nicely",
+          "Disable encryption"
+        ],
+        "ans": 0,
+        "hint": "Successful anomalous login after spray without MFA = active account takeover risk.",
+        "feedback_ok": "Correct! Potential account takeover without MFA warrants urgent P1 revocation & MFA enforcement.",
+        "feedback_bad": "Successful anomalous admin login after failed tries demands rapid P1 session revocation."
+      }
+    ],
+    "quiz": {
+      "q": "Which combination pushes an alert to top triage priority?",
+      "opts": [
+        "High detection confidence + critical internal asset + active impact/exfil indicators",
+        "Routine blocked external ping",
+        "Scheduled font update"
+      ],
+      "ans": 0,
+      "explain": "Severity, asset value, and telemetry confidence determine real triage urgency."
+    },
+    "what_you_learned": "Practiced realistic SOC triage balancing severity, confidence, and business impact to prioritize true incidents."
+  },
+  {
+    "id": "lab_acl_audit",
+    "title": "Lab 7: Access Control Audit",
+    "difficulty": "Intermediate",
+    "xp_reward": 95,
+    "briefing": "Inspect fictional organizational accounts and remediate excessive permissions using RBAC Least Privilege.",
+    "objectives": [
+      "Identify privilege creep & wildcard service grants",
+      "Assign compliant least-privilege roles"
+    ],
+    "tasks": [
+      {
+        "prompt": "User 'intern_sam' handles only internal policy document review, yet holds 'DB_ADMIN + DELETE_PROD'. Fix permission:",
+        "opts": [
+          "Assign READ_DOCS role only (Least Privilege)",
+          "Grant DOMAIN_ADMIN too",
+          "Remove intern's password"
+        ],
+        "ans": 0,
+        "hint": "Match permissions strictly to current job duties.",
+        "feedback_ok": "Correct! Least privilege strips unused destructive DB admin rights.",
+        "feedback_bad": "Excessive database admin rights on an intern violate least privilege."
+      },
+      {
+        "prompt": "Automated Web App 'svc_portal' only needs SELECT/INSERT on customer sessions table, yet runs as OS ROOT + IAM_GRANT. Fix permission:",
+        "opts": [
+          "Scope service account strictly to APP_DB_RW with zero OS root/IAM rights",
+          "Leave root forever",
+          "Publish service password in footer"
+        ],
+        "ans": 0,
+        "hint": "Web service bugs become full server takeovers when services run as root.",
+        "feedback_ok": "Accurate! Scoped app permissions contain application exploits.",
+        "feedback_bad": "Running web apps as OS root turns minor web flaws into total host compromises."
+      },
+      {
+        "prompt": "Developer 'dev_priya' switched from Finance DB Admin to UI Designer 6 months ago. How should IAM handle stale rights?",
+        "opts": [
+          "Revoke stale Finance DB Admin entitlement immediately during access review",
+          "Keep old permissions permanently just in case",
+          "Share one admin password across team"
+        ],
+        "ans": 0,
+        "hint": "Periodic IAM reviews remove accumulated privilege creep after role changes.",
+        "feedback_ok": "Correct! Access should reflect current role, removing old privileges promptly.",
+        "feedback_bad": "Retaining permissions from past jobs causes dangerous privilege creep."
+      }
+    ],
+    "quiz": {
+      "q": "What is 'Privilege Creep'?",
+      "opts": [
+        "Gradual accumulation of unneeded permissions over time as users change tasks/roles",
+        "A type of firewall port",
+        "Faster SSD caching"
+      ],
+      "ans": 0,
+      "explain": "Regular IAM access reviews strip outdated privileges before attackers abuse them."
+    },
+    "what_you_learned": "Audited human and service accounts for privilege creep and enforced clean Role-Based Access Control (RBAC)."
+  },
+  {
+    "id": "lab_ir_playbook",
+    "title": "Lab 8: Incident Response Lifecycle",
+    "difficulty": "Hard",
+    "xp_reward": 110,
+    "briefing": "Walk through all 6 NIST Incident Response phases: Preparation, Identification, Containment, Eradication, Recovery, and Lessons Learned.",
+    "objectives": [
+      "Execute the 6 Incident Response phases in disciplined order"
+    ],
+    "tasks": [
+      {
+        "prompt": "Phase 1 & 2 (Preparation -> Identification): Before & when malware strikes, what establishes solid visibility?",
+        "opts": [
+          "Pre-tested offline backups + SIEM/EDR logs confirming patient-zero host & IoCs",
+          "Waiting until breach happens to install logging",
+          "Deleting all server logs"
+        ],
+        "ans": 0,
+        "hint": "Preparation builds backups and playbooks; Identification confirms scope.",
+        "feedback_ok": "Correct! Pre-built telemetry and backups make fast identification possible.",
+        "feedback_bad": "You need logging and offline backups prepared BEFORE containment begins."
+      },
+      {
+        "prompt": "Phase 3 & 4 (Containment -> Eradication): After isolating infected workstation ws-09 from LAN, what comes next?",
+        "opts": [
+          "Remove malware binaries, startup run-keys/persistence, and patch root vulnerability",
+          "Plug ws-09 straight back into Database LAN immediately",
+          "Format backup server"
+        ],
+        "ans": 0,
+        "hint": "First contain spread, then eradicate persistence and root cause.",
+        "feedback_ok": "Spot on! Eradication removes both malware files and initial root cause.",
+        "feedback_bad": "Reconnecting before clearing persistence & root vulnerability restarts the infection."
+      },
+      {
+        "prompt": "Phase 5 & 6 (Recovery -> Lessons Learned): After restoring a clean pre-incident backup safely, what closes the IR lifecycle?",
+        "opts": [
+          "Verify host health in monitoring & document root cause + control upgrades in post-incident review",
+          "Hide the report so nobody learns from it",
+          "Disable EDR after recovery"
+        ],
+        "ans": 0,
+        "hint": "Every incident ends with validation and constructive lessons-learned improvements.",
+        "feedback_ok": "Well done! Lessons Learned turns incidents into stronger long-term resilience.",
+        "feedback_bad": "Validating health and capturing lessons learned prevents repeat incidents."
+      }
+    ],
+    "quiz": {
+      "q": "Why separate Containment from Eradication during ransomware spread?",
+      "opts": [
+        "Rapid Containment stops ongoing damage immediately while giving teams time to remove root persistence safely",
+        "Containment means ignoring alerts",
+        "Eradication deletes firewalls"
+      ],
+      "ans": 0,
+      "explain": "Fast network isolation halts lateral propagation before deeper cleanup begins."
+    },
+    "what_you_learned": "Practiced all 6 structured Incident Response phases from Preparation through Lessons Learned."
+  },
+  {
+    "id": "lab_app_config",
+    "title": "Lab 9: Secure Application Configuration",
+    "difficulty": "Intermediate",
+    "xp_reward": 100,
+    "briefing": "Audit unsafe application configuration defaults (debug mode, cookies, CORS, CSP) and harden production readiness.",
+    "objectives": [
+      "Eliminate exposed stack traces, insecure cookies, and missing TLS/headers"
+    ],
+    "tasks": [
+      {
+        "prompt": "Production Web Config shows `DEBUG_MODE = true`, printing full SQL queries & secret file paths on errors. Fix:",
+        "opts": [
+          "Set DEBUG_MODE = false in production and return generic safe error IDs",
+          "Email debug trace to visitors",
+          "Increase font size of stack trace"
+        ],
+        "ans": 0,
+        "hint": "Production apps should log detailed errors internally, never expose stack traces publicly.",
+        "feedback_ok": "Correct! Generic public error pages prevent internal architecture leakage.",
+        "feedback_bad": "Exposing raw debug stack traces teaches attackers your database schema and file layout."
+      },
+      {
+        "prompt": "Session cookie config shows `HttpOnly: false, Secure: false, SameSite: None`. Best hardened setting:",
+        "opts": [
+          "HttpOnly: true, Secure: true, SameSite: Lax",
+          "Disable HTTPS completely",
+          "Store password in cookie plaintext"
+        ],
+        "ans": 0,
+        "hint": "Protect cookies from JS access, plaintext HTTP sniffing, and cross-site request forgery.",
+        "feedback_ok": "Accurate! Hardened cookie attributes lock down session tokens.",
+        "feedback_bad": "Set HttpOnly=true, Secure=true, SameSite=Lax to defend session cookies."
+      },
+      {
+        "prompt": "CORS policy sets `Access-Control-Allow-Origin: *` alongside credentialed private endpoints. Fix:",
+        "opts": [
+          "Restrict CORS allowlist strictly to trusted first-party frontend origins",
+          "Allow all external random websites with cookies",
+          "Remove authentication checks"
+        ],
+        "ans": 0,
+        "hint": "Only explicitly trusted origins should make credentialed cross-origin API calls.",
+        "feedback_ok": "Spot on! Strict origin allowlists prevent untrusted sites from probing private APIs.",
+        "feedback_bad": "Permissive wildcard CORS weakens cross-origin API boundaries."
+      }
+    ],
+    "quiz": {
+      "q": "Why disable DEBUG_MODE and verbose SQL errors before launching a web app?",
+      "opts": [
+        "Stack traces disclose internal library versions, SQL structure, and server paths useful to attackers",
+        "Debug mode breaks monitor contrast",
+        "Users need raw DB passwords"
+      ],
+      "ans": 0,
+      "explain": "Always log detailed diagnostics privately on the server while returning minimal error notices publicly."
+    },
+    "what_you_learned": "Hardened production configuration across debug flags, session cookies, and strict CORS/origin controls."
+  },
+  {
+    "id": "lab_backup_recovery",
+    "title": "Lab 10: Backup and Recovery",
+    "difficulty": "Intermediate",
+    "xp_reward": 100,
+    "briefing": "Evaluate backup health, restore-point timestamps, Recovery Point Objective (RPO), Recovery Time Objective (RTO), and offline immutability.",
+    "objectives": [
+      "Select clean pre-breach restore points & enforce 3-2-1 immutable backups"
+    ],
+    "tasks": [
+      {
+        "prompt": "Ransomware began encrypting file shares at 11:00 UTC. Available backups: A) 12:30 UTC Online SMB Share; B) 03:00 UTC Immutable Offline Snapshot (Checksum OK). Pick restore point:",
+        "opts": [
+          "B \u2014 03:00 UTC Immutable Offline Snapshot verified before infection",
+          "A \u2014 12:30 UTC post-encryption backup",
+          "Skip restore and pay attackers"
+        ],
+        "ans": 0,
+        "hint": "Online writable backups often get encrypted too; snapshots must predate infection.",
+        "feedback_ok": "Correct! Pre-breach immutable offline snapshots recover clean data safely.",
+        "feedback_bad": "Never restore an online backup created AFTER encryption started."
+      },
+      {
+        "prompt": "A clinic cannot afford more than 1 hour of lost patient edits and must recover systems within 4 hours. Which metric defines max tolerable data loss age?",
+        "opts": [
+          "RPO (Recovery Point Objective = 1 hour)",
+          "Screen DPI",
+          "TCP Port 80"
+        ],
+        "ans": 0,
+        "hint": "RPO = maximum acceptable data age/loss; RTO = maximum downtime.",
+        "feedback_ok": "Exact! RPO governs backup frequency (e.g., hourly snapshots); RTO governs restore speed.",
+        "feedback_bad": "RPO measures max tolerable data loss time; RTO measures max recovery duration."
+      },
+      {
+        "prompt": "Team keeps 2 copies on the SAME RAID server disk with zero offsite/offline copy. What critical 3-2-1 backup flaw exists?",
+        "opts": [
+          "Fire, hardware failure, or ransomware on that single host wipes BOTH copies at once",
+          "RAID increases CPU clock",
+          "Two copies on one disk count as offsite"
+        ],
+        "ans": 0,
+        "hint": "3-2-1 = 3 copies, 2 different media, 1 offsite/offline immutable.",
+        "feedback_ok": "Correct! At least one copy must be air-gapped or immutable offsite.",
+        "feedback_bad": "Same-server RAID protects against single-drive failure, NOT ransomware or site disaster."
+      }
+    ],
+    "quiz": {
+      "q": "What makes a backup 'Immutable' against ransomware?",
+      "opts": [
+        "Write-once protection prevents even hijacked admin sessions from modifying or deleting stored snapshots before retention expiry",
+        "Storing copies inside public downloads",
+        "Using weak passwords"
+      ],
+      "ans": 0,
+      "explain": "Immutable/offline backups guarantee clean recovery points survive active credential compromise."
+    },
+    "what_you_learned": "Evaluated RPO/RTO targets, checksum verification, 3-2-1 strategy, and pre-infection immutable restore points."
+  }
+]

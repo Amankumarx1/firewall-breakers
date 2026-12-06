@@ -1,0 +1,45 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/level_badge.gd" id="1_lb"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/shield.png" id="2_shd"]
+
+[node name="LevelBadge" type="PanelContainer"]
+theme_type_variation = &"ElevatedPanel"
+script = ExtResource("1_lb")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="HBox"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_shd")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="NameLbl" type="Label" parent="HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "DEFENDER"
+
+[node name="RankLbl" type="Label" parent="HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "Cyber Beginner (0 XP)"
+
+[node name="LvLbl" type="Label" parent="HBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.960784, 0.72549, 0.258824, 1)
+theme_override_font_sizes/font_size = 13
+text = "LV 1"
+vertical_alignment = 1

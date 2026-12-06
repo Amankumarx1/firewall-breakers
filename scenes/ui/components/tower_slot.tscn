@@ -1,0 +1,96 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/tower_slot.gd" id="1_slot"]
+
+[node name="TowerSlot" type="Button"]
+custom_minimum_size = Vector2(110, 100)
+offset_right = 110.0
+offset_bottom = 100.0
+script = ExtResource("1_slot")
+
+[node name="AccentBar" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 3.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0.85098, 1, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="IconRect" type="TextureRect" parent="Margin/VBox"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "Filter"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="CostLabel" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.960784, 0.72549, 0.258824, 1)
+theme_override_font_sizes/font_size = 12
+text = "$100"
+horizontal_alignment = 1
+
+[node name="HotkeyBadge" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 5.0
+offset_right = 17.0
+offset_bottom = 19.0
+mouse_filter = 2
+color = Color(0.0627451, 0.141176, 0.25098, 0.95)
+
+[node name="HotkeyLabel" type="Label" parent="HotkeyBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.47451, 0.909804, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SelectedOutline" type="ReferenceRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0, 0.85098, 1, 1)
+border_width = 2.0
+editor_only = false

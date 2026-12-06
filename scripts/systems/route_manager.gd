@@ -1,0 +1,292 @@
+class_name RouteManager
+extends Node2D
+
+const TILE_SIZE: int = 16
+
+const NETWORK_SEGMENTS: Array[Dictionary] = [
+	{"id": "public", "name": "PUBLIC NET", "rect": Rect2(16, 16, 176, 432), "color": Color(1.0, 0.26, 0.43, 0.22)},
+	{"id": "employee", "name": "EMPLOYEE NET", "rect": Rect2(196, 260, 224, 188), "color": Color(1.0, 0.62, 0.26, 0.20)},
+	{"id": "app", "name": "APP NET", "rect": Rect2(196, 16, 264, 240), "color": Color(0.71, 0.42, 1.0, 0.20)},
+	{"id": "database", "name": "DATABASE NET", "rect": Rect2(464, 16, 240, 240), "color": Color(0.0, 0.85, 1.0, 0.20)},
+	{"id": "backup", "name": "BACKUP NET", "rect": Rect2(708, 16, 236, 432), "color": Color(0.29, 0.87, 0.50, 0.20)},
+]
+
+class RouteInfo:
+	var id: String = ""
+	var gateway_name: String = ""
+	var short_label: String = ""
+	var color: Color = Color.WHITE
+	var path_2d: Path2D = null
+	var waypoints: PackedVector2Array = PackedVector2Array()
+	var spawn_gate_pos: Vector2 = Vector2.ZERO
+	var badge_offset: Vector2 = Vector2.ZERO
+	var baked_points: PackedVector2Array = PackedVector2Array()
+	var baked_length: float = 0.0
+	var is_active: bool = false
+	var is_isolated: bool = false
+	var isolated_timer: float = 0.0
+	var active_enemy_count: int = 0
+
+var _routes: Dictionary = {} # route_id -> RouteInfo
+var _route_order: Array[String] = ["north", "east", "south", "west"]
+var _arrow_phase: float = 0.0
+var _draw_accum: float = 0.0
+var _badge_nodes: Dictionary = {}
+
+
+func setup_four_routes(parent_map: Node2D, route_defs: Array[Dictionary]) -> Dictionary:
+	# Clear old paths/badges if re-initializing
+	for child: Node in get_children():
+		child.queue_free()
+	_routes.clear()
+	_badge_nodes.clear()
+
+	var all_path_cells: Dictionary = {} # Vector2i -> int (tile_id 8..11)
+	var spawn_gate_cells: Dictionary = {} # Vector2i -> int
+
+	for idx: int in range(route_defs.size()):
+		var def: Dictionary = route_defs[idx]
+		var rid: String = str(def["id"])
+		var info: RouteInfo = RouteInfo.new()
+		info.id = rid
+		info.gateway_name = str(def["gateway_name"])
+		info.short_label = str(def["short_label"])
+		info.color = def["color"] as Color
+		info.waypoints = def["waypoints"] as PackedVector2Array
+		info.badge_offset = def.get("badge_offset", Vector2.ZERO) as Vector2
+
+		var p2d: Path2D = Path2D.new()
+		p2d.name = "RoutePath_%s" % rid
+		parent_map.add_child(p2d)
+		var curve: Curve2D = Curve2D.new()
+
+		for k: int in range(info.waypoints.size()):
+			var wp := Vector2i(int(info.waypoints[k].x), int(info.waypoints[k].y))
+			var px_pt := Vector2(wp.x * TILE_SIZE + TILE_SIZE * 0.5, wp.y * TILE_SIZE + TILE_SIZE * 0.5)
+			curve.add_point(px_pt)
+			if k == 0:
+				info.spawn_gate_pos = px_pt
+				for dx: int in range(-1, 2):
+					for dy: int in range(-1, 2):
+						spawn_gate_cells[wp + Vector2i(dx, dy)] = 8 + idx
+
+			if k < info.waypoints.size() - 1:
+				var nb := Vector2i(int(info.waypoints[k + 1].x), int(info.waypoints[k + 1].y))
+				var sx: int = signi(nb.x - wp.x)
+				var sy: int = signi(nb.y - wp.y)
+				var cur: Vector2i = wp
+				while true:
+					# Carve 2-tile-wide conduit (cur and +1 perpendicular/diagonal)
+					for ox: int in range(0, 2):
+						for oy: int in range(0, 2):
+							var cell: Vector2i = cur + Vector2i(ox, oy)
+							if cell.x >= 0 and cell.x < 60 and cell.y >= 0 and cell.y < 29:
+								all_path_cells[cell] = 8 + idx
+					if cur == nb:
+						break
+					cur += Vector2i(sx, sy)
+
+		p2d.curve = curve
+		info.path_2d = p2d
+		info.baked_points = curve.get_baked_points()
+		info.baked_length = curve.get_baked_length()
+		_routes[rid] = info
+		_create_gate_landmark(info, def.get("gate_icon", "") as String)
+		_create_gate_badge(info)
+
+	_create_segment_labels()
+	queue_redraw()
+	return {"path_cells": all_path_cells, "gate_cells": spawn_gate_cells}
+
+
+func _create_segment_labels() -> void:
+	for seg: Dictionary in NETWORK_SEGMENTS:
+		var sr: Rect2 = seg["rect"] as Rect2
+		var sc: Color = seg["color"] as Color
+		var lbl: Label = Label.new()
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.z_index = 2
+		lbl.text = str(seg["name"])
+		lbl.position = sr.position + Vector2(6, 4)
+		lbl.add_theme_font_size_override("font_size", 8)
+		lbl.add_theme_color_override("font_color", Color(sc.r, sc.g, sc.b, 0.72))
+		add_child(lbl)
+
+
+func _create_gate_landmark(info: RouteInfo, tex_path: String) -> void:
+	if tex_path.is_empty() or not ResourceLoader.exists(tex_path):
+		return
+	var spr: Sprite2D = Sprite2D.new()
+	spr.texture = load(tex_path) as Texture2D
+	spr.position = info.spawn_gate_pos
+	spr.z_index = 6
+	add_child(spr)
+
+
+func isolate_route(route_id: String, duration: float) -> void:
+	if not _routes.has(route_id):
+		return
+	var info: RouteInfo = _routes[route_id] as RouteInfo
+	info.is_isolated = true
+	info.isolated_timer = maxf(info.isolated_timer, duration)
+	_refresh_badge(info)
+	queue_redraw()
+
+
+func _create_gate_badge(info: RouteInfo) -> void:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.z_index = 22
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.07, 0.15, 0.90)
+	style.set_border_width_all(1)
+	style.border_color = Color(info.color.r, info.color.g, info.color.b, 0.45)
+	style.set_content_margin_all(3)
+	panel.add_theme_stylebox_override("panel", style)
+
+	var lbl: Label = Label.new()
+	lbl.text = "%s · IDLE" % info.short_label
+	lbl.add_theme_font_size_override("font_size", 9)
+	lbl.add_theme_color_override("font_color", UITokens.MUTED_TEXT)
+	panel.add_child(lbl)
+
+	panel.position = info.spawn_gate_pos + info.badge_offset
+	add_child(panel)
+	_badge_nodes[info.id] = {"panel": panel, "label": lbl, "style": style}
+
+
+func set_active_routes(active_ids: Array[String]) -> void:
+	for rid: String in _route_order:
+		if not _routes.has(rid):
+			continue
+		var info: RouteInfo = _routes[rid] as RouteInfo
+		info.is_active = active_ids.has(rid)
+		_refresh_badge(info)
+	queue_redraw()
+
+
+func update_route_enemy_count(route_id: String, delta: int) -> void:
+	if not _routes.has(route_id):
+		return
+	var info: RouteInfo = _routes[route_id] as RouteInfo
+	info.active_enemy_count = maxi(0, info.active_enemy_count + delta)
+	_refresh_badge(info)
+	Events.route_status_changed.emit(route_id, info.is_active, info.active_enemy_count)
+
+
+func reset_route_counts() -> void:
+	for rid: String in _route_order:
+		if _routes.has(rid):
+			var info: RouteInfo = _routes[rid] as RouteInfo
+			info.active_enemy_count = 0
+			_refresh_badge(info)
+
+
+func _refresh_badge(info: RouteInfo) -> void:
+	var b: Dictionary = _badge_nodes.get(info.id, {})
+	if b.is_empty():
+		return
+	var lbl: Label = b["label"] as Label
+	var style: StyleBoxFlat = b["style"] as StyleBoxFlat
+	if info.is_active:
+		var cnt_txt: String = " (%d)" % info.active_enemy_count if info.active_enemy_count > 0 else " ACTIVE"
+		lbl.text = "%s%s" % [info.short_label, cnt_txt]
+		lbl.add_theme_color_override("font_color", info.color)
+		style.border_color = info.color
+	else:
+		lbl.text = "%s · STANDBY" % info.short_label
+		lbl.add_theme_color_override("font_color", UITokens.MUTED_TEXT)
+		style.border_color = Color(info.color.r, info.color.g, info.color.b, 0.35)
+
+
+func get_route(route_id: String) -> RouteInfo:
+	return _routes.get(route_id, null) as RouteInfo
+
+
+func get_all_route_ids() -> Array[String]:
+	return _route_order.duplicate()
+
+
+func get_active_route_ids() -> Array[String]:
+	var out: Array[String] = []
+	for rid: String in _route_order:
+		if _routes.has(rid) and (_routes[rid] as RouteInfo).is_active:
+			out.append(rid)
+	return out
+
+
+func _process(delta: float) -> void:
+	for rid: String in _route_order:
+		if _routes.has(rid):
+			var info: RouteInfo = _routes[rid] as RouteInfo
+			if info.is_isolated:
+				info.isolated_timer -= delta
+				if info.isolated_timer <= 0.0:
+					info.is_isolated = false
+					_refresh_badge(info)
+	if not GameState.animations_enabled():
+		return
+	_arrow_phase = fmod(_arrow_phase + delta * 0.22, 1.0)
+	_draw_accum += delta
+	if _draw_accum >= 0.04:
+		_draw_accum = 0.0
+		queue_redraw()
+
+
+func get_segment_at_pos(world_pos: Vector2) -> Dictionary:
+	for seg: Dictionary in NETWORK_SEGMENTS:
+		if (seg["rect"] as Rect2).has_point(world_pos):
+			return seg
+	return NETWORK_SEGMENTS[0]
+
+
+func _draw() -> void:
+	for seg: Dictionary in NETWORK_SEGMENTS:
+		var sr: Rect2 = seg["rect"] as Rect2
+		var sc: Color = seg["color"] as Color
+		draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.05), true)
+		draw_rect(sr, sc, false, 1.0)
+	for rid: String in _route_order:
+		if not _routes.has(rid):
+			continue
+		var info: RouteInfo = _routes[rid] as RouteInfo
+		if info.path_2d == null or info.path_2d.curve == null:
+			continue
+		var curve: Curve2D = info.path_2d.curve
+		var total_len: float = info.baked_length
+		if total_len <= 1.0:
+			continue
+
+		var line_col: Color = info.color if info.is_active else Color(info.color.r, info.color.g, info.color.b, 0.25)
+		var pts: PackedVector2Array = info.baked_points
+		if pts.size() >= 2:
+			draw_polyline(pts, Color(line_col.r, line_col.g, line_col.b, 0.55 if info.is_active else 0.20), 3.0 if info.is_active else 2.0)
+
+		# Spawn gate pulse ring
+		var gate_r: float = 18.0
+		if info.is_isolated:
+			draw_circle(info.spawn_gate_pos, gate_r + 3.0, Color(UITokens.WARNING_ORANGE.r, UITokens.WARNING_ORANGE.g, UITokens.WARNING_ORANGE.b, 0.25))
+			draw_arc(info.spawn_gate_pos, gate_r + 3.0, 0.0, TAU, 24, UITokens.WARNING_ORANGE, 2.5)
+		elif info.is_active:
+			draw_circle(info.spawn_gate_pos, gate_r, Color(info.color.r, info.color.g, info.color.b, 0.20))
+			draw_arc(info.spawn_gate_pos, gate_r, 0.0, TAU, 24, info.color, 2.0)
+		else:
+			draw_arc(info.spawn_gate_pos, gate_r - 2.0, 0.0, TAU, 20, Color(info.color.r, info.color.g, info.color.b, 0.30), 1.0)
+
+		# Animated directional arrows along active routes
+		if info.is_active:
+			var arrow_count: int = 5
+			for a: int in range(arrow_count):
+				var t: float = fmod(_arrow_phase + float(a) / float(arrow_count), 1.0)
+				var d0: float = t * total_len
+				var d1: float = minf(total_len, d0 + 8.0)
+				var p0: Vector2 = curve.sample_baked(d0)
+				var p1: Vector2 = curve.sample_baked(d1)
+				var dir: Vector2 = (p1 - p0).normalized()
+				if dir.length_squared() < 0.01:
+					continue
+				var perp: Vector2 = Vector2(-dir.y, dir.x)
+				var tip: Vector2 = p0 + dir * 5.0
+				var left: Vector2 = p0 - dir * 3.0 + perp * 4.0
+				var right: Vector2 = p0 - dir * 3.0 - perp * 4.0
+				draw_polyline(PackedVector2Array([left, tip, right]), info.color, 2.0)

@@ -1,0 +1,58 @@
+extends Node
+
+# Tower & build signals
+signal tower_placed(tower: Node2D, tower_data: Resource, grid_pos: Vector2i)
+signal tower_sold(tower: Node2D, refund: int)
+signal tower_upgraded(tower: Node2D, new_level: int, cost: int)
+signal tower_selected(tower: Node2D)
+signal tower_deselected()
+signal tower_disabled(tower: Node2D, duration: float)
+signal tower_restored(tower: Node2D)
+signal build_mode_entered(tower_data: Resource)
+signal build_mode_exited()
+
+# Enemy & wave signals
+signal enemy_spawned(enemy: Node2D)
+signal enemy_selected(enemy: Node2D)
+signal enemy_deselected()
+signal enemy_killed(enemy: Node2D, reward: int, world_pos: Vector2)
+signal enemy_reached_server(enemy: Node2D, integrity_damage: int)
+signal wave_started(wave_number: int, total_waves: int)
+signal wave_cleared(wave_number: int, bonus: int)
+signal boss_spawned(boss_name: String)
+
+# Economy & level state
+signal budget_changed(new_budget: int, delta: int)
+signal patch_points_changed(new_points: int, delta: int)
+signal purchase_failed(reason: String)
+signal integrity_changed(new_integrity: int, max_integrity: int)
+signal speed_changed(speed_multiplier: float)
+signal enemies_remaining_changed(count: int)
+signal phase_changed(new_phase: int)
+signal route_status_changed(route_id: String, active: bool, enemy_count: int)
+signal threat_forecast_requested(forecast_data: Dictionary)
+signal level_won(stars: int, stats: Dictionary)
+signal level_lost(waves_survived: int, stats: Dictionary)
+
+# Learning & UI signals
+signal threat_report_requested(enemy_id: String, wave_number: int, total_waves: int)
+signal social_event_requested()
+signal codex_entry_unlocked(entry_id: String, display_name: String)
+signal toast_requested(message: String, is_warning: bool)
+signal soc_log_emitted(tag: String, message: String, severity: String)
+signal screen_shake_requested(intensity: float, duration: float)
+signal floating_text_requested(text: String, world_pos: Vector2, color: Color)
+signal impact_spark_requested(world_pos: Vector2, color: Color)
+signal sandbox_spawn_requested(enemy_id: String, route_id: String)
+signal emergency_patch_requested()
+signal isolate_gateway_requested()
+signal request_start_wave()
+signal request_restart_wave()
+signal request_toggle_build_panel()
+signal settings_changed()
+
+# Gameplay-driven learning events (Blue Team)
+signal worm_split_occurred(parent_enemy: Node2D, split_count: int)
+signal ddos_saturation_triggered(tower: Node2D)
+signal backup_recovery_triggered(restored_count: int)
+signal filter_rule_bloat_detected(tower_id: String, count: int)

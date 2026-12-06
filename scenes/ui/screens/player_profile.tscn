@@ -1,0 +1,194 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/player_profile.gd" id="1_prof"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/xp_display.tscn" id="2_xp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/achievement_card.tscn" id="3_ach"]
+
+[node name="PlayerProfile" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_prof")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196078, 0.0431373, 0.101961, 0.76)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(760, 470)
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_font_sizes/font_size = 17
+text = "PLAYER CAREER PROFILE & PROGRESSION"
+horizontal_alignment = 1
+
+[node name="NameRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="NameLbl" type="Label" parent="Center/Panel/VBox/NameRow"]
+layout_mode = 2
+text = "OPERATOR ALIAS:"
+
+[node name="NameEdit" type="LineEdit" parent="Center/Panel/VBox/NameRow"]
+custom_minimum_size = Vector2(220, 30)
+layout_mode = 2
+max_length = 24
+placeholder_text = "Enter username..."
+
+[node name="SaveNameBtn" type="Button" parent="Center/Panel/VBox/NameRow"]
+custom_minimum_size = Vector2(110, 30)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "SAVE NAME"
+
+[node name="RankLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.960784, 0.72549, 0.258824, 1)
+theme_override_font_sizes/font_size = 13
+text = "DEFENDER — LEVEL 1: CYBER BEGINNER"
+horizontal_alignment = 1
+
+[node name="OverallXp" parent="Center/Panel/VBox" instance=ExtResource("2_xp")]
+layout_mode = 2
+
+[node name="TeamsRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BlueXp" parent="Center/Panel/VBox/TeamsRow" instance=ExtResource("2_xp")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LearnXp" parent="Center/Panel/VBox/TeamsRow" instance=ExtResource("2_xp")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StatsLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "STATS"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CategoryStatsLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "CATEGORIES"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CosmeticsRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="BadgeCosBtn" type="Button" parent="Center/Panel/VBox/CosmeticsRow"]
+custom_minimum_size = Vector2(170, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "BADGE: Defender"
+
+[node name="SkinCosBtn" type="Button" parent="Center/Panel/VBox/CosmeticsRow"]
+custom_minimum_size = Vector2(180, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "TOWER SKIN: Standard"
+
+[node name="CoreCosBtn" type="Button" parent="Center/Panel/VBox/CosmeticsRow"]
+custom_minimum_size = Vector2(170, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "CORE: Cyan"
+
+[node name="ThemeCosBtn" type="Button" parent="Center/Panel/VBox/CosmeticsRow"]
+custom_minimum_size = Vector2(170, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "UI: Dark Navy"
+
+[node name="BottomRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="AchCol" type="VBoxContainer" parent="Center/Panel/VBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.45
+theme_override_constants/separation = 4
+
+[node name="AchTitle" type="Label" parent="Center/Panel/VBox/BottomRow/AchCol"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 11
+text = "ACHIEVEMENTS (0 / 10 UNLOCKED)"
+
+[node name="AchScroll" type="ScrollContainer" parent="Center/Panel/VBox/BottomRow/AchCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AchVBox" type="VBoxContainer" parent="Center/Panel/VBox/BottomRow/AchCol/AchScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="SampleAch" parent="Center/Panel/VBox/BottomRow/AchCol/AchScroll/AchVBox" instance=ExtResource("3_ach")]
+visible = false
+layout_mode = 2
+
+[node name="ActivityCol" type="VBoxContainer" parent="Center/Panel/VBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ActivityTitle" type="Label" parent="Center/Panel/VBox/BottomRow/ActivityCol"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.709804, 0.415686, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "RECENT ACTIVITY"
+
+[node name="ActivityScroll" type="ScrollContainer" parent="Center/Panel/VBox/BottomRow/ActivityCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActivityVBox" type="VBoxContainer" parent="Center/Panel/VBox/BottomRow/ActivityCol/ActivityScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="CloseBtn" type="Button" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(160, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "BACK"

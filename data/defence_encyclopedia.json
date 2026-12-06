@@ -1,0 +1,1708 @@
+[
+  {
+    "id": "firewalls",
+    "name": "Firewalls",
+    "category": "Network Security",
+    "difficulty": "Beginner",
+    "description": "Network traffic barrier inspecting headers and enforcing allow/deny rules across zones.",
+    "learning_objectives": [
+      "Understand Firewalls mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Network traffic barrier inspecting headers and enforcing allow/deny rules across zones.",
+    "how_it_works": "Matches source/destination IP, port, protocol, and connection state against administrator ACL policies.",
+    "why_needed": "Blocks unauthorized exposed ports, untrusted external scans, and unwanted lateral subnet connections.",
+    "prevents_or_detects": "Blocks unauthorized exposed ports, untrusted external scans, and unwanted lateral subnet connections.",
+    "limitations": "Basic L3/L4 packet filters do not understand SQL syntax or malicious content inside allowed HTTPS payloads.",
+    "configuration_guidance": "Default-deny inbound traffic; allow only explicitly needed service ports cleanly documented.",
+    "combine_with": "WAF, IDS/IPS, Network Segmentation",
+    "real_world_usage": "Default-deny inbound traffic; allow only explicitly needed service ports cleanly documented. Pair with: WAF, IDS/IPS, Network Segmentation",
+    "related_attacks": [
+      "packet_sniffing",
+      "worm",
+      "ddos",
+      "arp_spoofing"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What is a fundamental limitation of basic Layer-3/4 packet-filter firewalls?",
+      "opts": [
+        "They cannot inspect application-layer attacks like SQLi inside permitted HTTP ports",
+        "They never check IP addresses",
+        "They delete backups"
+      ],
+      "ans": 0,
+      "explain": "Network traffic barrier inspecting headers and enforcing allow/deny rules across zones. Limitations: Basic L3/L4 packet filters do not understand SQL syntax or malicious content inside allowed HTTPS payloads."
+    }
+  },
+  {
+    "id": "web_application_firewalls",
+    "name": "Web Application Firewalls (WAF)",
+    "category": "Network Security",
+    "difficulty": "Intermediate",
+    "description": "Layer-7 HTTP/HTTPS reverse proxy inspecting web request bodies, headers, and parameters.",
+    "learning_objectives": [
+      "Understand Web Application Firewalls (WAF) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Layer-7 HTTP/HTTPS reverse proxy inspecting web request bodies, headers, and parameters.",
+    "how_it_works": "Scans incoming HTTP traffic against OWASP injection/traversal rules before traffic reaches web app code.",
+    "why_needed": "Helps mitigate SQL Injection, XSS, Directory Traversal, and malformed HTTP exploit attempts.",
+    "prevents_or_detects": "Helps mitigate SQL Injection, XSS, Directory Traversal, and malformed HTTP exploit attempts.",
+    "limitations": "Does not replace fixing insecure code (Parameterized Queries) or protect non-HTTP internal protocols like SMB.",
+    "configuration_guidance": "Deploy in front of public web gateways; start in detection mode to tune false positives before blocking.",
+    "combine_with": "Parameterized Queries, Rate Limiting, Access Control",
+    "real_world_usage": "Deploy in front of public web gateways; start in detection mode to tune false positives before blocking. Pair with: Parameterized Queries, Rate Limiting, Access Control",
+    "related_attacks": [
+      "sql_injection",
+      "xss",
+      "directory_traversal"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why should a WAF complement\u2014not replace\u2014secure code like Parameterized Queries?",
+      "opts": [
+        "WAF rules can miss novel encodings, whereas parameterized queries fix the root flaw structurally",
+        "WAFs cannot read HTTP",
+        "Code never handles strings"
+      ],
+      "ans": 0,
+      "explain": "Layer-7 HTTP/HTTPS reverse proxy inspecting web request bodies, headers, and parameters. Limitations: Does not replace fixing insecure code (Parameterized Queries) or protect non-HTTP internal protocols like SMB."
+    }
+  },
+  {
+    "id": "ids",
+    "name": "Intrusion Detection System (IDS)",
+    "category": "Network Security",
+    "difficulty": "Beginner",
+    "description": "Passive security sensor inspecting mirrored traffic/logs to flag suspicious or known attack patterns.",
+    "learning_objectives": [
+      "Understand Intrusion Detection System (IDS) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Passive security sensor inspecting mirrored traffic/logs to flag suspicious or known attack patterns.",
+    "how_it_works": "Compares observed traffic to signature rules and behavioral baselines, raising alerts without breaking connections.",
+    "why_needed": "Detects port scans, Trojans, abnormal DNS/ARP patterns, and Zero-Day anomalies.",
+    "prevents_or_detects": "Detects port scans, Trojans, abnormal DNS/ARP patterns, and Zero-Day anomalies.",
+    "limitations": "IDS only alerts (Detection) \u2014 by itself, it does NOT actively drop malicious packets.",
+    "configuration_guidance": "Monitor gateway trunks and internal DB subnets; tune rules regularly and feed alerts into SIEM.",
+    "combine_with": "IPS, SIEM, Incident Response",
+    "real_world_usage": "Monitor gateway trunks and internal DB subnets; tune rules regularly and feed alerts into SIEM. Pair with: IPS, SIEM, Incident Response",
+    "related_attacks": [
+      "trojan",
+      "dns_spoofing",
+      "arp_spoofing",
+      "mitm"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What is the key difference between a classic IDS and an IPS?",
+      "opts": [
+        "IDS detects and alerts passively, while IPS sits inline to actively block malicious traffic",
+        "IDS uses red cables only",
+        "IPS disables monitoring"
+      ],
+      "ans": 0,
+      "explain": "Passive security sensor inspecting mirrored traffic/logs to flag suspicious or known attack patterns. Limitations: IDS only alerts (Detection) \u2014 by itself, it does NOT actively drop malicious packets."
+    }
+  },
+  {
+    "id": "ips",
+    "name": "Intrusion Prevention System (IPS)",
+    "category": "Network Security",
+    "difficulty": "Intermediate",
+    "description": "Inline network security appliance detecting threats and actively dropping or resetting bad traffic.",
+    "learning_objectives": [
+      "Understand Intrusion Prevention System (IPS) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Inline network security appliance detecting threats and actively dropping or resetting bad traffic.",
+    "how_it_works": "Inspects live traffic streams inline and blocks known exploits, brute-force storms, or policy violations immediately.",
+    "why_needed": "Actively interrupts worms, scanning, known exploits, and flood bursts in real time.",
+    "prevents_or_detects": "Actively interrupts worms, scanning, known exploits, and flood bursts in real time.",
+    "limitations": "Over-aggressive inline rules can block legitimate traffic (false positives), and encrypted TLS traffic requires authorized inspection.",
+    "configuration_guidance": "Place inline behind perimeter firewalls; tune blocking vs alerting carefully on high-impact signatures.",
+    "combine_with": "Firewalls, SIEM, Threat Intelligence",
+    "real_world_usage": "Place inline behind perimeter firewalls; tune blocking vs alerting carefully on high-impact signatures. Pair with: Firewalls, SIEM, Threat Intelligence",
+    "related_attacks": [
+      "worm",
+      "ddos",
+      "zero_day",
+      "trojan"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What operational risk must administrators tune carefully when enabling aggressive IPS blocking?",
+      "opts": [
+        "False positives accidentally blocking legitimate business traffic",
+        "Servers running out of monitor pixels",
+        "DNS caching static fonts"
+      ],
+      "ans": 0,
+      "explain": "Inline network security appliance detecting threats and actively dropping or resetting bad traffic. Limitations: Over-aggressive inline rules can block legitimate traffic (false positives), and encrypted TLS traffic requires authorized inspection."
+    }
+  },
+  {
+    "id": "network_segmentation",
+    "name": "Network Segmentation",
+    "category": "Network Security",
+    "difficulty": "Beginner",
+    "description": "Dividing a network into isolated sub-zones (DMZ, User, Secure DB) separated by internal access controls.",
+    "learning_objectives": [
+      "Understand Network Segmentation mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Dividing a network into isolated sub-zones (DMZ, User, Secure DB) separated by internal access controls.",
+    "how_it_works": "Places firewall/ACL boundaries between trust zones so compromised hosts cannot scan or reach core databases directly.",
+    "why_needed": "Contains Worms, Ransomware lateral movement, ARP spoofing, and DMZ web compromises.",
+    "prevents_or_detects": "Contains Worms, Ransomware lateral movement, ARP spoofing, and DMZ web compromises.",
+    "limitations": "Poorly configured shared credentials or overly permissive 'allow any' internal rules bypass segmentation.",
+    "configuration_guidance": "Separate public web servers (DMZ) from internal File/Database servers and Employee Workstations.",
+    "combine_with": "Zero Trust, Least Privilege, Firewalls",
+    "real_world_usage": "Separate public web servers (DMZ) from internal File/Database servers and Employee Workstations. Pair with: Zero Trust, Least Privilege, Firewalls",
+    "related_attacks": [
+      "worm",
+      "ransomware",
+      "arp_spoofing",
+      "supply_chain_attack"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "How does placing Web Servers in a DMZ segmented from Database Servers reduce breach damage?",
+      "opts": [
+        "It limits which ports/hosts an attacker can reach if the web tier is ever compromised",
+        "It removes all passwords",
+        "It disables backups"
+      ],
+      "ans": 0,
+      "explain": "Dividing a network into isolated sub-zones (DMZ, User, Secure DB) separated by internal access controls. Limitations: Poorly configured shared credentials or overly permissive 'allow any' internal rules bypass segmentation."
+    }
+  },
+  {
+    "id": "vpn",
+    "name": "VPN (Virtual Private Network)",
+    "category": "Network Security",
+    "difficulty": "Beginner",
+    "description": "Encrypted network tunnel protecting traffic across untrusted networks like public Wi-Fi or the internet.",
+    "learning_objectives": [
+      "Understand VPN (Virtual Private Network) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Encrypted network tunnel protecting traffic across untrusted networks like public Wi-Fi or the internet.",
+    "how_it_works": "Encapsulates and encrypts packets between client and VPN gateway using WireGuard/IPsec/TLS.",
+    "why_needed": "Protects against Packet Sniffing, local MitM eavesdropping, and exposed internal admin portals.",
+    "prevents_or_detects": "Protects against Packet Sniffing, local MitM eavesdropping, and exposed internal admin portals.",
+    "limitations": "A VPN protects traffic IN TRANSIT \u2014 it does NOT stop malware, phishing clicks, or stolen credentials by itself.",
+    "configuration_guidance": "Require MFA on VPN login gateways and enforce split/full-tunnel security policies consistently.",
+    "combine_with": "Multi-Factor Authentication, Zero Trust, Endpoint Hardening",
+    "real_world_usage": "Require MFA on VPN login gateways and enforce split/full-tunnel security policies consistently. Pair with: Multi-Factor Authentication, Zero Trust, Endpoint Hardening",
+    "related_attacks": [
+      "mitm",
+      "packet_sniffing",
+      "session_hijacking",
+      "dns_spoofing"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What does a VPN protect, and what does it NOT stop?",
+      "opts": [
+        "VPN encrypts traffic across untrusted links, but does not prevent malware execution or phishing",
+        "VPN eliminates SQL injection in databases",
+        "VPN replaces backups"
+      ],
+      "ans": 0,
+      "explain": "Encrypted network tunnel protecting traffic across untrusted networks like public Wi-Fi or the internet. Limitations: A VPN protects traffic IN TRANSIT \u2014 it does NOT stop malware, phishing clicks, or stolen credentials by itself."
+    }
+  },
+  {
+    "id": "zero_trust",
+    "name": "Zero Trust Architecture",
+    "category": "Network Security",
+    "difficulty": "Advanced",
+    "description": "Security philosophy: 'Never trust, always verify' every user, device, and request regardless of network location.",
+    "learning_objectives": [
+      "Understand Zero Trust Architecture mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Security philosophy: 'Never trust, always verify' every user, device, and request regardless of network location.",
+    "how_it_works": "Continuously verifies identity, device posture, and least-privilege authorization on every resource access.",
+    "why_needed": "Contains insider compromise, lateral movement, Supply Chain escalation, and VPN boundary bypasses.",
+    "prevents_or_detects": "Contains insider compromise, lateral movement, Supply Chain escalation, and VPN boundary bypasses.",
+    "limitations": "Requires mature identity infrastructure, device telemetry, and phased cultural rollout.",
+    "configuration_guidance": "Verify identity (MFA), device health, and micro-segmented access per application instead of trusting 'inside the LAN'.",
+    "combine_with": "Multi-Factor Authentication, Network Segmentation, Access Control",
+    "real_world_usage": "Verify identity (MFA), device health, and micro-segmented access per application instead of trusting 'inside the LAN'. Pair with: Multi-Factor Authentication, Network Segmentation, Access Control",
+    "related_attacks": [
+      "privilege_escalation",
+      "supply_chain_attack",
+      "mitm",
+      "worm"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What core assumption does Zero Trust eliminate compared to castle-and-moat networks?",
+      "opts": [
+        "Assuming any device already inside the corporate LAN is automatically trustworthy",
+        "Assuming HTTPS uses encryption",
+        "Assuming users need usernames"
+      ],
+      "ans": 0,
+      "explain": "Security philosophy: 'Never trust, always verify' every user, device, and request regardless of network location. Limitations: Requires mature identity infrastructure, device telemetry, and phased cultural rollout."
+    }
+  },
+  {
+    "id": "antivirus",
+    "name": "Antivirus",
+    "category": "Endpoint Security",
+    "difficulty": "Beginner",
+    "description": "Endpoint protection scanning files and downloads for known malware signatures and basic heuristics.",
+    "learning_objectives": [
+      "Understand Antivirus mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Endpoint protection scanning files and downloads for known malware signatures and basic heuristics.",
+    "how_it_works": "Compares file hashes/patterns against threat definitions and quarantines known malicious files.",
+    "why_needed": "Blocks common Viruses, known Worms, and familiar Trojan droppers before execution.",
+    "prevents_or_detects": "Blocks common Viruses, known Worms, and familiar Trojan droppers before execution.",
+    "limitations": "Signature updates alone miss brand-new Zero-Day threats and fileless memory attacks.",
+    "configuration_guidance": "Keep definitions auto-updated daily, enable real-time file shield, and combine with EDR.",
+    "combine_with": "EDR, Application Control, Patch Management",
+    "real_world_usage": "Keep definitions auto-updated daily, enable real-time file shield, and combine with EDR. Pair with: EDR, Application Control, Patch Management",
+    "related_attacks": [
+      "virus",
+      "worm",
+      "trojan"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why must Antivirus definitions be kept updated AND paired with behavioral controls?",
+      "opts": [
+        "Static signatures only recognize previously cataloged malware samples",
+        "Old definitions slow mouse cursors",
+        "Antivirus stops SQL queries"
+      ],
+      "ans": 0,
+      "explain": "Endpoint protection scanning files and downloads for known malware signatures and basic heuristics. Limitations: Signature updates alone miss brand-new Zero-Day threats and fileless memory attacks."
+    }
+  },
+  {
+    "id": "edr",
+    "name": "EDR (Endpoint Detection and Response)",
+    "category": "Endpoint Security",
+    "difficulty": "Intermediate",
+    "description": "Continuous endpoint sensor monitoring process trees, memory, persistence changes, and rapid host isolation.",
+    "learning_objectives": [
+      "Understand EDR (Endpoint Detection and Response) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Continuous endpoint sensor monitoring process trees, memory, persistence changes, and rapid host isolation.",
+    "how_it_works": "Records live endpoint telemetry and enables defenders to isolate compromised devices immediately during incidents.",
+    "why_needed": "Detects Trojans, Zero-Days, Ransomware encryption behavior, Rootkit anomalies, and Privilege Escalation.",
+    "prevents_or_detects": "Detects Trojans, Zero-Days, Ransomware encryption behavior, Rootkit anomalies, and Privilege Escalation.",
+    "limitations": "Requires trained SOC responders or well-tuned automated playbooks to handle alerts properly.",
+    "configuration_guidance": "Deploy EDR agents across all workstations/servers and link telemetry directly into central SIEM.",
+    "combine_with": "SIEM, Incident Response, Backup and Recovery",
+    "real_world_usage": "Deploy EDR agents across all workstations/servers and link telemetry directly into central SIEM. Pair with: SIEM, Incident Response, Backup and Recovery",
+    "related_attacks": [
+      "ransomware",
+      "zero_day",
+      "trojan",
+      "worm",
+      "privilege_escalation"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What advantage does EDR add over traditional signature-only Antivirus?",
+      "opts": [
+        "Behavioral process telemetry and immediate remote host containment/isolation",
+        "Color-coded icons only",
+        "Free domain registration"
+      ],
+      "ans": 0,
+      "explain": "Continuous endpoint sensor monitoring process trees, memory, persistence changes, and rapid host isolation. Limitations: Requires trained SOC responders or well-tuned automated playbooks to handle alerts properly."
+    }
+  },
+  {
+    "id": "application_control",
+    "name": "Application Control (Allowlisting)",
+    "category": "Endpoint Security",
+    "difficulty": "Intermediate",
+    "description": "Policy allowing only explicitly approved or cryptographically signed programs to execute.",
+    "learning_objectives": [
+      "Understand Application Control (Allowlisting) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Policy allowing only explicitly approved or cryptographically signed programs to execute.",
+    "how_it_works": "Blocks unknown executables, scripts, and unauthorized tools in user directories by default.",
+    "why_needed": "Neutralizes unapproved Trojans, Viruses, and unauthorized attacker binaries before launch.",
+    "prevents_or_detects": "Neutralizes unapproved Trojans, Viruses, and unauthorized attacker binaries before launch.",
+    "limitations": "Requires careful maintenance of approved software lists during legitimate IT updates.",
+    "configuration_guidance": "Allowlist OS directories and trusted publisher signatures; audit blocks before strict enforcement.",
+    "combine_with": "Endpoint Hardening, EDR, Least Privilege",
+    "real_world_usage": "Allowlist OS directories and trusted publisher signatures; audit blocks before strict enforcement. Pair with: Endpoint Hardening, EDR, Least Privilege",
+    "related_attacks": [
+      "trojan",
+      "virus",
+      "ransomware"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "How does Application Allowlisting differ from traditional malware blacklisting?",
+      "opts": [
+        "Allowlisting permits only trusted known software and blocks everything else by default",
+        "Allowlisting deletes all browsers",
+        "It speeds up Wi-Fi"
+      ],
+      "ans": 0,
+      "explain": "Policy allowing only explicitly approved or cryptographically signed programs to execute. Limitations: Requires careful maintenance of approved software lists during legitimate IT updates."
+    }
+  },
+  {
+    "id": "endpoint_hardening",
+    "name": "Endpoint Hardening",
+    "category": "Endpoint Security",
+    "difficulty": "Beginner",
+    "description": "Reducing device attack surface by disabling unneeded services, enforcing disk encryption, and safe defaults.",
+    "learning_objectives": [
+      "Understand Endpoint Hardening mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Reducing device attack surface by disabling unneeded services, enforcing disk encryption, and safe defaults.",
+    "how_it_works": "Removes legacy ports, enables host firewalls, enforces full-disk encryption, and locks BIOS/boot settings.",
+    "why_needed": "Blocks unauthorized services, Rootkit persistence hooks, and physical laptop theft exposure.",
+    "prevents_or_detects": "Blocks unauthorized services, Rootkit persistence hooks, and physical laptop theft exposure.",
+    "limitations": "Hardening must be applied via repeatable baselines so updates do not drift configurations.",
+    "configuration_guidance": "Disable legacy SMBv1/Telnet, turn on host firewall, enable BitLocker/FileVault + Secure Boot.",
+    "combine_with": "Patch Management, Least Privilege, Application Control",
+    "real_world_usage": "Disable legacy SMBv1/Telnet, turn on host firewall, enable BitLocker/FileVault + Secure Boot. Pair with: Patch Management, Least Privilege, Application Control",
+    "related_attacks": [
+      "rootkit",
+      "privilege_escalation",
+      "packet_sniffing"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Which hardening step directly protects sensitive data if a company laptop is physically lost?",
+      "opts": [
+        "Full-disk encryption combined with strong boot/OS authentication",
+        "Larger wallpapers",
+        "Removing Wi-Fi icons"
+      ],
+      "ans": 0,
+      "explain": "Reducing device attack surface by disabling unneeded services, enforcing disk encryption, and safe defaults. Limitations: Hardening must be applied via repeatable baselines so updates do not drift configurations."
+    }
+  },
+  {
+    "id": "multi_factor_authentication",
+    "name": "Multi-Factor Authentication (MFA)",
+    "category": "Identity Security",
+    "difficulty": "Beginner",
+    "description": "Requiring two or more independent proof factors (password + authenticator key/device) before granting access.",
+    "learning_objectives": [
+      "Understand Multi-Factor Authentication (MFA) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Requiring two or more independent proof factors (password + authenticator key/device) before granting access.",
+    "how_it_works": "Combines Knowledge (password), Possession (hardware/authenticator key), or Inherence (biometric).",
+    "why_needed": "Stops Credential Stuffing, Brute Force, Dictionary Attacks, Password Spraying, and basic Phishing reuse.",
+    "prevents_or_detects": "Stops Credential Stuffing, Brute Force, Dictionary Attacks, Password Spraying, and basic Phishing reuse.",
+    "limitations": "Weak SMS/push-bombing MFA can still be fatigued; prefer phishing-resistant FIDO2/authenticator keys.",
+    "configuration_guidance": "Require MFA everywhere \u2014 especially email, VPN, cloud dashboards, and admin consoles.",
+    "combine_with": "Password Hashing, Access Control, Security Awareness",
+    "real_world_usage": "Require MFA everywhere \u2014 especially email, VPN, cloud dashboards, and admin consoles. Pair with: Password Hashing, Access Control, Security Awareness",
+    "related_attacks": [
+      "phishing",
+      "spear_phishing",
+      "bec",
+      "brute_force",
+      "dictionary_attack",
+      "credential_stuffing",
+      "password_spraying"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why is FIDO2 hardware/passkey MFA stronger than legacy SMS verification?",
+      "opts": [
+        "Cryptographic verification is domain-bound, defeating relay phishing and SIM swapping",
+        "SMS uses wrong font size",
+        "Hardware keys never expire cookies"
+      ],
+      "ans": 0,
+      "explain": "Requiring two or more independent proof factors (password + authenticator key/device) before granting access. Limitations: Weak SMS/push-bombing MFA can still be fatigued; prefer phishing-resistant FIDO2/authenticator keys."
+    }
+  },
+  {
+    "id": "password_hashing",
+    "name": "Password Hashing",
+    "category": "Identity Security",
+    "difficulty": "Beginner",
+    "description": "Storing irreversible salted cryptographic digests of passwords rather than readable plaintext.",
+    "learning_objectives": [
+      "Understand Password Hashing mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Storing irreversible salted cryptographic digests of passwords rather than readable plaintext.",
+    "how_it_works": "Combines unique per-user random salt with slow adaptive functions (Argon2id / bcrypt) before saving to database.",
+    "why_needed": "Protects user passwords from instant theft even if database tables are leaked via SQL Injection.",
+    "prevents_or_detects": "Protects user passwords from instant theft even if database tables are leaked via SQL Injection.",
+    "limitations": "Weak fast hashes like MD5/SHA1 without salt remain vulnerable to offline GPU dictionary cracking.",
+    "configuration_guidance": "Use Argon2id or bcrypt with unique per-user salts; never store or email plaintext passwords.",
+    "combine_with": "Multi-Factor Authentication, Access Control",
+    "real_world_usage": "Use Argon2id or bcrypt with unique per-user salts; never store or email plaintext passwords. Pair with: Multi-Factor Authentication, Access Control",
+    "related_attacks": [
+      "brute_force",
+      "dictionary_attack",
+      "credential_stuffing"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why does Argon2id/bcrypt intentionally hash passwords slowly with a unique salt?",
+      "opts": [
+        "Slow work factors + unique salts thwart high-speed offline cracking and rainbow tables",
+        "It hides HTTP URLs",
+        "It disables TCP ports"
+      ],
+      "ans": 0,
+      "explain": "Storing irreversible salted cryptographic digests of passwords rather than readable plaintext. Limitations: Weak fast hashes like MD5/SHA1 without salt remain vulnerable to offline GPU dictionary cracking."
+    }
+  },
+  {
+    "id": "access_control",
+    "name": "Access Control (RBAC / ABAC)",
+    "category": "Identity Security",
+    "difficulty": "Beginner",
+    "description": "Enforcing authorization rules deciding exactly which users or services may read, write, or execute resources.",
+    "learning_objectives": [
+      "Understand Access Control (RBAC / ABAC) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Enforcing authorization rules deciding exactly which users or services may read, write, or execute resources.",
+    "how_it_works": "Checks authenticated user roles or ownership claims server-side before fulfilling every request.",
+    "why_needed": "Stops IDOR cross-user access, unauthorized Directory Traversal, and accidental admin exposure.",
+    "prevents_or_detects": "Stops IDOR cross-user access, unauthorized Directory Traversal, and accidental admin exposure.",
+    "limitations": "Broken object-level checks in app code still cause IDOR if authorization is only checked at login.",
+    "configuration_guidance": "Enforce default-deny authorization on every API endpoint and review role assignments quarterly.",
+    "combine_with": "Least Privilege, Multi-Factor Authentication",
+    "real_world_usage": "Enforce default-deny authorization on every API endpoint and review role assignments quarterly. Pair with: Least Privilege, Multi-Factor Authentication",
+    "related_attacks": [
+      "idor",
+      "directory_traversal",
+      "sql_injection",
+      "bec",
+      "social_engineering"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "When must server applications verify object ownership to prevent IDOR?",
+      "opts": [
+        "On every sensitive object request server-side, not just on the login form",
+        "Only inside client JavaScript",
+        "Only once per year"
+      ],
+      "ans": 0,
+      "explain": "Enforcing authorization rules deciding exactly which users or services may read, write, or execute resources. Limitations: Broken object-level checks in app code still cause IDOR if authorization is only checked at login."
+    }
+  },
+  {
+    "id": "least_privilege",
+    "name": "Principle of Least Privilege",
+    "category": "Identity Security",
+    "difficulty": "Beginner",
+    "description": "Granting every user, app, and service account ONLY the minimum permissions needed for its job.",
+    "learning_objectives": [
+      "Understand Principle of Least Privilege mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Granting every user, app, and service account ONLY the minimum permissions needed for its job.",
+    "how_it_works": "Eliminates standing admin rights for daily work and scopes database/API accounts narrowly.",
+    "why_needed": "Contains Privilege Escalation, Ransomware encryption scope, IDOR, and compromised app damage.",
+    "prevents_or_detects": "Contains Privilege Escalation, Ransomware encryption scope, IDOR, and compromised app damage.",
+    "limitations": "Too-broad 'convenience roles' slowly accumulate risk over time without periodic access audits.",
+    "configuration_guidance": "Use separate admin accounts, lock down database accounts (no DROP TABLE for login queries), rotate service keys.",
+    "combine_with": "Access Control, Zero Trust, Patch Management",
+    "real_world_usage": "Use separate admin accounts, lock down database accounts (no DROP TABLE for login queries), rotate service keys. Pair with: Access Control, Zero Trust, Patch Management",
+    "related_attacks": [
+      "privilege_escalation",
+      "ransomware",
+      "rootkit",
+      "directory_traversal"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why shouldn't a web login form connect to PostgreSQL as the superuser 'postgres'?",
+      "opts": [
+        "Any web query flaw would immediately expose total database and OS control",
+        "Superusers draw slower icons",
+        "HTTP bans superusers"
+      ],
+      "ans": 0,
+      "explain": "Granting every user, app, and service account ONLY the minimum permissions needed for its job. Limitations: Too-broad 'convenience roles' slowly accumulate risk over time without periodic access audits."
+    }
+  },
+  {
+    "id": "siem",
+    "name": "SIEM (Security Information & Event Management)",
+    "category": "Security Monitoring",
+    "difficulty": "Intermediate",
+    "description": "Centralized platform collecting, normalizing, and correlating logs from firewalls, endpoints, and identity systems.",
+    "learning_objectives": [
+      "Understand SIEM (Security Information & Event Management) mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Centralized platform collecting, normalizing, and correlating logs from firewalls, endpoints, and identity systems.",
+    "how_it_works": "Correlates multi-source events in real time (e.g., failed VPN sprays + anomalous host login -> alert).",
+    "why_needed": "Detects Password Spraying, Credential Stuffing, lateral movement, Zero-Day chains, and Supply Chain anomalies.",
+    "prevents_or_detects": "Detects Password Spraying, Credential Stuffing, lateral movement, Zero-Day chains, and Supply Chain anomalies.",
+    "limitations": "A SIEM without tuned detection rules or responder workflows floods teams with ignored noise.",
+    "configuration_guidance": "Ingest auth logs, firewall denies, DNS, and EDR alerts with time-synchronized clocks (NTP).",
+    "combine_with": "Log Monitoring, Security Alerts, Incident Response",
+    "real_world_usage": "Ingest auth logs, firewall denies, DNS, and EDR alerts with time-synchronized clocks (NTP). Pair with: Log Monitoring, Security Alerts, Incident Response",
+    "related_attacks": [
+      "password_spraying",
+      "credential_stuffing",
+      "session_hijacking",
+      "zero_day",
+      "supply_chain_attack"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why is correlating logs from multiple systems inside a SIEM more powerful than reading one log alone?",
+      "opts": [
+        "Multi-stage attacks leave clues across auth, network, and endpoints simultaneously",
+        "SIEM boosts screen resolution",
+        "It removes passwords"
+      ],
+      "ans": 0,
+      "explain": "Centralized platform collecting, normalizing, and correlating logs from firewalls, endpoints, and identity systems. Limitations: A SIEM without tuned detection rules or responder workflows floods teams with ignored noise."
+    }
+  },
+  {
+    "id": "log_monitoring",
+    "name": "Log Monitoring & Retention",
+    "category": "Security Monitoring",
+    "difficulty": "Beginner",
+    "description": "Recording and reviewing immutable audit trails across authentication, network gateways, and applications.",
+    "learning_objectives": [
+      "Understand Log Monitoring & Retention mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Recording and reviewing immutable audit trails across authentication, network gateways, and applications.",
+    "how_it_works": "Captures timestamped who/what/when records stored safely off-host so attackers cannot erase traces.",
+    "why_needed": "Provides forensic visibility for IDOR, SQL Injection attempts, Password Spraying, and Incident Response.",
+    "prevents_or_detects": "Provides forensic visibility for IDOR, SQL Injection attempts, Password Spraying, and Incident Response.",
+    "limitations": "If logs live only on compromised servers or aren't monitored, attacks stay invisible.",
+    "configuration_guidance": "Log authentication, privilege changes, and firewall drops; send copies to write-once central storage.",
+    "combine_with": "SIEM, Incident Response",
+    "real_world_usage": "Log authentication, privilege changes, and firewall drops; send copies to write-once central storage. Pair with: SIEM, Incident Response",
+    "related_attacks": [
+      "sql_injection",
+      "idor",
+      "password_spraying"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why should security logs be forwarded immediately to a central server?",
+      "opts": [
+        "So attackers who compromise a local host cannot delete their own audit trail",
+        "To shrink file sizes",
+        "To disable DNS"
+      ],
+      "ans": 0,
+      "explain": "Recording and reviewing immutable audit trails across authentication, network gateways, and applications. Limitations: If logs live only on compromised servers or aren't monitored, attacks stay invisible."
+    }
+  },
+  {
+    "id": "threat_intelligence",
+    "name": "Threat Intelligence",
+    "category": "Security Monitoring",
+    "difficulty": "Intermediate",
+    "description": "Actionable, validated knowledge about attacker indicators (IOCs), tactics, and active campaigns.",
+    "learning_objectives": [
+      "Understand Threat Intelligence mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Actionable, validated knowledge about attacker indicators (IOCs), tactics, and active campaigns.",
+    "how_it_works": "Enriches SIEM/IDS/Email filters with known malicious domains, attack behaviors (TTPs), and CVE urgency.",
+    "why_needed": "Accelerates detection of Spear Phishing campaigns, IPS blocks, and emerging Ransomware tactics.",
+    "prevents_or_detects": "Accelerates detection of Spear Phishing campaigns, IPS blocks, and emerging Ransomware tactics.",
+    "limitations": "Stale IP blocklists go obsolete rapidly; prioritize behavioral tactics alongside indicators.",
+    "configuration_guidance": "Automate trusted threat feeds into IDS/SIEM with regular false-positive hygiene.",
+    "combine_with": "IDS, IPS, SIEM",
+    "real_world_usage": "Automate trusted threat feeds into IDS/SIEM with regular false-positive hygiene. Pair with: IDS, IPS, SIEM",
+    "related_attacks": [
+      "spear_phishing",
+      "ransomware",
+      "zero_day"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why are behavioral TTP indicators more durable in Threat Intelligence than raw IP lists?",
+      "opts": [
+        "Attackers switch cheap IP addresses quickly, while attack behaviors stay consistent longer",
+        "IPs are alphabetical",
+        "DNS rejects numbers"
+      ],
+      "ans": 0,
+      "explain": "Actionable, validated knowledge about attacker indicators (IOCs), tactics, and active campaigns. Limitations: Stale IP blocklists go obsolete rapidly; prioritize behavioral tactics alongside indicators."
+    }
+  },
+  {
+    "id": "security_alerts",
+    "name": "Security Alert Triage",
+    "category": "Security Monitoring",
+    "difficulty": "Beginner",
+    "description": "Prioritizing and investigating generated alerts cleanly so genuine incidents get rapid response.",
+    "learning_objectives": [
+      "Understand Security Alert Triage mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Prioritizing and investigating generated alerts cleanly so genuine incidents get rapid response.",
+    "how_it_works": "Assigns severity tiers (Critical/High/Medium/Low), validates context, and suppresses noisy false alarms.",
+    "why_needed": "Improves fast Detection across XSS attempts, Ransomware mass-file alerts, and account takeovers.",
+    "prevents_or_detects": "Improves fast Detection across XSS attempts, Ransomware mass-file alerts, and account takeovers.",
+    "limitations": "Alert fatigue from un-tuned alerts causes defenders to miss real breaches.",
+    "configuration_guidance": "Define clear playbooks and SLA escalation steps for high-severity authentication and EDR alerts.",
+    "combine_with": "SIEM, Incident Response",
+    "real_world_usage": "Define clear playbooks and SLA escalation steps for high-severity authentication and EDR alerts. Pair with: SIEM, Incident Response",
+    "related_attacks": [
+      "xss",
+      "ransomware",
+      "phishing"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What serious operational problem occurs when monitoring tools trigger thousands of un-tuned low-value alerts daily?",
+      "opts": [
+        "Alert fatigue \u2014 genuine high-risk compromises get overlooked inside noise",
+        "Firewalls turn green",
+        "Passwords double"
+      ],
+      "ans": 0,
+      "explain": "Prioritizing and investigating generated alerts cleanly so genuine incidents get rapid response. Limitations: Alert fatigue from un-tuned alerts causes defenders to miss real breaches."
+    }
+  },
+  {
+    "id": "backup_and_recovery",
+    "name": "Backup and Recovery",
+    "category": "Recovery and Operations",
+    "difficulty": "Beginner",
+    "description": "Maintaining verified, offline/immutable copies of critical systems and data to restore operations cleanly.",
+    "learning_objectives": [
+      "Understand Backup and Recovery mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Maintaining verified, offline/immutable copies of critical systems and data to restore operations cleanly.",
+    "how_it_works": "Follows the 3-2-1 rule: 3 copies, 2 media types, 1 immutable or air-gapped offline copy, regularly restore-tested.",
+    "why_needed": "Essential Recovery defense against Ransomware, hardware failure, and destructive wipes.",
+    "prevents_or_detects": "Essential Recovery defense against Ransomware, hardware failure, and destructive wipes.",
+    "limitations": "Backups aid RECOVERY \u2014 they do NOT stop initial phishing, SQL injection, or data theft (extortion)!",
+    "configuration_guidance": "Protect backup admin consoles with separate MFA and periodically run real restore drills.",
+    "combine_with": "Incident Response, Disaster Recovery, EDR",
+    "real_world_usage": "Protect backup admin consoles with separate MFA and periodically run real restore drills. Pair with: Incident Response, Disaster Recovery, EDR",
+    "related_attacks": [
+      "ransomware",
+      "virus"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why must at least one Backup copy be kept offline or immutable?",
+      "opts": [
+        "Online network-mounted backups can also be encrypted or deleted by Ransomware",
+        "Offline drives use brighter sprites",
+        "To speed up HTML"
+      ],
+      "ans": 0,
+      "explain": "Maintaining verified, offline/immutable copies of critical systems and data to restore operations cleanly. Limitations: Backups aid RECOVERY \u2014 they do NOT stop initial phishing, SQL injection, or data theft (extortion)!"
+    }
+  },
+  {
+    "id": "patch_management",
+    "name": "Patch Management",
+    "category": "Recovery and Operations",
+    "difficulty": "Beginner",
+    "description": "Structured process to test, prioritize, and deploy vendor security updates across OS, apps, and firmware.",
+    "learning_objectives": [
+      "Understand Patch Management mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Structured process to test, prioritize, and deploy vendor security updates across OS, apps, and firmware.",
+    "how_it_works": "Tracks critical CVE advisories, validates updates in staging, and rolls patches rapidly before widespread exploitation.",
+    "why_needed": "Eliminates known vulnerabilities exploited by Worms, Privilege Escalation, and newly patched Zero-Days.",
+    "prevents_or_detects": "Eliminates known vulnerabilities exploited by Worms, Privilege Escalation, and newly patched Zero-Days.",
+    "limitations": "Cannot patch vulnerabilities before vendors publish fixes (requires EDR/Segmentation coverage meanwhile).",
+    "configuration_guidance": "Patch internet-facing DMZ systems and critical CVEs urgently under tracked SLAs.",
+    "combine_with": "Vulnerability Management, Network Segmentation, EDR",
+    "real_world_usage": "Patch internet-facing DMZ systems and critical CVEs urgently under tracked SLAs. Pair with: Vulnerability Management, Network Segmentation, EDR",
+    "related_attacks": [
+      "worm",
+      "privilege_escalation",
+      "zero_day"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Which exposure creates the biggest risk when organizations delay Patch Management for months?",
+      "opts": [
+        "Known unpatched vulnerabilities allow Worms and Ransomware automated entry",
+        "Keyboards wear out",
+        "CSS fails"
+      ],
+      "ans": 0,
+      "explain": "Structured process to test, prioritize, and deploy vendor security updates across OS, apps, and firmware. Limitations: Cannot patch vulnerabilities before vendors publish fixes (requires EDR/Segmentation coverage meanwhile)."
+    }
+  },
+  {
+    "id": "vulnerability_management",
+    "name": "Vulnerability Management",
+    "category": "Recovery and Operations",
+    "difficulty": "Intermediate",
+    "description": "Continuous cycle to discover assets, scan exposures, prioritize risk by exploitability, and verify remediation.",
+    "learning_objectives": [
+      "Understand Vulnerability Management mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Continuous cycle to discover assets, scan exposures, prioritize risk by exploitability, and verify remediation.",
+    "how_it_works": "Combines asset inventory, safe authenticated scanning, risk prioritization, and patch tracking.",
+    "why_needed": "Eliminates forgotten staging servers, weak SSL/ports, and unpatched dependencies proactively.",
+    "prevents_or_detects": "Eliminates forgotten staging servers, weak SSL/ports, and unpatched dependencies proactively.",
+    "limitations": "Finding vulnerabilities without owning remediation SLA tracking leaves systems exposed.",
+    "configuration_guidance": "Run scheduled scans inside authorized scopes and track fix verification cleanly.",
+    "combine_with": "Patch Management, Attack Reconnaissance Prevention",
+    "real_world_usage": "Run scheduled scans inside authorized scopes and track fix verification cleanly. Pair with: Patch Management, Attack Reconnaissance Prevention",
+    "related_attacks": [
+      "sql_injection",
+      "zero_day",
+      "supply_chain_attack"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why does Vulnerability Management start with complete asset discovery?",
+      "opts": [
+        "You cannot assess or patch forgotten hosts that never appear in your asset inventory",
+        "Scanners only like IPv6",
+        "It lowers electricity bills"
+      ],
+      "ans": 0,
+      "explain": "Continuous cycle to discover assets, scan exposures, prioritize risk by exploitability, and verify remediation. Limitations: Finding vulnerabilities without owning remediation SLA tracking leaves systems exposed."
+    }
+  },
+  {
+    "id": "incident_response",
+    "name": "Incident Response",
+    "category": "Recovery and Operations",
+    "difficulty": "Beginner",
+    "description": "Structured 6-step process (Prepare -> Identify -> Contain -> Eradicate -> Recover -> Lessons Learned) handling active attacks.",
+    "learning_objectives": [
+      "Understand Incident Response mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Structured 6-step process (Prepare -> Identify -> Contain -> Eradicate -> Recover -> Lessons Learned) handling active attacks.",
+    "how_it_works": "Follows pre-tested playbooks to isolate affected hosts, preserve evidence logs, clean root cause, and restore safely.",
+    "why_needed": "Minimizes damage during Ransomware, BEC, Rootkit, and Worm incidents.",
+    "prevents_or_detects": "Minimizes damage during Ransomware, BEC, Rootkit, and Worm incidents.",
+    "limitations": "Without documented roles, backups, and containment drills before a crisis, response slows drastically.",
+    "configuration_guidance": "Maintain out-of-band contact lists, EDR isolation steps, and clear post-incident lessons learned.",
+    "combine_with": "EDR, SIEM, Backup and Recovery",
+    "real_world_usage": "Maintain out-of-band contact lists, EDR isolation steps, and clear post-incident lessons learned. Pair with: EDR, SIEM, Backup and Recovery",
+    "related_attacks": [
+      "ransomware",
+      "rootkit",
+      "bec",
+      "worm"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "In Incident Response, why does Containment come BEFORE full clean wipe & Recovery?",
+      "opts": [
+        "Stopping ongoing spread and attacker access first prevents newly restored systems from being re-infected",
+        "Containment compiles shaders",
+        "Recovery needs no backups"
+      ],
+      "ans": 0,
+      "explain": "Structured 6-step process (Prepare -> Identify -> Contain -> Eradicate -> Recover -> Lessons Learned) handling active attacks. Limitations: Without documented roles, backups, and containment drills before a crisis, response slows drastically."
+    }
+  },
+  {
+    "id": "disaster_recovery",
+    "name": "Disaster Recovery",
+    "category": "Recovery and Operations",
+    "difficulty": "Intermediate",
+    "description": "Restoring critical business infrastructure and continuity cleanly after major cyber or physical outages.",
+    "learning_objectives": [
+      "Understand Disaster Recovery mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Restoring critical business infrastructure and continuity cleanly after major cyber or physical outages.",
+    "how_it_works": "Defines Recovery Time Objective (RTO) and Recovery Point Objective (RPO) with tested failover infrastructure.",
+    "why_needed": "Sustains availability after severe Ransomware, destructive malware, or multi-site failures.",
+    "prevents_or_detects": "Sustains availability after severe Ransomware, destructive malware, or multi-site failures.",
+    "limitations": "Paper-only Disaster Recovery plans fail if restore runbooks and alternate credentials weren't tested.",
+    "configuration_guidance": "Define clear RTO/RPO priorities per service and rehearse cold/warm site recovery regularly.",
+    "combine_with": "Backup and Recovery, Incident Response",
+    "real_world_usage": "Define clear RTO/RPO priorities per service and rehearse cold/warm site recovery regularly. Pair with: Backup and Recovery, Incident Response",
+    "related_attacks": [
+      "ransomware",
+      "ddos"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "What does Recovery Time Objective (RTO) measure in Disaster Recovery?",
+      "opts": [
+        "The maximum acceptable downtime before critical services must be restored",
+        "The price of monitors",
+        "Maximum length of passwords"
+      ],
+      "ans": 0,
+      "explain": "Restoring critical business infrastructure and continuity cleanly after major cyber or physical outages. Limitations: Paper-only Disaster Recovery plans fail if restore runbooks and alternate credentials weren't tested."
+    }
+  },
+  {
+    "id": "security_awareness",
+    "name": "Security Awareness Training",
+    "category": "Recovery and Operations",
+    "difficulty": "Beginner",
+    "description": "Practical ongoing education empowering people to recognize manipulation and report threats quickly.",
+    "learning_objectives": [
+      "Understand Security Awareness Training mechanics",
+      "Recognize limitations & layered pairing"
+    ],
+    "what_it_is": "Practical ongoing education empowering people to recognize manipulation and report threats quickly.",
+    "how_it_works": "Uses safe realistic phishing drills, clear reporting buttons, and blame-free reporting culture.",
+    "why_needed": "Significantly lowers clicks on Phishing, Spear Phishing, BEC, Social Engineering, and password reuse.",
+    "prevents_or_detects": "Significantly lowers clicks on Phishing, Spear Phishing, BEC, Social Engineering, and password reuse.",
+    "limitations": "Training complements\u2014never replaces\u2014MFA, email filtering, and least privilege.",
+    "configuration_guidance": "Keep training short, practical, focused on real red flags, and encourage prompt suspicious email reporting.",
+    "combine_with": "Multi-Factor Authentication, Access Control, Email Authentication",
+    "real_world_usage": "Keep training short, practical, focused on real red flags, and encourage prompt suspicious email reporting. Pair with: Multi-Factor Authentication, Access Control, Email Authentication",
+    "related_attacks": [
+      "phishing",
+      "spear_phishing",
+      "bec",
+      "social_engineering",
+      "credential_stuffing"
+    ],
+    "quiz": {
+      "type": "Defence Check",
+      "q": "Why should security awareness emphasize easy reporting alongside spotting red flags?",
+      "opts": [
+        "Fast employee reporting lets Security alert/contain campaigns before others click",
+        "Reporting disables TLS",
+        "It replaces backups"
+      ],
+      "ans": 0,
+      "explain": "Practical ongoing education empowering people to recognize manipulation and report threats quickly. Limitations: Training complements\u2014never replaces\u2014MFA, email filtering, and least privilege."
+    }
+  },
+  {
+    "id": "authn_vs_authz",
+    "name": "Authentication vs Authorization",
+    "category": "Security Concepts",
+    "difficulty": "Beginner",
+    "description": "Separates proving identity (Authentication) from verifying allowed actions (Authorization).",
+    "learning_objectives": [
+      "Understand Authentication vs Authorization",
+      "Apply Authentication vs Authorization safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Authentication verifies WHO a user or service is; Authorization checks WHAT that verified identity may access.",
+    "how_it_works": "First, passwords/MFA/tokens prove identity (AuthN). Next, RBAC/ACL policies check role permissions before granting read/write access (AuthZ).",
+    "why_needed": "Weak AuthN lets impostors in; broken AuthZ lets regular logged-in users run admin actions (IDOR/Privilege Escalation).",
+    "prevents_or_detects": "Detects & prevents unauthorized privilege elevation and impersonation.",
+    "limitations": "Strong login MFA does NOT automatically fix missing authorization checks on backend API endpoints.",
+    "configuration_guidance": "Always verify session identity AND enforce server-side object/role authorization on every request.",
+    "combine_with": [
+      "multi_factor_authentication",
+      "access_control",
+      "least_privilege"
+    ],
+    "real_world_usage": "Every web login portal pairs OIDC/MFA authentication with server-side RBAC authorization checks.",
+    "related_attacks": [
+      "privilege_escalation",
+      "idor",
+      "credential_stuffing"
+    ],
+    "quiz": [
+      {
+        "q": "If an authenticated regular user changes ?account_id=40 to view another customer's invoice, which failed?",
+        "opts": [
+          "Authorization (AuthZ)",
+          "Display Resolution",
+          "Packet MTU"
+        ],
+        "ans": 0,
+        "explain": "The user was authenticated, yet server-side object authorization failed to verify ownership."
+      }
+    ]
+  },
+  {
+    "id": "sym_vs_asym",
+    "name": "Symmetric vs Asymmetric Encryption",
+    "category": "Security Concepts",
+    "difficulty": "Beginner",
+    "description": "Compares shared single-key speed (Symmetric) with public/private key exchange (Asymmetric).",
+    "learning_objectives": [
+      "Understand Symmetric vs Asymmetric Encryption",
+      "Apply Symmetric vs Asymmetric Encryption safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Symmetric encryption uses one shared secret key to encrypt and decrypt; Asymmetric uses mathematically linked public and private keys.",
+    "how_it_works": "AES/ChaCha20 rapidly encrypts bulk data streams with a shared session key. RSA/ECDH uses public keys safely over open networks to establish that shared key.",
+    "why_needed": "Without asymmetric key exchange, parties could not safely agree on a shared secret over untrusted internet links.",
+    "prevents_or_detects": "Prevents passive eavesdropping and secret sharing across untrusted networks.",
+    "limitations": "Asymmetric math is slower for huge files; Symmetric keys cannot be safely mailed in plain text.",
+    "configuration_guidance": "Use ECDH/RSA for handshake identity & key agreement, then switch to AES-GCM/ChaCha20 for session traffic.",
+    "combine_with": [
+      "tls_fundamentals",
+      "pki_certificates"
+    ],
+    "real_world_usage": "HTTPS/TLS combines asymmetric handshake verification with fast symmetric bulk encryption.",
+    "related_attacks": [
+      "mitm",
+      "packet_sniffing"
+    ],
+    "quiz": [
+      {
+        "q": "Why does HTTPS use symmetric encryption (like AES) after an asymmetric handshake?",
+        "opts": [
+          "Symmetric ciphers encrypt bulk session data much faster once keys are safely exchanged",
+          "Asymmetric keys expire every 2 milliseconds",
+          "TCP forbids public keys"
+        ],
+        "ans": 0,
+        "explain": "TLS pairs asymmetric authentication/key-exchange with high-speed symmetric encryption."
+      }
+    ]
+  },
+  {
+    "id": "hashing_vs_encryption",
+    "name": "Hashing vs Encryption",
+    "category": "Security Concepts",
+    "difficulty": "Beginner",
+    "description": "Distinguishes one-way cryptographic digests (Hashing) from reversible ciphertext (Encryption).",
+    "learning_objectives": [
+      "Understand Hashing vs Encryption",
+      "Apply Hashing vs Encryption safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Hashing creates a fixed-length one-way fingerprint of data; Encryption transforms data reversibly using a key.",
+    "how_it_works": "SHA-256 checks file integrity without decrypting; slow salted password hashes (Argon2id/bcrypt) protect stored credentials irreversibly.",
+    "why_needed": "Reversible encryption of stored user passwords risks exposing everyone's plaintext password if the decryption key leaks.",
+    "prevents_or_detects": "Prevents plaintext password disclosure & catches tampered downloads.",
+    "limitations": "Unsalted fast hashes like MD5/SHA1 can be cracked rapidly via rainbow tables or GPUs.",
+    "configuration_guidance": "Hash passwords with per-user salts using Argon2id or bcrypt; reserve encryption for secrets that must be retrieved later.",
+    "combine_with": [
+      "password_hashing",
+      "digital_signatures"
+    ],
+    "real_world_usage": "Password databases store Argon2id hashes, while vendor downloads publish SHA-256 verification checksums.",
+    "related_attacks": [
+      "credential_stuffing",
+      "supply_chain_attack"
+    ],
+    "quiz": [
+      {
+        "q": "Why should servers store Argon2id password hashes rather than AES-encrypted passwords?",
+        "opts": [
+          "Hashes are one-way digests with unique salts, so leaked databases do not expose recoverable passwords",
+          "AES cannot encrypt letters",
+          "Hashing compresses video"
+        ],
+        "ans": 0,
+        "explain": "One-way slow salted hashing ensures even database breaches do not readily reveal original passwords."
+      }
+    ]
+  },
+  {
+    "id": "digital_signatures",
+    "name": "Digital Signatures",
+    "category": "Security Concepts",
+    "difficulty": "Intermediate",
+    "description": "Cryptographic proof of software/document origin and integrity using asymmetric private keys.",
+    "learning_objectives": [
+      "Understand Digital Signatures",
+      "Apply Digital Signatures safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "A digital signature pairs a cryptographic hash of content with an issuer's private-key signature verifiable by anyone holding the public key.",
+    "how_it_works": "The publisher hashes the software binary and signs the hash with its private key; clients recompute the hash and check the public certificate.",
+    "why_needed": "Without signatures, attackers can tamper with vendor updates or DNS records undetected.",
+    "prevents_or_detects": "Detects tampered binaries, forged emails (DKIM), and altered DNS responses (DNSSEC).",
+    "limitations": "Only as trustworthy as private key protection; compromised signing keys enable forged valid-looking packages.",
+    "configuration_guidance": "Enforce code signing in CI/CD pipelines and store signing keys inside hardware HSMs.",
+    "combine_with": [
+      "pki_certificates",
+      "dependency_management"
+    ],
+    "real_world_usage": "OS package managers, DKIM email headers, and CI/CD artifacts rely on signature validation.",
+    "related_attacks": [
+      "supply_chain_attack",
+      "dns_spoofing"
+    ],
+    "quiz": [
+      {
+        "q": "What happens if a binary package is modified by 1 byte after being digitally signed?",
+        "opts": [
+          "Signature verification fails immediately because the recomputed hash mismatches",
+          "The computer ignores 1-byte edits",
+          "DNS automatically patches it"
+        ],
+        "ans": 0,
+        "explain": "Any bit modification changes the cryptographic hash and breaks signature verification."
+      }
+    ]
+  },
+  {
+    "id": "pki_certificates",
+    "name": "Public Key Infrastructure (PKI)",
+    "category": "Security Concepts",
+    "difficulty": "Intermediate",
+    "description": "Trust framework of Certificate Authorities (CAs), X.509 certificates, and revocation checks binding public keys to domains.",
+    "learning_objectives": [
+      "Understand Public Key Infrastructure (PKI)",
+      "Apply Public Key Infrastructure (PKI) safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "PKI establishes verifiable digital trust so clients know a public key truly belongs to portal.novatech.sim.",
+    "how_it_works": "Trusted root CAs sign intermediate CAs, which sign server certificates containing domain name, public key, and validity dates.",
+    "why_needed": "Without PKI trust chains, anyone on a coffee-shop router could present a fake public key during HTTPS.",
+    "prevents_or_detects": "Mitigates man-in-the-middle impersonation across web & VPN links.",
+    "limitations": "Self-signed or expired certs trigger browser warnings; revoked/stolen keys need OCSP/CRL checks.",
+    "configuration_guidance": "Automate short-lived TLS certificate rotation and monitor CT logs for unauthorized domain certs.",
+    "combine_with": [
+      "tls_fundamentals",
+      "digital_signatures"
+    ],
+    "real_world_usage": "Browsers validate HTTPS padlocks using built-in OS/browser Root CA certificate stores.",
+    "related_attacks": [
+      "mitm",
+      "dns_spoofing"
+    ],
+    "quiz": [
+      {
+        "q": "Which component proves a server certificate's public key actually belongs to the domain you visited?",
+        "opts": [
+          "Certificate Authority (CA) digital signature chain",
+          "HTML CSS styling",
+          "UDP port number"
+        ],
+        "ans": 0,
+        "explain": "Clients trace cryptographic CA signatures up to a trusted root store."
+      }
+    ]
+  },
+  {
+    "id": "tls_fundamentals",
+    "name": "TLS Transport Security",
+    "category": "Security Concepts",
+    "difficulty": "Intermediate",
+    "description": "Cryptographic protocol securing HTTPS web traffic, APIs, and email transport against eavesdropping and tampering.",
+    "learning_objectives": [
+      "Understand TLS Transport Security",
+      "Apply TLS Transport Security safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "TLS 1.3 wraps TCP streams in authenticated encryption using forward-secret key exchange and AEAD ciphers.",
+    "how_it_works": "Client & server verify PKI certificates, derive ephemeral session keys, and encrypt + authenticate every packet.",
+    "why_needed": "Plaintext HTTP leaks logins, session cookies, and sensitive customer records to any network observer.",
+    "prevents_or_detects": "Stops passive sniffing and active on-path injection.",
+    "limitations": "TLS protects data in transit only\u2014endpoint malware or vulnerable app code still accesses decrypted data at the server.",
+    "configuration_guidance": "Disable legacy SSL/TLS 1.0/1.1, enforce TLS 1.2/1.3, and enable HSTS on public sites.",
+    "combine_with": [
+      "pki_certificates",
+      "encryption_gateway"
+    ],
+    "real_world_usage": "Every banking, SaaS login, and API gateway runs over HTTPS powered by TLS.",
+    "related_attacks": [
+      "packet_sniffing",
+      "mitm"
+    ],
+    "quiz": [
+      {
+        "q": "Why disable outdated SSLv3 and TLS 1.0 protocols in server configs?",
+        "opts": [
+          "Old versions suffer known cryptographic weaknesses and weak ciphers",
+          "TLS 1.3 removes all firewalls",
+          "Port 443 forbids TLS 1.0 text"
+        ],
+        "ans": 0,
+        "explain": "Modern TLS 1.2/1.3 removes broken ciphers and enforces forward secrecy."
+      }
+    ]
+  },
+  {
+    "id": "defence_in_depth",
+    "name": "Defence in Depth",
+    "category": "Security Concepts",
+    "difficulty": "Beginner",
+    "description": "Stacking independent administrative, technical, and physical controls so single failures do not cause total compromise.",
+    "learning_objectives": [
+      "Understand Defence in Depth",
+      "Apply Defence in Depth safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Defence in Depth places multiple complementary security layers between external threats and core data.",
+    "how_it_works": "Edge packet filters, L7 WAF, MFA identity checks, segmentation, EDR endpoint monitoring, and immutable backups protect distinct layers.",
+    "why_needed": "Every single security tool has blind spots (e.g., Packet Filters miss SQLi; perimeter firewalls miss insiders).",
+    "prevents_or_detects": "Mitigates multi-vector breaches and reduces blast radius.",
+    "limitations": "Adding overlapping noisy tools without monitoring creates alert fatigue.",
+    "configuration_guidance": "Design complementary controls matching network, identity, application, endpoint, and recovery tiers.",
+    "combine_with": [
+      "network_segmentation",
+      "zero_trust",
+      "backup_and_recovery"
+    ],
+    "real_world_usage": "In Defence Mode, combining Packet Filter + WAF + IDS/IPS + MFA + Backup Vault embodies Defence in Depth.",
+    "related_attacks": [
+      "sql_injection",
+      "ransomware",
+      "zero_day"
+    ],
+    "quiz": [
+      {
+        "q": "Why pair a Packet Filter with a WAF and an Offline Backup Vault?",
+        "opts": [
+          "Each layer covers weaknesses of the others (L3/L4 vs L7 HTTP vs recovery)",
+          "Three firewalls turn off CPU fans",
+          "Backups block DNS"
+        ],
+        "ans": 0,
+        "explain": "Layered independent safeguards ensure one bypassed rule never hands over the Server Core."
+      }
+    ]
+  },
+  {
+    "id": "ssdlc_practices",
+    "name": "Secure Software Development (SSDLC)",
+    "category": "Security Concepts",
+    "difficulty": "Intermediate",
+    "description": "Embeds security reviews, threat modelling, automated testing, and dependency checks into every stage of coding.",
+    "learning_objectives": [
+      "Understand Secure Software Development (SSDLC)",
+      "Apply Secure Software Development (SSDLC) safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "SSDLC integrates security from design and coding through CI/CD deployment and maintenance instead of bolting fixes on post-breach.",
+    "how_it_works": "Teams run threat models at design time, SAST/linters and secret scans on commits, SBOM/SCA checks in CI, and patching in ops.",
+    "why_needed": "Fixing an architecture flaw during design costs a fraction of incident response after a production exploit.",
+    "prevents_or_detects": "Prevents recurring injection, broken access control, and supply chain flaws.",
+    "limitations": "Requires developer enablement; overly slow gates get bypassed unless automated cleanly.",
+    "configuration_guidance": "Add pre-commit secret scanning, parameterized DB helpers, and automated CI dependency gates.",
+    "combine_with": [
+      "threat_modelling",
+      "dependency_management",
+      "parameterized_queries"
+    ],
+    "real_world_usage": "Modern engineering teams run automated SAST & SCA checks on every pull request.",
+    "related_attacks": [
+      "sql_injection",
+      "xss",
+      "supply_chain_attack"
+    ],
+    "quiz": [
+      {
+        "q": "Why perform security checks during design & CI rather than waiting only for annual audits?",
+        "opts": [
+          "Early detection catches design and coding flaws cheaply before production deployment",
+          "Annual audits ban code comments",
+          "CI compiles pixels faster"
+        ],
+        "ans": 0,
+        "explain": "Shifting security verification earlier cuts remediation cost and exposure window."
+      }
+    ]
+  },
+  {
+    "id": "threat_modelling",
+    "name": "Threat Modelling",
+    "category": "Security Concepts",
+    "difficulty": "Intermediate",
+    "description": "Structured method (such as STRIDE) to ask what can go wrong in a system before writing or deploying code.",
+    "learning_objectives": [
+      "Understand Threat Modelling",
+      "Apply Threat Modelling safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Threat modelling maps assets, trust boundaries, data flows, likely threat actors, and compensating mitigations.",
+    "how_it_works": "Teams diagram components (Client -> API -> DB), enumerate spoofing/tampering/repudiation/disclosure/DoS/elevation risks, and prioritize controls.",
+    "why_needed": "Helps engineers invest limited budget on real high-risk boundaries rather than guessing.",
+    "prevents_or_detects": "Uncovers missing authentication, trust assumptions, and data exposure early.",
+    "limitations": "Static diagrams grow stale unless updated when architectures change.",
+    "configuration_guidance": "Revisit threat models whenever adding new APIs, auth flows, or third-party integrations.",
+    "combine_with": [
+      "ssdlc_practices",
+      "defence_in_depth"
+    ],
+    "real_world_usage": "Architects evaluate Spoofing, Tampering, Information Disclosure, and Elevation of Privilege on new features.",
+    "related_attacks": [
+      "privilege_escalation",
+      "sql_injection",
+      "supply_chain_attack"
+    ],
+    "quiz": [
+      {
+        "q": "Which question sits at the heart of Threat Modelling?",
+        "opts": [
+          "What are we building, how could it be abused across trust boundaries, and how do we mitigate those paths?",
+          "How many colors can the logo show?",
+          "How fast does mouse scroll run?"
+        ],
+        "ans": 0,
+        "explain": "Threat modelling systematically identifies assets, trust boundaries, threats, and mitigations."
+      }
+    ]
+  },
+  {
+    "id": "encryption_gateway",
+    "name": "Encryption Gateway (TLS & DLP)",
+    "category": "Security Concepts",
+    "difficulty": "Intermediate",
+    "description": "Encrypts sensitive traffic between zones and enforces outbound data-loss prevention checks.",
+    "learning_objectives": [
+      "Understand Encryption Gateway (TLS & DLP)",
+      "Apply Encryption Gateway (TLS & DLP) safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "An Encryption Gateway ensures sensitive database/backup flows use strong authenticated encryption and inspects outbound transfers.",
+    "how_it_works": "Terminates untrusted connections, enforces TLS cipher compliance, validates DNS/API authenticity, and flags anomalous bulk data siphon.",
+    "why_needed": "Prevents Data Exfiltrators and DNS Impersonators from capturing or redirecting plain traffic.",
+    "prevents_or_detects": "Mitigates data exfiltration, sniffing, and DNS manipulation.",
+    "limitations": "Does not automatically stop credential stuffing without MFA or patch vulnerabilities inside app logic.",
+    "configuration_guidance": "Deploy near Database & Backup network boundaries to minimize core impact from Data Exfiltrators.",
+    "combine_with": [
+      "tls_fundamentals",
+      "network_segmentation"
+    ],
+    "real_world_usage": "Enterprise gateways combine TLS inspection with outbound DLP controls.",
+    "related_attacks": [
+      "mitm",
+      "dns_spoofing"
+    ],
+    "quiz": [
+      {
+        "q": "How does an Encryption Gateway strengthen Defence Mode & real networks?",
+        "opts": [
+          "Protects sensitive data in transit and halts unencrypted data exfiltration",
+          "Replaces all password policies",
+          "Increases monitor refresh rate"
+        ],
+        "ans": 0,
+        "explain": "Strong transport encryption & egress controls stop data interception and unauthorized siphon."
+      }
+    ]
+  },
+  {
+    "id": "soc_fundamentals",
+    "name": "SOC Fundamentals",
+    "category": "Security Operations",
+    "difficulty": "Beginner",
+    "description": "Explains how a Security Operations Center (SOC) monitors, detects, investigates, and coordinates response 24/7.",
+    "learning_objectives": [
+      "Understand SOC Fundamentals",
+      "Apply SOC Fundamentals safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "A SOC unifies people, playbooks, and telemetry (SIEM/EDR/Firewall logs) to spot threats early and limit breach impact.",
+    "how_it_works": "Sensors forward logs to SIEM correlation -> Tier 1 analysts triage alerts -> Tier 2/IR investigate & contain confirmed incidents.",
+    "why_needed": "Organizations without active monitoring often remain unaware of breaches for months.",
+    "prevents_or_detects": "Shrinks attacker dwell time from months down to minutes/hours.",
+    "limitations": "Overloaded un-tuned alerts lead to analyst burnout unless rules are calibrated.",
+    "configuration_guidance": "Define clear severity SLAs, escalation paths, and containment runbooks before an incident hits.",
+    "combine_with": [
+      "siem",
+      "alert_triage",
+      "incident_response"
+    ],
+    "real_world_usage": "Tiered SOC analysts monitor dashboards and trigger endpoint isolation or account lockouts.",
+    "related_attacks": [
+      "ransomware",
+      "phishing",
+      "password_spraying"
+    ],
+    "quiz": [
+      {
+        "q": "What is a primary goal of an effective Security Operations Center (SOC)?",
+        "opts": [
+          "Rapidly detect, triage, and contain threats to minimize dwell time and damage",
+          "Replace every password with '123456'",
+          "Disable software patches"
+        ],
+        "ans": 0,
+        "explain": "Fast detection + disciplined response drastically reduces breach cost."
+      }
+    ]
+  },
+  {
+    "id": "alert_triage",
+    "name": "Alert Triage & Prioritization",
+    "category": "Security Operations",
+    "difficulty": "Intermediate",
+    "description": "Methodical scoring of security alerts by severity, confidence, asset criticality, and active blast radius.",
+    "learning_objectives": [
+      "Understand Alert Triage & Prioritization",
+      "Apply Alert Triage & Prioritization safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Alert triage separates high-confidence threats affecting critical servers from benign noise or low-priority false positives.",
+    "how_it_works": "Analysts evaluate telemetry context: is the user admin? Is the file unsigned? Is outbound traffic leaving Database Net?",
+    "why_needed": "Treating every informational warning equally buries real ransomware or data-theft alerts.",
+    "prevents_or_detects": "Focuses limited defender time on urgent genuine compromises first.",
+    "limitations": "Rushing triage without checking parent processes or context risks missing stealth attacks.",
+    "configuration_guidance": "Score every alert across Severity, Confidence, Asset Impact, and Containment Priority.",
+    "combine_with": [
+      "soc_fundamentals",
+      "indicators_of_compromise"
+    ],
+    "real_world_usage": "Practical Lab 6 trains analysts to prioritize active unsigned C2 beacons above minor noise.",
+    "related_attacks": [
+      "trojan",
+      "worm",
+      "zero_day"
+    ],
+    "quiz": [
+      {
+        "q": "Which alert deserves highest immediate priority during SOC triage?",
+        "opts": [
+          "High-confidence unsigned process beaconing out from a finance/domain host",
+          "Informational reminder about a valid software update",
+          "Blocked single external port probe"
+        ],
+        "ans": 0,
+        "explain": "High confidence + active internal compromise on a critical asset takes top priority."
+      }
+    ]
+  },
+  {
+    "id": "indicators_of_compromise",
+    "name": "Indicators of Compromise (IoCs)",
+    "category": "Security Operations",
+    "difficulty": "Beginner",
+    "description": "Observable forensic artifacts showing a system may have been breached (hashes, C2 domains, odd ports, unexpected processes).",
+    "learning_objectives": [
+      "Understand Indicators of Compromise (IoCs)",
+      "Apply Indicators of Compromise (IoCs) safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "IoCs act as digital breadcrumbs confirming malicious activity during detection and threat hunting.",
+    "how_it_works": "Atomic IoCs include file SHA-256 hashes or malicious IPs; behavioral indicators (IoAs) capture suspicious chains like Word spawning PowerShell/cmd.",
+    "why_needed": "Sharing verified IoCs lets defenders search across every endpoint and block known attacker infrastructure quickly.",
+    "prevents_or_detects": "Accelerates threat hunting, firewall blocking, and incident scoping.",
+    "limitations": "Static file hashes/IPs rotate rapidly; combine IoCs with behavioral detection for unknown threats.",
+    "configuration_guidance": "Search SIEM and EDR logs whenever new threat intelligence feeds identify relevant IoCs.",
+    "combine_with": [
+      "threat_intelligence",
+      "edr"
+    ],
+    "real_world_usage": "Packet captures, DNS query logs, and EDR process metadata provide rich IoCs.",
+    "related_attacks": [
+      "trojan",
+      "ransomware",
+      "supply_chain_attack"
+    ],
+    "quiz": [
+      {
+        "q": "Why pair static file hash IoCs with behavioral detection?",
+        "opts": [
+          "Attackers recompile binaries to change hashes, whereas malicious behaviors remain detectable",
+          "File hashes delete backups",
+          "Behavior checks turn off TLS"
+        ],
+        "ans": 0,
+        "explain": "Recompiling changes SHA-256 hashes trivially, while behavioral telemetry catches new variants."
+      }
+    ]
+  },
+  {
+    "id": "honeypot_decoy",
+    "name": "Honeypot Deception Defense",
+    "category": "Security Operations",
+    "difficulty": "Intermediate",
+    "description": "Isolated decoy systems deployed to lure attackers, stall lateral movement, and gather early threat intelligence.",
+    "learning_objectives": [
+      "Understand Honeypot Deception Defense",
+      "Apply Honeypot Deception Defense safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "A Honeypot mimics attractive servers or credentials so zero legitimate users touch it\u2014meaning ANY interaction is instantly suspicious.",
+    "how_it_works": "When scanners or lateral worms probe the decoy, defenders receive high-confidence alerts, slow attackers down, and capture TTP intelligence.",
+    "why_needed": "Produces nearly zero false positives because normal staff have no business accessing decoy targets.",
+    "prevents_or_detects": "Exposes stealth intruders/reconnaissance & earns early intelligence.",
+    "limitations": "Must stay strictly isolated so an attacker cannot pivot OUT of the honeypot into real production systems.",
+    "configuration_guidance": "Never store real secrets or customer data inside a honeypot; monitor every connection strictly.",
+    "combine_with": [
+      "ids",
+      "edr",
+      "network_segmentation"
+    ],
+    "real_world_usage": "In Defence Mode, Honeypots slow & reveal threats while gathering Research Points.",
+    "related_attacks": [
+      "trojan",
+      "worm",
+      "dns_spoofing"
+    ],
+    "quiz": [
+      {
+        "q": "Why do alerts from an internal Honeypot carry exceptionally high confidence?",
+        "opts": [
+          "Legitimate users never use decoy nodes, so any access indicates scanning or intrusion",
+          "Honeypots hold production databases",
+          "Honeypots boost CPU clocks"
+        ],
+        "ans": 0,
+        "explain": "Zero legitimate traffic means interactions signal active probing or lateral movement."
+      }
+    ]
+  },
+  {
+    "id": "input_validation",
+    "name": "Input Validation",
+    "category": "Secure Development",
+    "difficulty": "Beginner",
+    "description": "Strict server-side allowlist checking of user input format, type, length, and bounds before processing.",
+    "learning_objectives": [
+      "Understand Input Validation",
+      "Apply Input Validation safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Input validation ensures incoming fields match expected rules (e.g., valid email shape, integer range, allowed enum choices).",
+    "how_it_works": "Applications reject malformed payloads early at API boundaries using schema allowlists rather than fragile denylists.",
+    "why_needed": "Rejecting garbage input shrinks attack surface and catches malformed values before they reach downstream logic.",
+    "prevents_or_detects": "Reduces injection opportunities, path traversal, and malformed business-logic bugs.",
+    "limitations": "Validation alone cannot replace parameterized SQL queries or HTML output encoding (names like O'Connor have valid apostrophes!).",
+    "configuration_guidance": "Prefer allowlists over denylists, enforce strict length/type checks server-side, and combine with escaping/prepared statements.",
+    "combine_with": [
+      "parameterized_queries",
+      "output_encoding"
+    ],
+    "real_world_usage": "REST APIs validate JSON schemas via Pydantic/Zod before executing handlers.",
+    "related_attacks": [
+      "sql_injection",
+      "xss",
+      "directory_traversal"
+    ],
+    "quiz": [
+      {
+        "q": "Why should Input Validation NOT rely purely on a blocklist trying to strip keywords like 'SELECT'?",
+        "opts": [
+          "Attackers bypass naive filters with casing/encoding tricks, whereas allowlists + parameterized APIs stop structural injection",
+          "Allowlists delete SQL databases",
+          "Browsers block lowercase letters"
+        ],
+        "ans": 0,
+        "explain": "Allowlists + structural parameterization avoid denylist bypasses cleanly."
+      }
+    ]
+  },
+  {
+    "id": "output_encoding",
+    "name": "Output Encoding",
+    "category": "Secure Development",
+    "difficulty": "Beginner",
+    "description": "Converts special markup characters (<, >, quotes) into safe literal text representations for the exact browser context.",
+    "learning_objectives": [
+      "Understand Output Encoding",
+      "Apply Output Encoding safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Output encoding stops browsers from treating user-provided text as executable HTML tags or JavaScript code.",
+    "how_it_works": "For HTML body context, `<` encodes to `&lt;` and `>` to `&gt;`, so `<script>` prints innocently on screen without executing.",
+    "why_needed": "Core root-cause defense against Reflected, Stored, and DOM Cross-Site Scripting (XSS).",
+    "prevents_or_detects": "Eliminates HTML/JS injection when matched to HTML, attribute, or URL contexts.",
+    "limitations": "Must match context\u2014HTML body encoding alone does not secure unquoted JavaScript strings or CSS URLs.",
+    "configuration_guidance": "Use modern template auto-escaping by default and pair with Content Security Policy (CSP).",
+    "combine_with": [
+      "input_validation",
+      "ssdlc_practices"
+    ],
+    "real_world_usage": "Modern web frameworks auto-escape variables rendered inside HTML templates.",
+    "related_attacks": [
+      "xss"
+    ],
+    "quiz": [
+      {
+        "q": "How does HTML Output Encoding neutralize '<script>' in a user comment?",
+        "opts": [
+          "Converts < and > into &lt; and &gt; so the browser displays literal text instead of executing code",
+          "Encrypts the database disk",
+          "Reboots client browsers"
+        ],
+        "ans": 0,
+        "explain": "Escaped entities render visibly as characters rather than executable DOM elements."
+      }
+    ]
+  },
+  {
+    "id": "parameterized_queries",
+    "name": "Parameterized Queries",
+    "category": "Secure Development",
+    "difficulty": "Beginner",
+    "description": "Prepared SQL statements that bind user inputs strictly as data values separate from SQL query syntax.",
+    "learning_objectives": [
+      "Understand Parameterized Queries",
+      "Apply Parameterized Queries safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Parameterized queries pre-compile SQL structure (`SELECT ... WHERE user = ?`) before safely substituting parameters.",
+    "how_it_works": "The database driver sends SQL syntax and user data separately so `' OR '1'='1` is searched literally as a string instead of altering query logic.",
+    "why_needed": "Primary root-cause fix for SQL Injection regardless of strange characters or quotes in input.",
+    "prevents_or_detects": "Defeats SQL Injection across authentication, search, and reporting queries.",
+    "limitations": "Dynamic table/column names cannot be bound with `?` and require strict server allowlists.",
+    "configuration_guidance": "Ban raw string concatenation in database helpers; enforce prepared statements across all repositories.",
+    "combine_with": [
+      "input_validation",
+      "web_application_firewalls"
+    ],
+    "real_world_usage": "Tested interactively in Attack Mode: SQL Injection Lab!",
+    "related_attacks": [
+      "sql_injection"
+    ],
+    "quiz": [
+      {
+        "q": "Why are Parameterized Queries superior to trying to strip single quotes from SQL inputs?",
+        "opts": [
+          "They strictly separate SQL code structure from user data at the database engine level",
+          "They disable login pages",
+          "They encrypt DNS packets"
+        ],
+        "ans": 0,
+        "explain": "Code-data separation makes query structure tamper-proof regardless of punctuation."
+      }
+    ]
+  },
+  {
+    "id": "secure_sessions",
+    "name": "Secure Session Management",
+    "category": "Secure Development",
+    "difficulty": "Intermediate",
+    "description": "Protects authenticated user session tokens against theft, guessing, fixation, and cross-site abuse.",
+    "learning_objectives": [
+      "Understand Secure Session Management",
+      "Apply Secure Session Management safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Sessions keep users logged in after authentication via high-entropy random tokens stored safely in cookies.",
+    "how_it_works": "Sets `HttpOnly` (blocks JS document.cookie reading), `Secure` (HTTPS-only), `SameSite=Lax/Strict`, regenerates IDs on login, and enforces idle timeouts.",
+    "why_needed": "Weak or stolen session cookies hand attackers full account takeover without needing the user's password or MFA.",
+    "prevents_or_detects": "Mitigates Session Hijacking, Session Fixation, and CSRF attacks.",
+    "limitations": "Client-stored localStorage tokens remain readable if XSS ever slips through\u2014prefer HttpOnly cookies.",
+    "configuration_guidance": "Rotate session IDs immediately upon login/privilege change and expire tokens cleanly on logout.",
+    "combine_with": [
+      "tls_fundamentals",
+      "output_encoding"
+    ],
+    "real_world_usage": "Modern web frameworks configure `HttpOnly; Secure; SameSite=Lax` flags on session cookies.",
+    "related_attacks": [
+      "session_hijacking",
+      "xss"
+    ],
+    "quiz": [
+      {
+        "q": "Which cookie flag prevents client-side JavaScript from reading a session cookie even during an XSS flaw?",
+        "opts": [
+          "HttpOnly",
+          "BoldFont",
+          "Port80Only"
+        ],
+        "ans": 0,
+        "explain": "HttpOnly instructs browsers never to expose the cookie to client scripts."
+      }
+    ]
+  },
+  {
+    "id": "dependency_management",
+    "name": "Dependency Management & SBOM",
+    "category": "Secure Development",
+    "difficulty": "Intermediate",
+    "description": "Inventories, audits, pins hashes, and updates third-party packages to prevent software supply chain breaches.",
+    "learning_objectives": [
+      "Understand Dependency Management & SBOM",
+      "Apply Dependency Management & SBOM safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Software Bill of Materials (SBOM) tracks every library & transitive dependency shipped inside an application.",
+    "how_it_works": "Teams use lockfiles (`package-lock`, `poetry.lock`) with SHA hashes, verify code signatures, and run automated CVE scanners in CI/CD.",
+    "why_needed": "Most modern apps consist primarily of open-source and vendor packages\u2014one hijacked dependency threatens every user.",
+    "prevents_or_detects": "Mitigates Supply Chain Intruders & stale known-CVE exposure.",
+    "limitations": "Ignoring lockfiles or deploying unsigned vendor updates re-exposes pipelines to dependency confusion.",
+    "configuration_guidance": "Pin exact hashes, enforce signature verification, and patch reachable Critical CVEs promptly.",
+    "combine_with": [
+      "digital_signatures",
+      "patch_management",
+      "ssdlc_practices"
+    ],
+    "real_world_usage": "Tested in Attack Mode: Supply Chain Security Lab!",
+    "related_attacks": [
+      "supply_chain_attack",
+      "zero_day"
+    ],
+    "quiz": [
+      {
+        "q": "Why commit dependency lockfiles with cryptographic SHA-256 hashes?",
+        "opts": [
+          "Guarantees builds install the exact verified package content rather than silently pulling tampered versions",
+          "Hides source files from compilers",
+          "Replaces TLS"
+        ],
+        "ans": 0,
+        "explain": "Cryptographic hash pinning detects tampered or swapped packages automatically."
+      }
+    ]
+  },
+  {
+    "id": "secrets_management",
+    "name": "Secrets Management",
+    "category": "Secure Development",
+    "difficulty": "Intermediate",
+    "description": "Safely stores, rotates, and injects API keys, DB credentials, and signing keys outside source code.",
+    "learning_objectives": [
+      "Understand Secrets Management",
+      "Apply Secrets Management safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "Secrets management keeps credentials out of Git repositories, public frontend JS bundles, and plaintext config files.",
+    "how_it_works": "Injects short-lived credentials at runtime via environment variables or dedicated vaults (HSM/KMS) with strict IAM read permissions and rotation.",
+    "why_needed": "Hardcoded keys committed to source repositories are frequently scraped automatically within minutes if leaked.",
+    "prevents_or_detects": "Prevents accidental credential exposure in repos, logs, and client builds.",
+    "limitations": "Frontend HTML/Web builds are completely public to users\u2014NEVER embed private API keys in browser code.",
+    "configuration_guidance": "Enable pre-commit secret scanning, rotate exposed credentials immediately, and scope every key to minimum privileges.",
+    "combine_with": [
+      "least_privilege",
+      "ssdlc_practices"
+    ],
+    "real_world_usage": "Cloud & desktop CI pipelines pull scoped secrets from secure vaults at runtime instead of committing `.env` files.",
+    "related_attacks": [
+      "privilege_escalation",
+      "credential_stuffing"
+    ],
+    "quiz": [
+      {
+        "q": "Why must private API keys NEVER be placed inside client-side browser JavaScript or exported game packs?",
+        "opts": [
+          "Anyone inspecting browser network/bundle downloads can extract embedded client secrets easily",
+          "Browsers lowercase every string",
+          "Keys block WebGL frames"
+        ],
+        "ans": 0,
+        "explain": "Client-side code runs on untrusted user machines and can always be read."
+      }
+    ]
+  },
+  {
+    "id": "secure_api_design",
+    "name": "Secure API Design",
+    "category": "Secure Development",
+    "difficulty": "Intermediate",
+    "description": "Protects HTTP/REST/GraphQL APIs via strict AuthN/AuthZ, rate limits, schema validation, and minimal error leaks.",
+    "learning_objectives": [
+      "Understand Secure API Design",
+      "Apply Secure API Design safely in architecture & Defence Mode"
+    ],
+    "what_it_is": "APIs often expose backend databases directly unless every endpoint enforces authentication, object ownership, and throttling.",
+    "how_it_works": "Validates input schemas, verifies JWT/session scopes + object ownership (stopping IDOR/BOLA), rate-limits traffic, and returns generic safe errors.",
+    "why_needed": "Most automated web attacks target API endpoints directly, bypassing browser UI buttons completely.",
+    "prevents_or_detects": "Mitigates IDOR, broken object-level authorization, mass assignment, and API flooding.",
+    "limitations": "Relying only on client UI hiding or missing pagination limits leaves APIs open to bulk scraping.",
+    "configuration_guidance": "Enforce server-side object authorization, bounded pagination, TLS, and rate limits on every route.",
+    "combine_with": [
+      "authn_vs_authz",
+      "input_validation",
+      "rate_limiter"
+    ],
+    "real_world_usage": "Modern API gateways inspect tokens, apply per-client rate caps, and mask internal stack traces.",
+    "related_attacks": [
+      "idor",
+      "ddos",
+      "sql_injection"
+    ],
+    "quiz": [
+      {
+        "q": "What happens if an API hides an 'Export All Users' button in the UI without checking user permissions on the backend endpoint?",
+        "opts": [
+          "An attacker can still call the API endpoint directly unless server-side Authorization checks verify role access",
+          "Frontend hiding automatically secures the database",
+          "Rate limiters erase endpoints"
+        ],
+        "ans": 0,
+        "explain": "Security checks must ALWAYS run server-side; hiding UI buttons is never authorization."
+      }
+    ]
+  }
+]

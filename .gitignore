@@ -1,0 +1,25 @@
+# Godot 4+ ignores
+.godot/
+*.translation
+
+# Native Desktop / Archive exports (keep Web build tracked for zero-config Vercel deploy)
+build/
+exports/
+releases/*
+!releases/.gdignore
+!releases/v1.0.0/
+releases/v1.0.0/*
+!releases/v1.0.0/documentation/
+!releases/v1.0.0/web/
+*.zip
+*.exe
+
+# OS / editor / temporary / local save noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.log
+user_profile.json
+settings.cfg
+progress.json

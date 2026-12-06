@@ -1,0 +1,545 @@
+class_name LevelController
+extends Node2D
+
+const TILE_SIZE: int = 16
+const MAP_COLS: int = 60
+const MAP_ROWS: int = 29
+
+const TILE_FLOOR: int = 0
+const TILE_BUILDABLE: int = 1
+const TILE_PATH: int = 2
+const TILE_RACK: int = 3
+const TILE_TREE: int = 4
+const TILE_TERMINAL: int = 5
+const TILE_POWER: int = 6
+const TILE_SERVER_PAD: int = 7
+
+@onready var map_root: Node2D = $MapRoot
+@onready var tile_layer: TileMapLayer = $MapRoot/TileMapLayer
+@onready var route_manager: RouteManager = $MapRoot/RouteManager
+@onready var towers_container: Node2D = $MapRoot/Towers
+@onready var effects_container: Node2D = $MapRoot/Effects
+@onready var server_sprite: Sprite2D = $MapRoot/ServerCore
+@onready var server_shield: Node2D = $MapRoot/ServerCore/ShieldVisual
+@onready var server_hp_label: Label = $MapRoot/ServerCore/CoreHpLabel
+@onready var build_manager: BuildManager = $MapRoot/BuildManager
+@onready var wave_spawner: WaveSpawner = $WaveSpawner
+@onready var camera: Camera2D = $Camera2D
+
+var _server_anim_timer: float = 0.0
+var _server_frame: int = 0
+var _shield_pulse: float = 0.0
+var _shield_redraw_accum: float = 0.0
+var _damage_flash_timer: float = 0.0
+var _shake_intensity: float = 0.0
+var _shake_timer: float = 0.0
+var _pending_end_state: String = ""
+var _pending_end_data: Dictionary = {}
+
+
+func _ready() -> void:
+	var active_ld: LevelData = null
+	if not GameState.selected_level_path.is_empty() and ResourceLoader.exists(GameState.selected_level_path):
+		active_ld = load(GameState.selected_level_path) as LevelData
+	if active_ld == null:
+		active_ld = wave_spawner.level_data
+
+	var total_w: int = active_ld.waves.size() if active_ld != null else 10
+	var start_b: int = 600
+	if not GameState.active_challenge.is_empty():
+		total_w = int(GameState.active_challenge.get("total_waves", total_w))
+		start_b = int(GameState.active_challenge.get("starting_budget", 600))
+	GameState.reset_level(total_w, start_b)
+
+	_setup_four_route_battlefield()
+	wave_spawner.initialize_campaign(route_manager, active_ld)
+	_connect_signals()
+	_fit_battlefield_to_viewport()
+	AudioManager.play_music("build_loop")
+	_update_server_core_label(GameState.integrity, GameState.MAX_INTEGRITY)
+
+	# Show Threat Forecast for Wave 1 after scene finishes entering tree
+	call_deferred("_open_initial_forecast")
+
+
+func _open_initial_forecast() -> void:
+	if GameState.sandbox_mode:
+		route_manager.set_active_routes(["north", "east", "south", "west"])
+		Events.toast_requested.emit("CYBER LAB SANDBOX: Build freely & spawn threats below!", false)
+		return
+	if not GameState.level_finished:
+		wave_spawner.request_forecast_for_next_wave()
+
+
+func _connect_signals() -> void:
+	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.enemy_reached_server.connect(_on_enemy_reached_server)
+	Events.integrity_changed.connect(_update_server_core_label)
+	Events.floating_text_requested.connect(_spawn_floating_text)
+	Events.impact_spark_requested.connect(_spawn_impact_spark)
+	Events.screen_shake_requested.connect(_on_screen_shake)
+	Events.threat_report_requested.connect(_on_threat_report_requested)
+	Events.social_event_requested.connect(_on_social_event_requested)
+	Events.threat_forecast_requested.connect(_on_threat_forecast_requested)
+	Events.tower_upgraded.connect(_on_tower_upgraded)
+	Events.level_won.connect(_on_level_won)
+	Events.level_lost.connect(_on_level_lost)
+	Events.wave_cleared.connect(_on_wave_cleared)
+	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
+	if rmgr != null and not rmgr.is_connected("layout_changed", _on_responsive_layout_changed):
+		rmgr.connect("layout_changed", _on_responsive_layout_changed)
+
+
+func _on_responsive_layout_changed(_prof: int, _metrics: Dictionary) -> void:
+	_fit_battlefield_to_viewport()
+
+
+func _fit_battlefield_to_viewport() -> void:
+	if camera == null:
+		return
+	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
+	var vp_sz: Vector2 = get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(1280.0, 720.0)
+	var safe: Dictionary = {"left": 0, "top": 0, "right": 0, "bottom": 0}
+	var prof: int = 0
+	if rmgr != null:
+		vp_sz = rmgr.get("logical_size") as Vector2
+		safe = rmgr.get("safe_margins") as Dictionary
+		prof = int(rmgr.get("current_profile"))
+	var top_hud_h: float = 48.0 if prof == 3 else 58.0
+	var dock_h: float = 68.0 if prof == 3 else (96.0 if prof == 2 else 118.0)
+	var avail_w: float = maxf(300.0, vp_sz.x - float(safe.get("left", 0)) - float(safe.get("right", 0)) - 12.0)
+	var avail_h: float = maxf(200.0, vp_sz.y - top_hud_h - dock_h - float(safe.get("top", 0)) - float(safe.get("bottom", 0)) - 8.0)
+
+	var world_w: float = float(MAP_COLS * TILE_SIZE)
+	var world_h: float = float(MAP_ROWS * TILE_SIZE)
+	var z: float = clampf(minf(avail_w / world_w, avail_h / world_h), 0.45, 2.0)
+	camera.zoom = Vector2(z, z)
+	# Frame entire 4-gateway battlefield (0..960, y=56..520) cleanly between TopHud and BottomDock
+	var offset_y: float = (top_hud_h + float(safe.get("top", 0)) - dock_h - float(safe.get("bottom", 0))) * 0.5 / z
+	camera.position = Vector2(world_w * 0.5, 56.0 + world_h * 0.5 - offset_y)
+
+
+func _setup_four_route_battlefield() -> void:
+	var ts: TileSet = TileSet.new()
+	ts.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
+	var src: TileSetAtlasSource = TileSetAtlasSource.new()
+	src.texture = load("res://assets/sprites/tiles/battlefield_tiles_16.png") as Texture2D
+	src.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
+	for i: int in range(12):
+		src.create_tile(Vector2i(i, 0))
+	ts.add_source(src, 0)
+	tile_layer.tile_set = ts
+
+	# Four independent, non-intersecting routes converging on Central Server Core (28..31, 13..16)
+	var route_defs: Array[Dictionary] = [
+		{
+			"id": "north",
+			"gateway_name": "North — Email Gateway",
+			"short_label": "N: EMAIL GW",
+			"color": UITokens.THREAT_RED,
+			"gate_icon": "res://assets/sprites/tiles/gate_north_mail.png",
+			"badge_offset": Vector2(-46, 18),
+			"waypoints": PackedVector2Array([
+				Vector2(29, 0), Vector2(29, 3), Vector2(15, 3),
+				Vector2(15, 8), Vector2(29, 8), Vector2(29, 13)
+			]),
+		},
+		{
+			"id": "east",
+			"gateway_name": "East — Public Web Gateway",
+			"short_label": "E: WEB GW",
+			"color": UITokens.NEON_PURPLE,
+			"gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
+			"badge_offset": Vector2(-94, -34),
+			"waypoints": PackedVector2Array([
+				Vector2(58, 13), Vector2(50, 13), Vector2(50, 4),
+				Vector2(38, 4), Vector2(38, 13), Vector2(32, 13)
+			]),
+		},
+		{
+			"id": "south",
+			"gateway_name": "South — Remote Access VPN",
+			"short_label": "S: VPN GW",
+			"color": UITokens.BRIGHT_TEAL,
+			"gate_icon": "res://assets/sprites/tiles/gate_south_vpn.png",
+			"badge_offset": Vector2(-42, -36),
+			"waypoints": PackedVector2Array([
+				Vector2(29, 27), Vector2(29, 24), Vector2(44, 24),
+				Vector2(44, 18), Vector2(29, 18), Vector2(29, 16)
+			]),
+		},
+		{
+			"id": "west",
+			"gateway_name": "West — Third-Party API Gateway",
+			"short_label": "W: API GW",
+			"color": UITokens.WARNING_ORANGE,
+			"gate_icon": "res://assets/sprites/tiles/gate_west_api.png",
+			"badge_offset": Vector2(18, -34),
+			"waypoints": PackedVector2Array([
+				Vector2(0, 14), Vector2(8, 14), Vector2(8, 22),
+				Vector2(21, 22), Vector2(21, 15), Vector2(28, 15)
+			]),
+		},
+	]
+
+	var route_info_map: Dictionary = route_manager.setup_four_routes(map_root, route_defs)
+	var path_cells: Dictionary = route_info_map["path_cells"] as Dictionary
+	var gate_cells: Dictionary = route_info_map["gate_cells"] as Dictionary
+
+	# Central Server Core occupies 4x4 logical cells (28..31, 13..16), plus 1-tile port ring (27..32, 12..17)
+	var server_cells: Dictionary = {}
+	for sx: int in range(28, 32):
+		for sy: int in range(13, 17):
+			server_cells[Vector2i(sx, sy)] = true
+
+	# Perimeter network infrastructure decorations away from paths & core pockets
+	var deco_cells: Dictionary = {
+		Vector2i(2, 1): TILE_RACK, Vector2i(3, 1): TILE_RACK, Vector2i(4, 1): TILE_TERMINAL, Vector2i(5, 1): TILE_TREE,
+		Vector2i(2, 2): TILE_POWER, Vector2i(3, 2): TILE_TERMINAL,
+		Vector2i(54, 1): TILE_TREE, Vector2i(55, 1): TILE_TERMINAL, Vector2i(56, 1): TILE_RACK, Vector2i(57, 1): TILE_RACK,
+		Vector2i(56, 2): TILE_POWER, Vector2i(57, 2): TILE_TERMINAL,
+		Vector2i(2, 26): TILE_POWER, Vector2i(3, 26): TILE_RACK, Vector2i(4, 26): TILE_RACK, Vector2i(5, 26): TILE_TREE,
+		Vector2i(2, 27): TILE_TERMINAL, Vector2i(3, 27): TILE_TREE,
+		Vector2i(54, 26): TILE_TREE, Vector2i(55, 26): TILE_POWER, Vector2i(56, 26): TILE_RACK, Vector2i(57, 26): TILE_RACK,
+		Vector2i(56, 27): TILE_TERMINAL, Vector2i(57, 27): TILE_TREE,
+		Vector2i(23, 1): TILE_RACK, Vector2i(24, 1): TILE_TERMINAL,
+		Vector2i(35, 1): TILE_TERMINAL, Vector2i(36, 1): TILE_POWER,
+		Vector2i(23, 27): TILE_POWER, Vector2i(36, 27): TILE_RACK,
+	}
+
+	var buildable_list: Array[Vector2i] = []
+	for y: int in range(MAP_ROWS):
+		for x: int in range(MAP_COLS):
+			var c := Vector2i(x, y)
+			if server_cells.has(c):
+				tile_layer.set_cell(c, 0, Vector2i(TILE_SERVER_PAD, 0))
+			elif path_cells.has(c):
+				tile_layer.set_cell(c, 0, Vector2i(int(path_cells[c]), 0))
+			elif gate_cells.has(c):
+				tile_layer.set_cell(c, 0, Vector2i(TILE_FLOOR, 0))
+			elif deco_cells.has(c):
+				tile_layer.set_cell(c, 0, Vector2i(int(deco_cells[c]), 0))
+			elif x == 0 or x == MAP_COLS - 1 or y == 0 or y == MAP_ROWS - 1:
+				tile_layer.set_cell(c, 0, Vector2i(TILE_FLOOR, 0))
+			else:
+				tile_layer.set_cell(c, 0, Vector2i(TILE_BUILDABLE, 0))
+				buildable_list.append(c)
+
+	build_manager.set_buildable_cells(buildable_list)
+
+	if server_sprite != null:
+		server_sprite.position = Vector2(480.0, 232.0)
+		server_sprite.hframes = 4
+		if server_shield != null:
+			server_shield.draw.connect(_draw_server_shield)
+
+
+func _draw_server_shield() -> void:
+	if server_shield == null:
+		return
+	var pulse: float = 0.65 + 0.35 * sin(_shield_pulse * 3.0)
+	var col: Color = UITokens.THREAT_RED if _damage_flash_timer > 0.0 else UITokens.NEON_CYAN
+	server_shield.draw_arc(Vector2.ZERO, 36.0, 0.0, TAU, 36, Color(col.r, col.g, col.b, 0.65 * pulse), 2.0)
+	server_shield.draw_circle(Vector2.ZERO, 36.0, Color(col.r, col.g, col.b, 0.08 * pulse))
+	# 4 dedicated gateway connector ports on Server Core perimeter
+	server_shield.draw_rect(Rect2(-4, -36, 8, 6), UITokens.THREAT_RED)     # North
+	server_shield.draw_rect(Rect2(30, -4, 6, 8), UITokens.NEON_PURPLE)     # East
+	server_shield.draw_rect(Rect2(-4, 30, 8, 6), UITokens.BRIGHT_TEAL)     # South
+	server_shield.draw_rect(Rect2(-36, -4, 6, 8), UITokens.WARNING_ORANGE) # West
+
+
+func _update_server_core_label(val: int, _max_val: int) -> void:
+	if server_hp_label == null:
+		return
+	server_hp_label.text = "%d%%" % val
+	if val >= 70:
+		server_hp_label.add_theme_color_override("font_color", UITokens.SUCCESS_GREEN)
+	elif val >= 30:
+		server_hp_label.add_theme_color_override("font_color", UITokens.WARNING_ORANGE)
+	else:
+		server_hp_label.add_theme_color_override("font_color", UITokens.THREAT_RED)
+
+
+func _on_enemy_reached_server(_enemy: Node2D, _dmg: int) -> void:
+	_damage_flash_timer = 0.35
+	if server_shield != null:
+		server_shield.queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if GameState.wave_active and not GameState.level_finished:
+		GameState.run_elapsed_sec += delta
+	_server_anim_timer += delta
+	if _server_anim_timer >= 0.22:
+		_server_anim_timer = 0.0
+		_server_frame = (_server_frame + 1) % 4
+		if server_sprite != null:
+			server_sprite.frame = _server_frame
+
+	if GameState.animations_enabled():
+		_shield_pulse += delta
+		var force_flash: bool = false
+		if _damage_flash_timer > 0.0:
+			_damage_flash_timer = maxf(0.0, _damage_flash_timer - delta)
+			force_flash = true
+		_shield_redraw_accum += delta
+		if server_shield != null and (force_flash or _shield_redraw_accum >= 0.05):
+			_shield_redraw_accum = 0.0
+			server_shield.queue_redraw()
+
+	if _shake_timer > 0.0 and camera != null:
+		_shake_timer -= delta
+		if _shake_timer <= 0.0 or not GameState.full_animations_enabled():
+			camera.offset = Vector2.ZERO
+		else:
+			camera.offset = Vector2(
+				randf_range(-_shake_intensity, _shake_intensity),
+				randf_range(-_shake_intensity, _shake_intensity)
+			)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		if UIManager.has_open_modals():
+			var top: Control = UIManager.top_modal()
+			if top != null and top.has_method("on_cancel_pressed"):
+				top.call("on_cancel_pressed")
+		elif build_manager.is_placing():
+			build_manager.cancel_placing()
+		elif _try_close_build_panel():
+			pass
+		else:
+			UIManager.push_modal("res://scenes/ui/screens/pause_menu.tscn")
+		get_viewport().set_input_as_handled()
+		return
+
+	if UIManager.has_open_modals() or GameState.level_finished:
+		return
+
+	if event.is_action_pressed("start_wave"):
+		wave_spawner.start_next_wave()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("speed_toggle"):
+		AudioManager.play_sfx("ui_click")
+		GameState.toggle_speed()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("open_build_panel"):
+		AudioManager.play_sfx("ui_click")
+		Events.request_toggle_build_panel.emit()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("upgrade_tower"):
+		var sel_u: TowerBase = build_manager.get_selected_tower()
+		if sel_u != null and is_instance_valid(sel_u) and sel_u.can_upgrade():
+			sel_u.upgrade()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("sell_tower"):
+		var sel_s: TowerBase = build_manager.get_selected_tower()
+		if sel_s != null and is_instance_valid(sel_s):
+			build_manager.sell_tower(sel_s)
+		get_viewport().set_input_as_handled()
+	else:
+		for i: int in range(5):
+			if event.is_action_pressed("tower_slot_%d" % (i + 1)):
+				var catalog: Array[TowerData] = GameState.get_tower_catalog()
+				if i < catalog.size():
+					AudioManager.play_sfx("ui_click")
+					build_manager.start_placing(catalog[i])
+				get_viewport().set_input_as_handled()
+				break
+
+
+func _on_enemy_killed(_enemy: Node2D, _reward: int, world_pos: Vector2) -> void:
+	if not GameState.animations_enabled():
+		return
+	var particles: CPUParticles2D = CPUParticles2D.new()
+	particles.global_position = world_pos
+	particles.emitting = true
+	particles.one_shot = true
+	particles.explosiveness = 0.9
+	particles.amount = 10
+	particles.lifetime = 0.35
+	particles.spread = 180.0
+	particles.initial_velocity_min = 35.0
+	particles.initial_velocity_max = 85.0
+	particles.scale_amount_min = 2.0
+	particles.scale_amount_max = 4.0
+	particles.color = UITokens.THREAT_RED
+	effects_container.add_child(particles)
+	var tw: Tween = particles.create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_callback(particles.queue_free)
+
+
+func _spawn_impact_spark(world_pos: Vector2, spark_color: Color) -> void:
+	if not is_inside_tree() or effects_container == null or not GameState.animations_enabled():
+		return
+	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
+	var is_mob: bool = bool(rmgr.call("is_mobile")) if rmgr != null else false
+	var particles: CPUParticles2D = CPUParticles2D.new()
+	particles.global_position = world_pos
+	particles.emitting = true
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.amount = 4 if is_mob else 6
+	particles.lifetime = 0.22
+	particles.spread = 180.0
+	particles.initial_velocity_min = 25.0
+	particles.initial_velocity_max = 65.0
+	particles.scale_amount_min = 1.5
+	particles.scale_amount_max = 3.0
+	particles.color = spark_color
+	effects_container.add_child(particles)
+	var tw: Tween = particles.create_tween()
+	tw.tween_interval(0.4)
+	tw.tween_callback(particles.queue_free)
+
+
+func _spawn_floating_text(p_text: String, world_pos: Vector2, p_color: Color) -> void:
+	if not GameState.show_damage_indicators:
+		return
+	var ft: FloatingText = FloatingText.new()
+	effects_container.add_child(ft)
+	ft.setup(p_text, world_pos, p_color)
+
+
+func _on_screen_shake(intensity: float, duration: float) -> void:
+	if not GameState.full_animations_enabled():
+		return
+	_shake_intensity = maxf(_shake_intensity, intensity)
+	_shake_timer = maxf(_shake_timer, duration)
+
+
+func _on_wave_cleared(wave_num: int, bonus: int) -> void:
+	Events.toast_requested.emit("Wave %02d Cleared! +$%d | +2 Patch Pts" % [wave_num, bonus], false)
+
+
+func _on_social_event_requested() -> void:
+	var modal: Control = UIManager.push_modal("res://scenes/ui/screens/social_event.tscn", {"in_game": true})
+	if modal != null and modal.has_signal("closed"):
+		modal.connect("closed", _on_threat_report_closed)
+
+
+func _on_threat_forecast_requested(fc_data: Dictionary) -> void:
+	if UIManager.has_open_modals() or GameState.level_finished:
+		return
+	UIManager.push_modal("res://scenes/ui/screens/threat_forecast.tscn", fc_data)
+
+
+func _on_threat_report_requested(enemy_id: String, wave_number: int, total_waves: int) -> void:
+	var modal: Control = UIManager.push_modal("res://scenes/ui/screens/threat_report.tscn", {
+		"enemy_id": enemy_id,
+		"wave_number": wave_number,
+		"total_waves": total_waves,
+	})
+	if modal != null and modal.has_signal("closed"):
+		modal.connect("closed", _on_threat_report_closed)
+
+
+func _on_threat_report_closed() -> void:
+	if _pending_end_state == "win":
+		_pending_end_state = ""
+		UIManager.push_modal("res://scenes/ui/screens/victory_screen.tscn", _pending_end_data)
+	elif _pending_end_state == "lose":
+		_pending_end_state = ""
+		UIManager.push_modal("res://scenes/ui/screens/game_over_screen.tscn", _pending_end_data)
+	elif not GameState.level_finished:
+		GameState.set_phase(GameState.Phase.PREPARATION)
+		wave_spawner.request_forecast_for_next_wave()
+
+
+func _on_level_won(stars: int, stats: Dictionary) -> void:
+	var payload: Dictionary = stats.duplicate()
+	payload["stars"] = stars
+	payload["elapsed_sec"] = GameState.run_elapsed_sec
+	payload["towers_used"] = GameState.towers_deployed_names.duplicate()
+	payload["budget_eff"] = clampi(int(round(float(GameState.budget) / maxf(1.0, float(GameState.total_earned + 600)) * 100.0)), 0, 100)
+	if not GameState.sandbox_mode and GameState.active_challenge.is_empty():
+		ProgressManager.award_research_points(2, "Victory: %s" % GameState.selected_level_id)
+	if not GameState.active_challenge.is_empty():
+		payload["challenge"] = GameState.active_challenge.duplicate(true)
+		var sc: int = ChallengeManager.compute_challenge_score({
+			"waves_survived": int(payload.get("waves_survived", GameState.current_wave)),
+			"total_kills": int(payload.get("total_kills", GameState.total_kills)),
+			"integrity": int(payload.get("integrity", GameState.integrity)),
+			"budget_efficiency": int(payload["budget_eff"]),
+		})
+		payload["challenge_score"] = sc
+		var rw: Dictionary = ProgressManager.record_challenge_result(
+			str(GameState.active_challenge["id"]),
+			true,
+			{"waves_survived": int(payload.get("waves_survived", GameState.current_wave)), "score": sc, "integrity": int(payload.get("integrity", GameState.integrity))},
+			int(GameState.active_challenge.get("rp_reward", 2)),
+			int(GameState.active_challenge.get("xp_reward", 200))
+		)
+		payload["challenge_rewards"] = rw
+	if UIManager.has_open_modals():
+		_pending_end_state = "win"
+		_pending_end_data = payload
+	else:
+		UIManager.push_modal("res://scenes/ui/screens/victory_screen.tscn", payload)
+
+
+func _on_level_lost(waves_survived: int, stats: Dictionary) -> void:
+	var payload: Dictionary = stats.duplicate()
+	payload["waves_survived"] = waves_survived
+	payload["elapsed_sec"] = GameState.run_elapsed_sec
+	if not GameState.active_challenge.is_empty():
+		var sc: int = ChallengeManager.compute_challenge_score({
+			"waves_survived": waves_survived,
+			"total_kills": int(payload.get("total_kills", GameState.total_kills)),
+			"integrity": 0,
+			"budget_efficiency": 0,
+		})
+		payload["challenge_score"] = sc
+		ProgressManager.record_challenge_result(
+			str(GameState.active_challenge["id"]),
+			false,
+			{"waves_survived": waves_survived, "score": sc, "integrity": 0},
+			0,
+			0
+		)
+	UIManager.push_modal("res://scenes/ui/screens/game_over_screen.tscn", payload)
+
+
+func _on_tower_upgraded(_t: Node2D, _l: int, _c: int) -> void:
+	GameState.wave_upgrades_count += 1
+
+
+func _try_close_build_panel() -> bool:
+	for n: Node in get_tree().get_nodes_in_group("build_panel_group"):
+		if n is Control and (n as Control).visible and n.has_method("close_panel"):
+			n.call("close_panel")
+			return true
+	return false
+
+
+func _exit_tree() -> void:
+	if Events.enemy_killed.is_connected(_on_enemy_killed):
+		Events.enemy_killed.disconnect(_on_enemy_killed)
+	if Events.enemy_reached_server.is_connected(_on_enemy_reached_server):
+		Events.enemy_reached_server.disconnect(_on_enemy_reached_server)
+	if Events.integrity_changed.is_connected(_update_server_core_label):
+		Events.integrity_changed.disconnect(_update_server_core_label)
+	if Events.floating_text_requested.is_connected(_spawn_floating_text):
+		Events.floating_text_requested.disconnect(_spawn_floating_text)
+	if Events.impact_spark_requested.is_connected(_spawn_impact_spark):
+		Events.impact_spark_requested.disconnect(_spawn_impact_spark)
+	if Events.screen_shake_requested.is_connected(_on_screen_shake):
+		Events.screen_shake_requested.disconnect(_on_screen_shake)
+	if Events.threat_report_requested.is_connected(_on_threat_report_requested):
+		Events.threat_report_requested.disconnect(_on_threat_report_requested)
+	if Events.social_event_requested.is_connected(_on_social_event_requested):
+		Events.social_event_requested.disconnect(_on_social_event_requested)
+	if Events.threat_forecast_requested.is_connected(_on_threat_forecast_requested):
+		Events.threat_forecast_requested.disconnect(_on_threat_forecast_requested)
+	if Events.tower_upgraded.is_connected(_on_tower_upgraded):
+		Events.tower_upgraded.disconnect(_on_tower_upgraded)
+	if Events.level_won.is_connected(_on_level_won):
+		Events.level_won.disconnect(_on_level_won)
+	if Events.level_lost.is_connected(_on_level_lost):
+		Events.level_lost.disconnect(_on_level_lost)
+	if Events.wave_cleared.is_connected(_on_wave_cleared):
+		Events.wave_cleared.disconnect(_on_wave_cleared)
+	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
+	if rmgr != null and rmgr.is_connected("layout_changed", _on_responsive_layout_changed):
+		rmgr.disconnect("layout_changed", _on_responsive_layout_changed)

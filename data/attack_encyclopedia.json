@@ -1,0 +1,1218 @@
+[
+  {
+    "id": "sql_injection",
+    "name": "SQL Injection",
+    "category": "Web and Application Attacks",
+    "difficulty": "Intermediate",
+    "description": "Inserting SQL syntax into untrusted form inputs so a vulnerable query executes unintended database actions.",
+    "learning_objectives": [
+      "Understand code-vs-data confusion in SQL queries",
+      "Recognize why parameterized queries prevent injection"
+    ],
+    "what_it_is": "A vulnerability where raw user input is joined directly into database SQL strings instead of being bound safely.",
+    "how_it_works": "1. Attacker submits characters such as quotes or SQL clauses in input. 2. Concatenated query closes the literal string early. 3. Database runs modified logic.",
+    "why_dangerous": "Can bypass logins, expose confidential customer tables, or tamper with stored financial records.",
+    "attack_lifecycle": "1. Attacker submits characters such as quotes or SQL clauses in input. 2. Concatenated query closes the literal string early. 3. Database runs modified logic.",
+    "warning_signs": [
+      "Raw database syntax error pages",
+      "Quotes/SQL keywords in query logs",
+      "Unexpected multi-row returns on login"
+    ],
+    "how_to_detect": "WAF request inspection, SIEM database error spike correlation, anomaly alerts.",
+    "detection": "WAF request inspection, SIEM database error spike correlation, anomaly alerts.",
+    "how_to_prevent": "Prevention: Parameterized Queries (Prepared Statements) + least-privilege DB users + generic error responses. WAF provides defense-in-depth detection/filtering.",
+    "prevention": "Prevention: Parameterized Queries (Prepared Statements) + least-privilege DB users + generic error responses. WAF provides defense-in-depth detection/filtering.",
+    "potential_impact": "Can bypass logins, expose confidential customer tables, or tamper with stored financial records.",
+    "practical_example": "Training example: NovaBank login concatenated username into WHERE, which Prepared Statements prevent completely.",
+    "real_world_example": "Training example: NovaBank login concatenated username into WHERE, which Prepared Statements prevent completely.",
+    "related_defenses": [
+      "web_application_firewalls",
+      "access_control",
+      "log_monitoring"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What primary coding fix prevents SQL Injection structurally?",
+      "opts": [
+        "Parameterized Queries (Prepared Statements)",
+        "Longer HTML labels",
+        "Plaintext HTTP"
+      ],
+      "ans": 0,
+      "explain": "Parameterized queries bind user input strictly as data so quotes cannot alter SQL structure."
+    },
+    "related_mission": "sqli_lab"
+  },
+  {
+    "id": "xss",
+    "name": "Cross-Site Scripting (XSS)",
+    "category": "Web and Application Attacks",
+    "difficulty": "Intermediate",
+    "description": "Injecting executable client-side scripts into trusted web pages rendered to other users' browsers.",
+    "learning_objectives": [
+      "Distinguish Reflected vs Stored XSS",
+      "Learn context-aware output encoding and CSP"
+    ],
+    "what_it_is": "An application flaw where unescaped user input is echoed directly into HTML or JavaScript.",
+    "how_it_works": "1. Script markup is submitted in search/comment fields. 2. Server renders text unencoded into DOM. 3. Victim browser executes embedded script.",
+    "why_dangerous": "Allows unauthorized actions inside an authenticated user's browser session or deceptive UI changes.",
+    "attack_lifecycle": "1. Script markup is submitted in search/comment fields. 2. Server renders text unencoded into DOM. 3. Victim browser executes embedded script.",
+    "warning_signs": [
+      "HTML <script> tags rendering visibly or triggering dialogs",
+      "Unexpected inline event handlers"
+    ],
+    "how_to_detect": "Browser CSP violation reports, WAF script-pattern signatures, code output audits.",
+    "detection": "Browser CSP violation reports, WAF script-pattern signatures, code output audits.",
+    "how_to_prevent": "Prevention: Context-aware output encoding, Content-Security-Policy (CSP) headers, HttpOnly cookies.",
+    "prevention": "Prevention: Context-aware output encoding, Content-Security-Policy (CSP) headers, HttpOnly cookies.",
+    "potential_impact": "Allows unauthorized actions inside an authenticated user's browser session or deceptive UI changes.",
+    "practical_example": "Training example: Leaving a comment containing script markup on a guestbook that renders raw HTML.",
+    "real_world_example": "Training example: Leaving a comment containing script markup on a guestbook that renders raw HTML.",
+    "related_defenses": [
+      "web_application_firewalls",
+      "security_alerts"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Which two controls work together best against Cross-Site Scripting?",
+      "opts": [
+        "Context-aware output encoding and Content-Security-Policy",
+        "Disabling password hashing",
+        "Opening port 23"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Context-aware output encoding, Content-Security-Policy (CSP) headers, HttpOnly cookies."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "session_hijacking",
+    "name": "Session Hijacking",
+    "category": "Web and Application Attacks",
+    "difficulty": "Intermediate",
+    "description": "Stealing or predicting an active session token to impersonate a logged-in user.",
+    "learning_objectives": [
+      "Understand how session cookies authenticate subsequent requests",
+      "Apply HttpOnly/Secure/SameSite flags"
+    ],
+    "what_it_is": "Taking over a valid web session by obtaining the user's session ID cookie or bearer token.",
+    "how_it_works": "1. User authenticates and receives session token. 2. Token leaks via unencrypted HTTP or XSS. 3. Attacker replays token to act as victim.",
+    "why_dangerous": "Bypasses username/password and even initial MFA until the token expires.",
+    "attack_lifecycle": "1. User authenticates and receives session token. 2. Token leaks via unencrypted HTTP or XSS. 3. Attacker replays token to act as victim.",
+    "warning_signs": [
+      "Single account active simultaneously from distant IPs",
+      "Session token transmitted over plain HTTP"
+    ],
+    "how_to_detect": "SIEM impossible-travel detection, token binding telemetry, anomaly alerts.",
+    "detection": "SIEM impossible-travel detection, token binding telemetry, anomaly alerts.",
+    "how_to_prevent": "Prevention: Strict HTTPS (TLS), HttpOnly + Secure + SameSite cookies, short idle timeouts, rotation on privilege change.",
+    "prevention": "Prevention: Strict HTTPS (TLS), HttpOnly + Secure + SameSite cookies, short idle timeouts, rotation on privilege change.",
+    "potential_impact": "Bypasses username/password and even initial MFA until the token expires.",
+    "practical_example": "Training example: A coffee-shop eavesdropper reading an unencrypted HTTP session cookie.",
+    "real_world_example": "Training example: A coffee-shop eavesdropper reading an unencrypted HTTP session cookie.",
+    "related_defenses": [
+      "vpn",
+      "multi_factor_authentication",
+      "siem"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Which cookie attribute prevents browser JavaScript from reading session tokens?",
+      "opts": [
+        "HttpOnly",
+        "FontSize",
+        "PublicCache"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Strict HTTPS (TLS), HttpOnly + Secure + SameSite cookies, short idle timeouts, rotation on privilege change."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "directory_traversal",
+    "name": "Directory Traversal",
+    "category": "Web and Application Attacks",
+    "difficulty": "Intermediate",
+    "description": "Using ../ path sequences in file parameters to access files outside the intended web root directory.",
+    "learning_objectives": [
+      "Understand unsafe file path joining",
+      "Enforce canonical path allowlists"
+    ],
+    "what_it_is": "A server input validation flaw allowing relative path escapes like '../../' to escape intended folders.",
+    "how_it_works": "1. Endpoint takes '?file=report.pdf'. 2. Caller submits '../config/secrets'. 3. Server reads unauthorized filesystem path.",
+    "why_dangerous": "Can expose configuration files, API keys, or source code outside the public web folder.",
+    "attack_lifecycle": "1. Endpoint takes '?file=report.pdf'. 2. Caller submits '../config/secrets'. 3. Server reads unauthorized filesystem path.",
+    "warning_signs": [
+      "Repeated ../ or %2e%2e sequences in URL logs",
+      "Errors reading system files"
+    ],
+    "how_to_detect": "WAF traversal pattern detection, web server 403/404 spike alerts.",
+    "detection": "WAF traversal pattern detection, web server 403/404 spike alerts.",
+    "how_to_prevent": "Prevention: Map user file IDs to strict server-side allowlists, canonicalize paths cleanly, and enforce OS filesystem permissions.",
+    "prevention": "Prevention: Map user file IDs to strict server-side allowlists, canonicalize paths cleanly, and enforce OS filesystem permissions.",
+    "potential_impact": "Can expose configuration files, API keys, or source code outside the public web folder.",
+    "practical_example": "Training example: Changing '?doc=guide.txt' into '../secrets.txt' on an unvalidated file viewer.",
+    "real_world_example": "Training example: Changing '?doc=guide.txt' into '../secrets.txt' on an unvalidated file viewer.",
+    "related_defenses": [
+      "web_application_firewalls",
+      "access_control",
+      "least_privilege"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What is the safest fix for file download endpoints vulnerable to Directory Traversal?",
+      "opts": [
+        "Look up opaque file IDs via an explicit server-side allowlist",
+        "Store secrets inside the web root",
+        "Hide error numbers only"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Map user file IDs to strict server-side allowlists, canonicalize paths cleanly, and enforce OS filesystem permissions."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "idor",
+    "name": "Insecure Direct Object Reference (IDOR)",
+    "category": "Web and Application Attacks",
+    "difficulty": "Intermediate",
+    "description": "Manipulating an exposed record ID to read or change another user's resource when authorization checks are missing.",
+    "learning_objectives": [
+      "Distinguish authentication vs per-object authorization",
+      "Verify ownership server-side"
+    ],
+    "what_it_is": "An access-control flaw where changing an ID (e.g., /invoice/1002 -> /invoice/1001) exposes another user's record.",
+    "how_it_works": "1. App checks that caller is logged in. 2. App trusts record ID from URL/body without checking ownership. 3. Attacker enumerates adjacent IDs.",
+    "why_dangerous": "Exposes private records across every account without triggering invalid-login alarms.",
+    "attack_lifecycle": "1. App checks that caller is logged in. 2. App trusts record ID from URL/body without checking ownership. 3. Attacker enumerates adjacent IDs.",
+    "warning_signs": [
+      "Sequential requests iterating numeric IDs (/profile/1, /profile/2)",
+      "Cross-tenant data access logs"
+    ],
+    "how_to_detect": "API authorization failure alerts, behavioral rate monitoring on object endpoints.",
+    "detection": "API authorization failure alerts, behavioral rate monitoring on object endpoints.",
+    "how_to_prevent": "Prevention: Enforce server-side authorization checks verifying the authenticated user owns or has role permission on the requested object.",
+    "prevention": "Prevention: Enforce server-side authorization checks verifying the authenticated user owns or has role permission on the requested object.",
+    "potential_impact": "Exposes private records across every account without triggering invalid-login alarms.",
+    "practical_example": "Training example: Changing '?order=502' to '?order=501' and seeing another customer's receipt.",
+    "real_world_example": "Training example: Changing '?order=502' to '?order=501' and seeing another customer's receipt.",
+    "related_defenses": [
+      "access_control",
+      "least_privilege",
+      "log_monitoring"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why doesn't requiring login alone stop IDOR attacks?",
+      "opts": [
+        "Authentication proves who you are, not whether you own object #501",
+        "HTTPS blocks numeric IDs",
+        "Firewalls check SQL"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Enforce server-side authorization checks verifying the authenticated user owns or has role permission on the requested object."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "phishing",
+    "name": "Phishing",
+    "category": "Social Engineering",
+    "difficulty": "Beginner",
+    "description": "Deceptive emails or messages manipulating people into revealing credentials or opening harmful links.",
+    "learning_objectives": [
+      "Spot spoofed domains and false urgency",
+      "Combine technical email controls with awareness"
+    ],
+    "what_it_is": "Mass or deceptive outreach mimicking trusted services to steal logins or trigger unsafe actions.",
+    "how_it_works": "1. Attacker sends urgent fake security notice. 2. Victim clicks lookalike URL. 3. Credentials entered go to attacker.",
+    "why_dangerous": "Top initial access vector leading to account takeover and malware delivery.",
+    "attack_lifecycle": "1. Attacker sends urgent fake security notice. 2. Victim clicks lookalike URL. 3. Credentials entered go to attacker.",
+    "warning_signs": [
+      "Misspelled sender domains",
+      "Urgent account-closure threats",
+      "Mismatched link hover URLs"
+    ],
+    "how_to_detect": "Email gateway header verification (SPF/DKIM/DMARC), user report triage.",
+    "detection": "Email gateway header verification (SPF/DKIM/DMARC), user report triage.",
+    "how_to_prevent": "Prevention: Phishing-resistant MFA (FIDO2), email authentication filtering, and practical awareness training.",
+    "prevention": "Prevention: Phishing-resistant MFA (FIDO2), email authentication filtering, and practical awareness training.",
+    "potential_impact": "Top initial access vector leading to account takeover and malware delivery.",
+    "practical_example": "Training example: Fake bank email urging immediate password verification via 'micro-support.sim'.",
+    "real_world_example": "Training example: Fake bank email urging immediate password verification via 'micro-support.sim'.",
+    "related_defenses": [
+      "multi_factor_authentication",
+      "security_awareness",
+      "access_control"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why does phishing-resistant MFA reduce successful credential phishing damage?",
+      "opts": [
+        "Stolen passwords alone cannot pass domain-bound cryptographic MFA verification",
+        "MFA shortens emails",
+        "MFA disables DNS"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Phishing-resistant MFA (FIDO2), email authentication filtering, and practical awareness training."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "spear_phishing",
+    "name": "Spear Phishing",
+    "category": "Social Engineering",
+    "difficulty": "Intermediate",
+    "description": "Targeted phishing tailored specifically to a named role, team, or organization.",
+    "learning_objectives": [
+      "Recognize OSINT-personalized lures",
+      "Apply verification workflows for sensitive actions"
+    ],
+    "what_it_is": "Customized social engineering referencing real coworkers, vendors, or projects discovered online.",
+    "how_it_works": "1. Attacker researches staff via public posts. 2. Crafts convincing tailored message. 3. Targets privileged staff member.",
+    "why_dangerous": "Much higher click rate than generic phishing, threatening finance and administrator accounts.",
+    "attack_lifecycle": "1. Attacker researches staff via public posts. 2. Crafts convincing tailored message. 3. Targets privileged staff member.",
+    "warning_signs": [
+      "Unusual vendor bank change request",
+      "Reply-To header differing from executive sender"
+    ],
+    "how_to_detect": "Header spoofing inspection, SIEM unusual-sender correlation, EDR alerts.",
+    "detection": "Header spoofing inspection, SIEM unusual-sender correlation, EDR alerts.",
+    "how_to_prevent": "Prevention: Out-of-band phone verification for finance/admin changes, FIDO2 MFA, training.",
+    "prevention": "Prevention: Out-of-band phone verification for finance/admin changes, FIDO2 MFA, training.",
+    "potential_impact": "Much higher click rate than generic phishing, threatening finance and administrator accounts.",
+    "practical_example": "Training example: Email referencing real company conference sent only to Payroll Coordinator.",
+    "real_world_example": "Training example: Email referencing real company conference sent only to Payroll Coordinator.",
+    "related_defenses": [
+      "security_awareness",
+      "multi_factor_authentication",
+      "threat_intelligence"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "How does Spear Phishing differ from standard Phishing?",
+      "opts": [
+        "It is customized using research on specific individuals or roles",
+        "It never uses email",
+        "It only attacks routers"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Out-of-band phone verification for finance/admin changes, FIDO2 MFA, training."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "bec",
+    "name": "Business Email Compromise (BEC)",
+    "category": "Social Engineering",
+    "difficulty": "Intermediate",
+    "description": "Impersonating executives or trusted partners to authorize fraudulent wire transfers or data sharing.",
+    "learning_objectives": [
+      "Understand financial approval workflow risks",
+      "Require multi-person verification"
+    ],
+    "what_it_is": "Email fraud targeting payment workflows using compromised accounts or spoofed leadership identities.",
+    "how_it_works": "1. Attacker compromises or spoofs executive inbox. 2. Requests urgent confidential payment. 3. Staff bypasses standard approval.",
+    "why_dangerous": "Causes severe direct financial loss even without traditional malware files.",
+    "attack_lifecycle": "1. Attacker compromises or spoofs executive inbox. 2. Requests urgent confidential payment. 3. Staff bypasses standard approval.",
+    "warning_signs": [
+      "Requests to bypass standard invoice approval",
+      "Slight domain typos or sudden secrecy"
+    ],
+    "how_to_detect": "External-sender warning banners, anomalous mailbox forwarding rules, SIEM alerts.",
+    "detection": "External-sender warning banners, anomalous mailbox forwarding rules, SIEM alerts.",
+    "how_to_prevent": "Prevention: Dual-control payment authorization, out-of-band callback verification, MFA + DMARC.",
+    "prevention": "Prevention: Dual-control payment authorization, out-of-band callback verification, MFA + DMARC.",
+    "potential_impact": "Causes severe direct financial loss even without traditional malware files.",
+    "practical_example": "Training example: Urgent Friday request from 'CEO' asking Finance to wire vendor funds urgently.",
+    "real_world_example": "Training example: Urgent Friday request from 'CEO' asking Finance to wire vendor funds urgently.",
+    "related_defenses": [
+      "security_awareness",
+      "multi_factor_authentication",
+      "access_control"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What process control best blocks Business Email Compromise wire fraud?",
+      "opts": [
+        "Out-of-band phone verification + two-person payment approval",
+        "Sending passwords by chat",
+        "Disabling spam filters"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Dual-control payment authorization, out-of-band callback verification, MFA + DMARC."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "social_engineering",
+    "name": "Social Engineering",
+    "category": "Social Engineering",
+    "difficulty": "Beginner",
+    "description": "Psychological manipulation exploiting trust, authority, or urgency to bypass technical security.",
+    "learning_objectives": [
+      "Recognize pretexting, baiting, and tailgating",
+      "Verify identity before granting access"
+    ],
+    "what_it_is": "Non-technical deception targeting human judgment rather than software bugs.",
+    "how_it_works": "1. Establish false pretext (IT Helpdesk). 2. Create pressure or helpfulness bias. 3. Obtain password, badge entry, or reset.",
+    "why_dangerous": "Even patched firewalls fail if authorized users are tricked into handing over credentials.",
+    "attack_lifecycle": "1. Establish false pretext (IT Helpdesk). 2. Create pressure or helpfulness bias. 3. Obtain password, badge entry, or reset.",
+    "warning_signs": [
+      "Caller refusing standard ticket verification",
+      "Requests for MFA codes or passwords"
+    ],
+    "how_to_detect": "Helpdesk verification audits, tailgating badge alerts, user security reporting.",
+    "detection": "Helpdesk verification audits, tailgating badge alerts, user security reporting.",
+    "how_to_prevent": "Prevention: Strict verification policies (helpdesk never asks for passwords/MFA tokens) + security culture.",
+    "prevention": "Prevention: Strict verification policies (helpdesk never asks for passwords/MFA tokens) + security culture.",
+    "potential_impact": "Even patched firewalls fail if authorized users are tricked into handing over credentials.",
+    "practical_example": "Training example: Someone holding coffee boxes asking staff to hold open a badge-locked server room door.",
+    "real_world_example": "Training example: Someone holding coffee boxes asking staff to hold open a badge-locked server room door.",
+    "related_defenses": [
+      "security_awareness",
+      "access_control",
+      "multi_factor_authentication"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Should legitimate IT Support ever ask for your password or one-time MFA code?",
+      "opts": [
+        "No \u2014 legitimate support uses admin workflows without asking for secrets",
+        "Yes, on Fridays",
+        "Only over public chat"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Strict verification policies (helpdesk never asks for passwords/MFA tokens) + security culture."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "ddos",
+    "name": "DDoS (Distributed Denial of Service)",
+    "category": "Network Attacks",
+    "difficulty": "Beginner",
+    "description": "Flooding a server or network link with massive coordinated traffic until legitimate users cannot connect.",
+    "learning_objectives": [
+      "Understand availability impact vs data theft",
+      "Compare Rate Limiting, filtering, and distribution"
+    ],
+    "what_it_is": "An availability attack overwhelming bandwidth, sockets, or application workers using distributed traffic.",
+    "how_it_works": "1. Many compromised hosts send high-rate requests simultaneously. 2. Queues & CPU saturate. 3. Real users experience timeouts.",
+    "why_dangerous": "Takes critical websites, APIs, and hospital/banking portals offline.",
+    "attack_lifecycle": "1. Many compromised hosts send high-rate requests simultaneously. 2. Queues & CPU saturate. 3. Real users experience timeouts.",
+    "warning_signs": [
+      "Massive spike in identical requests/packets",
+      "Slow/503 responses for legitimate visitors"
+    ],
+    "how_to_detect": "Traffic telemetry dashboards, rate-threshold alerts, SYN queue saturation metrics.",
+    "detection": "Traffic telemetry dashboards, rate-threshold alerts, SYN queue saturation metrics.",
+    "how_to_prevent": "Prevention/Mitigation: Token-bucket Rate Limiting, upstream ISP/CDN scrubbing, load balancing, firewall filtering (note basic rate limits alone cannot stop huge volumetric link saturation).",
+    "prevention": "Prevention/Mitigation: Token-bucket Rate Limiting, upstream ISP/CDN scrubbing, load balancing, firewall filtering (note basic rate limits alone cannot stop huge volumetric link saturation).",
+    "potential_impact": "Takes critical websites, APIs, and hospital/banking portals offline.",
+    "practical_example": "Game connection: DDoS Swarm enemies flood Firewall Defenders unless Rate Limiter throttles and sheds excess requests.",
+    "real_world_example": "Game connection: DDoS Swarm enemies flood Firewall Defenders unless Rate Limiter throttles and sheds excess requests.",
+    "related_defenses": [
+      "firewalls",
+      "ids",
+      "ips"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Which security triad pillar does DDoS primarily disrupt?",
+      "opts": [
+        "Availability",
+        "File Compression",
+        "Font Rendering"
+      ],
+      "ans": 0,
+      "explain": "Prevention/Mitigation: Token-bucket Rate Limiting, upstream ISP/CDN scrubbing, load balancing, firewall filtering (note basic rate limits alone cannot stop huge volumetric link saturation)."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "mitm",
+    "name": "Man-in-the-Middle (MitM)",
+    "category": "Network Attacks",
+    "difficulty": "Intermediate",
+    "description": "Intercepting or altering traffic silently between two communicating endpoints on an untrusted path.",
+    "learning_objectives": [
+      "Understand why encryption + authentication stop interception",
+      "Recognize untrusted TLS warnings"
+    ],
+    "what_it_is": "An attacker positions themselves along the network path to observe or modify unencrypted exchanges.",
+    "how_it_works": "1. Attacker intercepts local Wi-Fi or poisoned route. 2. Inspects plain HTTP or attempts fake TLS cert. 3. Forwards traffic secretly.",
+    "why_dangerous": "Exposes passwords, session tokens, and private messages in transit.",
+    "attack_lifecycle": "1. Attacker intercepts local Wi-Fi or poisoned route. 2. Inspects plain HTTP or attempts fake TLS cert. 3. Forwards traffic secretly.",
+    "warning_signs": [
+      "Browser invalid certificate warnings",
+      "Unexpected plain HTTP downgrade on sensitive portals"
+    ],
+    "how_to_detect": "Certificate pinning/validation failures, ARP anomaly IDS signatures.",
+    "detection": "Certificate pinning/validation failures, ARP anomaly IDS signatures.",
+    "how_to_prevent": "Prevention: End-to-end TLS/HTTPS encryption, HSTS, trusted VPN on public Wi-Fi, strict certificate checks.",
+    "prevention": "Prevention: End-to-end TLS/HTTPS encryption, HSTS, trusted VPN on public Wi-Fi, strict certificate checks.",
+    "potential_impact": "Exposes passwords, session tokens, and private messages in transit.",
+    "practical_example": "Training example: Logging into an unencrypted 'http://' form on open airport Wi-Fi.",
+    "real_world_example": "Training example: Logging into an unencrypted 'http://' form on open airport Wi-Fi.",
+    "related_defenses": [
+      "vpn",
+      "ids",
+      "zero_trust"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why does valid HTTPS prevent an eavesdropper on open Wi-Fi from reading passwords?",
+      "opts": [
+        "TLS authenticates the server certificate and encrypts traffic end-to-end",
+        "Wi-Fi turns off MAC addresses",
+        "Cookies delete themselves"
+      ],
+      "ans": 0,
+      "explain": "Prevention: End-to-end TLS/HTTPS encryption, HSTS, trusted VPN on public Wi-Fi, strict certificate checks."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "dns_spoofing",
+    "name": "DNS Spoofing",
+    "category": "Network Attacks",
+    "difficulty": "Intermediate",
+    "description": "Forging DNS answers so users asking for a trusted domain are routed to an attacker-controlled IP.",
+    "learning_objectives": [
+      "Understand how domain names map to IPs",
+      "Learn how DNSSEC protects authenticity"
+    ],
+    "what_it_is": "Tampering with DNS resolution cache or responses to redirect domain lookups.",
+    "how_it_works": "1. Client asks resolver for 'bank.sim'. 2. Forged reply supplies wrong IP. 3. Client connects to fake server.",
+    "why_dangerous": "Victims type the exact correct website address yet still land on an impostor host.",
+    "attack_lifecycle": "1. Client asks resolver for 'bank.sim'. 2. Forged reply supplies wrong IP. 3. Client connects to fake server.",
+    "warning_signs": [
+      "Unexpected TLS certificate name mismatch",
+      "Sudden IP resolution shift for internal domains"
+    ],
+    "how_to_detect": "DNS resolver integrity monitoring, IDS malformed DNS response alerts.",
+    "detection": "DNS resolver integrity monitoring, IDS malformed DNS response alerts.",
+    "how_to_prevent": "Prevention: DNSSEC cryptographic signing, DNS-over-HTTPS/TLS (DoH/DoT), verified HTTPS certificates.",
+    "prevention": "Prevention: DNSSEC cryptographic signing, DNS-over-HTTPS/TLS (DoH/DoT), verified HTTPS certificates.",
+    "potential_impact": "Victims type the exact correct website address yet still land on an impostor host.",
+    "practical_example": "Interactive tie-in: Try the DNS Resolution interactive diagram in Networking Fundamentals!",
+    "real_world_example": "Interactive tie-in: Try the DNS Resolution interactive diagram in Networking Fundamentals!",
+    "related_defenses": [
+      "ids",
+      "vpn",
+      "firewalls"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What happens if DNS resolution returns a malicious IP address to a victim browser?",
+      "opts": [
+        "Traffic goes to the spoofed IP unless TLS certificate checks catch the mismatch",
+        "Passwords become shorter",
+        "Switches reboot"
+      ],
+      "ans": 0,
+      "explain": "Prevention: DNSSEC cryptographic signing, DNS-over-HTTPS/TLS (DoH/DoT), verified HTTPS certificates."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "arp_spoofing",
+    "name": "ARP Spoofing",
+    "category": "Network Attacks",
+    "difficulty": "Intermediate",
+    "description": "Sending fake ARP replies on a local LAN linking the gateway IP to an attacker's MAC address.",
+    "learning_objectives": [
+      "Understand Layer-2 MAC vs Layer-3 IP mapping",
+      "Apply Dynamic ARP Inspection on managed switches"
+    ],
+    "what_it_is": "Local network attack poisoning LAN ARP tables to intercept subnet frames before reaching the default gateway.",
+    "how_it_works": "1. Attacker broadcasts fake ARP response claiming to own Gateway IP. 2. Hosts send LAN frames to attacker MAC. 3. Attacker forwards or sniffs.",
+    "why_dangerous": "Enables local subnet interception even behind an external firewall.",
+    "attack_lifecycle": "1. Attacker broadcasts fake ARP response claiming to own Gateway IP. 2. Hosts send LAN frames to attacker MAC. 3. Attacker forwards or sniffs.",
+    "warning_signs": [
+      "Duplicate IP/MAC conflicts in switch logs",
+      "Frequent ARP table churn alerts"
+    ],
+    "how_to_detect": "Switch Dynamic ARP Inspection (DAI), LAN IDS alerts.",
+    "detection": "Switch Dynamic ARP Inspection (DAI), LAN IDS alerts.",
+    "how_to_prevent": "Prevention: Managed switches with Dynamic ARP Inspection + DHCP Snooping, network segmentation, encrypted TLS/SSH.",
+    "prevention": "Prevention: Managed switches with Dynamic ARP Inspection + DHCP Snooping, network segmentation, encrypted TLS/SSH.",
+    "potential_impact": "Enables local subnet interception even behind an external firewall.",
+    "practical_example": "Training example: Poisoning an unsegmented office Wi-Fi LAN toward the local router IP.",
+    "real_world_example": "Training example: Poisoning an unsegmented office Wi-Fi LAN toward the local router IP.",
+    "related_defenses": [
+      "network_segmentation",
+      "ids",
+      "vpn"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "ARP Spoofing operates primarily within which scope?",
+      "opts": [
+        "Same local LAN / broadcast segment",
+        "Public root DNS servers",
+        "SQL database tables"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Managed switches with Dynamic ARP Inspection + DHCP Snooping, network segmentation, encrypted TLS/SSH."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "packet_sniffing",
+    "name": "Packet Sniffing",
+    "category": "Network Attacks",
+    "difficulty": "Beginner",
+    "description": "Capturing network frames to inspect unencrypted protocols, headers, and metadata.",
+    "learning_objectives": [
+      "Understand why cleartext protocols are risky",
+      "Replace cleartext services with TLS/SSH"
+    ],
+    "what_it_is": "Observing traffic on shared/mirrored interfaces using packet analyzers (legitimate for troubleshooting, risky if unencrypted).",
+    "how_it_works": "1. Capture interface collects passing frames. 2. Unencrypted HTTP/Telnet reveals payloads. 3. Encrypted TLS reveals only endpoints.",
+    "why_dangerous": "Exposes usernames, emails, and API tokens whenever cleartext protocols remain enabled.",
+    "attack_lifecycle": "1. Capture interface collects passing frames. 2. Unencrypted HTTP/Telnet reveals payloads. 3. Encrypted TLS reveals only endpoints.",
+    "warning_signs": [
+      "Legacy cleartext protocols (Telnet/FTP/HTTP) active on network captures"
+    ],
+    "how_to_detect": "Promiscuous-mode endpoint telemetry, encrypted-traffic compliance audits.",
+    "detection": "Promiscuous-mode endpoint telemetry, encrypted-traffic compliance audits.",
+    "how_to_prevent": "Prevention: Replace Telnet/HTTP/FTP with SSH/HTTPS/SFTP, enforce switch port isolation and VPN tunnels.",
+    "prevention": "Prevention: Replace Telnet/HTTP/FTP with SSH/HTTPS/SFTP, enforce switch port isolation and VPN tunnels.",
+    "potential_impact": "Exposes usernames, emails, and API tokens whenever cleartext protocols remain enabled.",
+    "practical_example": "Training example: Capturing cleartext login text over Telnet port 23 vs ciphertext over SSH port 22.",
+    "real_world_example": "Training example: Capturing cleartext login text over Telnet port 23 vs ciphertext over SSH port 22.",
+    "related_defenses": [
+      "vpn",
+      "network_segmentation",
+      "firewalls"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What protects payload contents even if a network link is passively sniffed?",
+      "opts": [
+        "Strong end-to-end encryption such as TLS/HTTPS or SSH",
+        "Larger monitor resolution",
+        "Longer usernames"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Replace Telnet/HTTP/FTP with SSH/HTTPS/SFTP, enforce switch port isolation and VPN tunnels."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "brute_force",
+    "name": "Brute Force",
+    "category": "Password and Identity Attacks",
+    "difficulty": "Beginner",
+    "description": "Systematically trying combinations of passwords until finding one that works.",
+    "learning_objectives": [
+      "Understand why length/entropy slows guessing",
+      "Use lockouts, rate limits, and MFA"
+    ],
+    "what_it_is": "Exhaustive trial-and-error guessing against login forms or offline stolen hashes.",
+    "how_it_works": "1. Automated script submits repeated guesses. 2. Short simple passwords fall quickly. 3. Successful match grants access.",
+    "why_dangerous": "Quickly compromises short passwords when logins lack throttling or MFA.",
+    "attack_lifecycle": "1. Automated script submits repeated guesses. 2. Short simple passwords fall quickly. 3. Successful match grants access.",
+    "warning_signs": [
+      "Hundreds of failed login events per minute targeting one user",
+      "Account lockout spikes"
+    ],
+    "how_to_detect": "Failed authentication rate alerts in SIEM, auth gateway throttling logs.",
+    "detection": "Failed authentication rate alerts in SIEM, auth gateway throttling logs.",
+    "how_to_prevent": "Prevention: Multi-Factor Authentication (MFA), login rate limiting, temporary lockouts, long passphrases + Argon2/bcrypt hashing.",
+    "prevention": "Prevention: Multi-Factor Authentication (MFA), login rate limiting, temporary lockouts, long passphrases + Argon2/bcrypt hashing.",
+    "potential_impact": "Quickly compromises short passwords when logins lack throttling or MFA.",
+    "practical_example": "Training example: Guessing a 4-digit PIN in seconds without rate limits.",
+    "real_world_example": "Training example: Guessing a 4-digit PIN in seconds without rate limits.",
+    "related_defenses": [
+      "multi_factor_authentication",
+      "password_hashing",
+      "siem"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Which set of controls blocks online Brute Force most effectively?",
+      "opts": [
+        "MFA + Rate Limiting + Account Lockout + Strong Passwords",
+        "Plaintext passwords",
+        "Hiding the company logo"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Multi-Factor Authentication (MFA), login rate limiting, temporary lockouts, long passphrases + Argon2/bcrypt hashing."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "dictionary_attack",
+    "name": "Dictionary Attack",
+    "category": "Password and Identity Attacks",
+    "difficulty": "Beginner",
+    "description": "Testing curated lists of common words, phrases, and frequent user passwords against authentication targets.",
+    "learning_objectives": [
+      "Understand why common words are unsafe",
+      "Adopt high-entropy passphrases and salted hashing"
+    ],
+    "what_it_is": "Focused password guessing using real vocabulary and leaked wordlists rather than random characters.",
+    "how_it_works": "1. Attacker loads wordlist ('Password123', 'qwerty'). 2. Tests each entry rapidly. 3. Matches predictable passwords immediately.",
+    "why_dangerous": "Finds weak real-world passwords far faster than pure brute force.",
+    "attack_lifecycle": "1. Attacker loads wordlist ('Password123', 'qwerty'). 2. Tests each entry rapidly. 3. Matches predictable passwords immediately.",
+    "warning_signs": [
+      "Burst of failed logins testing common strings",
+      "Weak passwords detected in audit"
+    ],
+    "how_to_detect": "Failed auth pattern logs, banned-password policy checks during registration.",
+    "detection": "Failed auth pattern logs, banned-password policy checks during registration.",
+    "how_to_prevent": "Prevention: Reject breached/common passwords at creation, enforce passphrases (12+ chars), salted slow hashing + MFA.",
+    "prevention": "Prevention: Reject breached/common passwords at creation, enforce passphrases (12+ chars), salted slow hashing + MFA.",
+    "potential_impact": "Finds weak real-world passwords far faster than pure brute force.",
+    "practical_example": "Training example: Testing top 1,000 common passwords against an administrator account without MFA.",
+    "real_world_example": "Training example: Testing top 1,000 common passwords against an administrator account without MFA.",
+    "related_defenses": [
+      "password_hashing",
+      "multi_factor_authentication",
+      "security_awareness"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why do Dictionary Attacks succeed faster than trying every random character combination?",
+      "opts": [
+        "People frequently choose predictable words, seasons, and leaked common passwords",
+        "Dictionaries compress network packets",
+        "Switches prefer words"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Reject breached/common passwords at creation, enforce passphrases (12+ chars), salted slow hashing + MFA."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "credential_stuffing",
+    "name": "Credential Stuffing",
+    "category": "Password and Identity Attacks",
+    "difficulty": "Intermediate",
+    "description": "Replaying username/password pairs leaked from one breached website against other websites.",
+    "learning_objectives": [
+      "Understand why password reuse is catastrophic",
+      "Enable MFA and unique password managers"
+    ],
+    "what_it_is": "Automated replay of breached third-party credentials exploiting password reuse across services.",
+    "how_it_works": "1. Attacker obtains leaked email:password dump from another site. 2. Replays pairs cleanly against bank/cloud logins. 3. Users who reused passwords get compromised immediately.",
+    "why_dangerous": "Succeeds on the FIRST attempt without looking like high-volume wrong guesses on a single account.",
+    "attack_lifecycle": "1. Attacker obtains leaked email:password dump from another site. 2. Replays pairs cleanly against bank/cloud logins. 3. Users who reused passwords get compromised immediately.",
+    "warning_signs": [
+      "Login spikes from unfamiliar IPs with unusually high initial success",
+      "Failed attempts spread across thousands of emails"
+    ],
+    "how_to_detect": "SIEM credential-stuffing bot telemetry, impossible travel alerts, breached-password screening.",
+    "detection": "SIEM credential-stuffing bot telemetry, impossible travel alerts, breached-password screening.",
+    "how_to_prevent": "Prevention: Unique password per account (password manager), mandatory MFA, login anomaly blocking.",
+    "prevention": "Prevention: Unique password per account (password manager), mandatory MFA, login anomaly blocking.",
+    "potential_impact": "Succeeds on the FIRST attempt without looking like high-volume wrong guesses on a single account.",
+    "practical_example": "Training example: Reusing the same password on a forum and banking portal after the forum suffers a breach.",
+    "real_world_example": "Training example: Reusing the same password on a forum and banking portal after the forum suffers a breach.",
+    "related_defenses": [
+      "multi_factor_authentication",
+      "security_awareness",
+      "siem"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What user habit makes Credential Stuffing effective?",
+      "opts": [
+        "Reusing the same password across multiple websites",
+        "Using MFA tokens",
+        "Locking screen at lunch"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Unique password per account (password manager), mandatory MFA, login anomaly blocking."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "password_spraying",
+    "name": "Password Spraying",
+    "category": "Password and Identity Attacks",
+    "difficulty": "Intermediate",
+    "description": "Trying one or two common passwords across thousands of accounts slowly to evade per-user lockout limits.",
+    "learning_objectives": [
+      "Contrast Password Spraying with single-account Brute Force",
+      "Detect cross-account auth failures"
+    ],
+    "what_it_is": "Low-and-slow guessing testing one common password (e.g., 'Spring2026!') across an entire employee directory.",
+    "how_it_works": "1. Attacker picks one common password. 2. Tests once per employee user ID -> avoids 5-try lockout. 3. Repeats hours later.",
+    "why_dangerous": "Evades naive single-account lockout rules while discovering employees with seasonal passwords.",
+    "attack_lifecycle": "1. Attacker picks one common password. 2. Tests once per employee user ID -> avoids 5-try lockout. 3. Repeats hours later.",
+    "warning_signs": [
+      "Simultaneous single failed attempts across many different users from similar source IPs"
+    ],
+    "how_to_detect": "SIEM correlation aggregating failures across ALL usernames by source IP/ASN.",
+    "detection": "SIEM correlation aggregating failures across ALL usernames by source IP/ASN.",
+    "how_to_prevent": "Prevention: Enforced MFA, disallow seasonal/common passwords, IP/behavioral anomaly detection.",
+    "prevention": "Prevention: Enforced MFA, disallow seasonal/common passwords, IP/behavioral anomaly detection.",
+    "potential_impact": "Evades naive single-account lockout rules while discovering employees with seasonal passwords.",
+    "practical_example": "Training example: Trying 'Welcome2026!' once on every employee email instead of 50 guesses on one user.",
+    "real_world_example": "Training example: Trying 'Welcome2026!' once on every employee email instead of 50 guesses on one user.",
+    "related_defenses": [
+      "multi_factor_authentication",
+      "siem",
+      "log_monitoring"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why does Password Spraying evade basic per-account lockout thresholds?",
+      "opts": [
+        "Each individual username sees only 1\u20132 failed tries per sweep",
+        "It disables SQL",
+        "It runs offline on laptops"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Enforced MFA, disallow seasonal/common passwords, IP/behavioral anomaly detection."
+    },
+    "related_mission": ""
+  },
+  {
+    "id": "virus",
+    "name": "Virus",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Beginner",
+    "description": "Malicious code that attaches to legitimate host files and spreads when those infected files run.",
+    "learning_objectives": [
+      "Compare Virus vs Worm self-propagation",
+      "Apply Antivirus, EDR, and Application Control"
+    ],
+    "what_it_is": "Malware requiring a host executable or document action to run and infect additional files.",
+    "how_it_works": "1. User opens infected file/macro. 2. Virus injects code into other files/programs. 3. Spreads when shared.",
+    "why_dangerous": "Corrupts system integrity, installs backdoors, or deletes user data.",
+    "attack_lifecycle": "1. User opens infected file/macro. 2. Virus injects code into other files/programs. 3. Spreads when shared.",
+    "warning_signs": [
+      "Modified executable sizes/hashes",
+      "Disabled security tools",
+      "Unknown macro prompts"
+    ],
+    "how_to_detect": "Antivirus file/hash scanning, EDR suspicious process execution alerts.",
+    "detection": "Antivirus file/hash scanning, EDR suspicious process execution alerts.",
+    "how_to_prevent": "Prevention/Containment: Application Control/allowlisting, Antivirus/EDR, disabling untrusted macros, backups.",
+    "prevention": "Prevention/Containment: Application Control/allowlisting, Antivirus/EDR, disabling untrusted macros, backups.",
+    "potential_impact": "Corrupts system integrity, installs backdoors, or deletes user data.",
+    "practical_example": "Training example: A trojanized utility installer infecting shared project executables.",
+    "real_world_example": "Training example: A trojanized utility installer infecting shared project executables.",
+    "related_defenses": [
+      "antivirus",
+      "edr",
+      "application_control"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What distinguishes a Virus from a Worm?",
+      "opts": [
+        "A Virus attaches to a host file/user action, whereas a Worm self-propagates over networks",
+        "Viruses use cables only",
+        "Worms never spread"
+      ],
+      "ans": 0,
+      "explain": "Prevention/Containment: Application Control/allowlisting, Antivirus/EDR, disabling untrusted macros, backups."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "worm",
+    "name": "Worm",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Beginner",
+    "description": "Self-propagating malware that automatically spreads across networks without needing a user to open a host file.",
+    "learning_objectives": [
+      "Understand automated lateral propagation",
+      "Contain Worms via Network Segmentation & Patching"
+    ],
+    "what_it_is": "Standalone replicating malware scanning adjacent subnets for unpatched services to spread rapidly.",
+    "how_it_works": "1. Infects initial workstation/server. 2. Scans reachable internal IPs for vulnerable SMB/API ports. 3. Copies itself laterally.",
+    "why_dangerous": "Can saturate an entire corporate LAN/WAN in minutes.",
+    "attack_lifecycle": "1. Infects initial workstation/server. 2. Scans reachable internal IPs for vulnerable SMB/API ports. 3. Copies itself laterally.",
+    "warning_signs": [
+      "Sudden outbound SMB/RPC connection spikes from workstations",
+      "Multiple sibling processes spawning"
+    ],
+    "how_to_detect": "IDS/IPS lateral scan alerts, EDR process containment telemetry.",
+    "detection": "IDS/IPS lateral scan alerts, EDR process containment telemetry.",
+    "how_to_prevent": "Prevention & Containment: Network Segmentation, timely Patch Management, Antivirus/EDR quarantine. (Played directly in Defence Mode!)",
+    "prevention": "Prevention & Containment: Network Segmentation, timely Patch Management, Antivirus/EDR quarantine. (Played directly in Defence Mode!)",
+    "potential_impact": "Can saturate an entire corporate LAN/WAN in minutes.",
+    "practical_example": "Game link: Worm enemies split into Mini-Worms along the same route unless quarantined by Antivirus or Network Segmentation.",
+    "real_world_example": "Game link: Worm enemies split into Mini-Worms along the same route unless quarantined by Antivirus or Network Segmentation.",
+    "related_defenses": [
+      "network_segmentation",
+      "edr",
+      "patch_management"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why does Network Segmentation slow down Worm outbreaks dramatically?",
+      "opts": [
+        "Firewalls/ACLs between subnets block the worm from scanning and jumping freely across zones",
+        "Worms ignore segmented text",
+        "Segmentation boosts CPU speed"
+      ],
+      "ans": 0,
+      "explain": "Prevention & Containment: Network Segmentation, timely Patch Management, Antivirus/EDR quarantine. (Played directly in Defence Mode!)"
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "trojan",
+    "name": "Trojan",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Beginner",
+    "description": "Harmful software disguised as a legitimate utility, update, or document to trick users into running it.",
+    "learning_objectives": [
+      "Understand why signature trust fails against disguises",
+      "Use behavioral EDR/IDS detection"
+    ],
+    "what_it_is": "Deceptive malware masquerading as benign software without self-replicating like a worm.",
+    "how_it_works": "1. Presents as fake invoice viewer or software patch. 2. User installs it willingly. 3. Hidden payload opens remote access or steals data.",
+    "why_dangerous": "Enters quietly past basic perimeter blocks because it looks trusted at first glance.",
+    "attack_lifecycle": "1. Presents as fake invoice viewer or software patch. 2. User installs it willingly. 3. Hidden payload opens remote access or steals data.",
+    "warning_signs": [
+      "Unexpected background network beacons from seemingly simple tools",
+      "Fake installer sources"
+    ],
+    "how_to_detect": "IDS/IPS behavioral monitoring, EDR suspicious child-process trees.",
+    "detection": "IDS/IPS behavioral monitoring, EDR suspicious child-process trees.",
+    "how_to_prevent": "Prevention & Detection: Application Control (signed software allowlists), IDS/IPS, EDR, Least Privilege.",
+    "prevention": "Prevention & Detection: Application Control (signed software allowlists), IDS/IPS, EDR, Least Privilege.",
+    "potential_impact": "Enters quietly past basic perimeter blocks because it looks trusted at first glance.",
+    "practical_example": "Game link: Trojan enemies enter Defence Mode disguised in green until flagged by IDS/IPS!",
+    "real_world_example": "Game link: Trojan enemies enter Defence Mode disguised in green until flagged by IDS/IPS!",
+    "related_defenses": [
+      "ids",
+      "edr",
+      "application_control"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why can a Trojan evade simple initial visual inspection?",
+      "opts": [
+        "It masquerades as useful, legitimate software while hiding harmful behavior inside",
+        "It travels without packets",
+        "It uses large green fonts"
+      ],
+      "ans": 0,
+      "explain": "Prevention & Detection: Application Control (signed software allowlists), IDS/IPS, EDR, Least Privilege."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "ransomware",
+    "name": "Ransomware",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Intermediate",
+    "description": "Malware that encrypts files or locks systems until a ransom is paid, disrupting availability.",
+    "learning_objectives": [
+      "Understand encryption availability impact",
+      "Distinguish offline Backup recovery from initial prevention"
+    ],
+    "what_it_is": "High-impact malware encrypting critical drives/shares and often exfiltrating sensitive data beforehand.",
+    "how_it_works": "1. Enters via phishing, exposed RDP, or vulnerability. 2. Escalates privileges & spreads laterally. 3. Encrypts files & demands payment.",
+    "why_dangerous": "Halts business/hospital/city operations; paying does not guarantee safe recovery.",
+    "attack_lifecycle": "1. Enters via phishing, exposed RDP, or vulnerability. 2. Escalates privileges & spreads laterally. 3. Encrypts files & demands payment.",
+    "warning_signs": [
+      "Rapid mass file renaming",
+      "Disabled Windows/server shadow copies",
+      "Unknown service stops"
+    ],
+    "how_to_detect": "EDR mass-encryption behavior alerts, SIEM privilege/backup-deletion alarms.",
+    "detection": "EDR mass-encryption behavior alerts, SIEM privilege/backup-deletion alarms.",
+    "how_to_prevent": "Prevention & Recovery: Offline/immutable Backups (supports Recovery \u2014 does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response.",
+    "prevention": "Prevention & Recovery: Offline/immutable Backups (supports Recovery \u2014 does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response.",
+    "potential_impact": "Halts business/hospital/city operations; paying does not guarantee safe recovery.",
+    "practical_example": "Game link: Ransomware Boss disables nearby towers in Wave 10 \u2014 Backup Vault protects recovery & halves impact!",
+    "real_world_example": "Game link: Ransomware Boss disables nearby towers in Wave 10 \u2014 Backup Vault protects recovery & halves impact!",
+    "related_defenses": [
+      "backup_and_recovery",
+      "edr",
+      "incident_response"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "What is the critical truth about Backups during a Ransomware defense plan?",
+      "opts": [
+        "Isolated backups ensure clean Recovery, but EDR, MFA & least privilege are still needed to prevent infection",
+        "Backups block phishing emails alone",
+        "Backups delete firewalls"
+      ],
+      "ans": 0,
+      "explain": "Prevention & Recovery: Offline/immutable Backups (supports Recovery \u2014 does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "rootkit",
+    "name": "Rootkit",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Advanced",
+    "description": "Stealthy malware modifying OS/kernel hooks to conceal hidden files, processes, and attacker persistence.",
+    "learning_objectives": [
+      "Understand kernel/system visibility hiding",
+      "Recover reliably via offline inspection/clean rebuild"
+    ],
+    "what_it_is": "Deeply embedded software concealing malicious activity from normal OS administrative queries.",
+    "how_it_works": "1. Requires high/kernel privilege. 2. Hooks system calls hiding attacker PIDs/files. 3. Maintains hidden persistence.",
+    "why_dangerous": "Compromised OS tools may lie and report the system as clean.",
+    "attack_lifecycle": "1. Requires high/kernel privilege. 2. Hooks system calls hiding attacker PIDs/files. 3. Maintains hidden persistence.",
+    "warning_signs": [
+      "Mismatch between network IDS traffic seen externally and processes visible locally"
+    ],
+    "how_to_detect": "Offline disk integrity verification, Secure Boot / TPM attestation, external network SIEM telemetry.",
+    "detection": "Offline disk integrity verification, Secure Boot / TPM attestation, external network SIEM telemetry.",
+    "how_to_prevent": "Prevention & Recovery: Least Privilege, Secure Boot, Application Control, Patch Management, clean OS rebuild upon confirmed rootkit.",
+    "prevention": "Prevention & Recovery: Least Privilege, Secure Boot, Application Control, Patch Management, clean OS rebuild upon confirmed rootkit.",
+    "potential_impact": "Compromised OS tools may lie and report the system as clean.",
+    "practical_example": "Training example: Network logs show beaconing from Server X, yet 'ps'/'tasklist' hides the process locally.",
+    "real_world_example": "Training example: Network logs show beaconing from Server X, yet 'ps'/'tasklist' hides the process locally.",
+    "related_defenses": [
+      "endpoint_hardening",
+      "least_privilege",
+      "incident_response"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why should network-level SIEM/IDS telemetry complement host antivirus against suspected Rootkits?",
+      "opts": [
+        "Because external sensors see real traffic even if compromised host APIs hide local processes",
+        "Rootkits boost monitor brightness",
+        "IDS compresses disks"
+      ],
+      "ans": 0,
+      "explain": "Prevention & Recovery: Least Privilege, Secure Boot, Application Control, Patch Management, clean OS rebuild upon confirmed rootkit."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "privilege_escalation",
+    "name": "Privilege Escalation",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Intermediate",
+    "description": "Exploiting misconfigurations or flaws to gain higher permissions (e.g., standard user -> Administrator).",
+    "learning_objectives": [
+      "Apply Principle of Least Privilege everywhere",
+      "Harden service permissions & OS patches"
+    ],
+    "what_it_is": "Gaining administrative/root rights after initial low-privilege entry.",
+    "how_it_works": "1. Attacker holds basic user shell. 2. Finds unpatched OS flaw or misconfigured service permission. 3. Elevates to Admin.",
+    "why_dangerous": "Turns a minor workstation compromise into full domain/database control.",
+    "attack_lifecycle": "1. Attacker holds basic user shell. 2. Finds unpatched OS flaw or misconfigured service permission. 3. Elevates to Admin.",
+    "warning_signs": [
+      "Unexpected user added to Administrators group",
+      "Standard app spawning SYSTEM shell"
+    ],
+    "how_to_detect": "SIEM group-membership & sudo alerts, EDR token-manipulation monitoring.",
+    "detection": "SIEM group-membership & sudo alerts, EDR token-manipulation monitoring.",
+    "how_to_prevent": "Prevention: Least Privilege, prompt OS Patch Management, Endpoint Hardening, separate admin accounts.",
+    "prevention": "Prevention: Least Privilege, prompt OS Patch Management, Endpoint Hardening, separate admin accounts.",
+    "potential_impact": "Turns a minor workstation compromise into full domain/database control.",
+    "practical_example": "Training example: An unprivileged web app running as root/SYSTEM instead of a locked-down service account.",
+    "real_world_example": "Training example: An unprivileged web app running as root/SYSTEM instead of a locked-down service account.",
+    "related_defenses": [
+      "least_privilege",
+      "patch_management",
+      "endpoint_hardening"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why does running web apps under a low-privilege service account limit breach impact?",
+      "opts": [
+        "Attackers exploiting an app flaw still cannot modify OS kernels or unrelated directories",
+        "Low-privilege accounts have faster CPUs",
+        "It hides HTTP headers"
+      ],
+      "ans": 0,
+      "explain": "Prevention: Least Privilege, prompt OS Patch Management, Endpoint Hardening, separate admin accounts."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "zero_day",
+    "name": "Zero-Day Vulnerability",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Advanced",
+    "description": "A newly discovered flaw with no vendor patch released yet, evading signature-only defenses.",
+    "learning_objectives": [
+      "Understand why signature-only tools miss Zero-Days",
+      "Protect via behavior monitoring, isolation & rapid patching"
+    ],
+    "what_it_is": "An unknown software vulnerability exploited before defenders have an official patch or fixed signature.",
+    "how_it_works": "1. Flaw exists unknown to vendor. 2. Attacker exploits it silently. 3. Signature scanners see nothing until behavior triggers or vendor patches.",
+    "why_dangerous": "Even up-to-date signature antivirus cannot match an unseen exploit pattern.",
+    "attack_lifecycle": "1. Flaw exists unknown to vendor. 2. Attacker exploits it silently. 3. Signature scanners see nothing until behavior triggers or vendor patches.",
+    "warning_signs": [
+      "Unusual child processes spawned by patched apps",
+      "Unexpected memory errors or anomalous outbound calls"
+    ],
+    "how_to_detect": "Behavioral EDR, heuristic anomaly IPS, SIEM threat hunting.",
+    "detection": "Behavioral EDR, heuristic anomaly IPS, SIEM threat hunting.",
+    "how_to_prevent": "Mitigation & Response: Defense in depth \u2014 Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released.",
+    "prevention": "Mitigation & Response: Defense in depth \u2014 Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released.",
+    "potential_impact": "Even up-to-date signature antivirus cannot match an unseen exploit pattern.",
+    "practical_example": "Game link: Zero-Day enemies resist signature firewalls until Patch Server strips cloak or Lv3 IDS/IPS isolates them!",
+    "real_world_example": "Game link: Zero-Day enemies resist signature firewalls until Patch Server strips cloak or Lv3 IDS/IPS isolates them!",
+    "related_defenses": [
+      "edr",
+      "network_segmentation",
+      "patch_management"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why can signature-only antivirus fail against a Zero-Day threat?",
+      "opts": [
+        "No known file hash or signature exists for the brand-new flaw yet",
+        "Antivirus uses UDP only",
+        "Zero-Days require bigger disks"
+      ],
+      "ans": 0,
+      "explain": "Mitigation & Response: Defense in depth \u2014 Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "supply_chain_attack",
+    "name": "Supply Chain Attack",
+    "category": "Malware and Advanced Threats",
+    "difficulty": "Advanced",
+    "description": "Compromising a trusted third-party software vendor, library, or API dependency to reach downstream customers.",
+    "learning_objectives": [
+      "Assess third-party vendor & API risk",
+      "Enforce verification, Least Privilege & monitoring"
+    ],
+    "what_it_is": "Infiltrating victims indirectly through signed updates, open-source packages, or third-party integrations.",
+    "how_it_works": "1. Attacker compromises build pipeline of trusted vendor. 2. Malicious update reaches customers signed legitimately. 3. Downstream hosts execute payload.",
+    "why_dangerous": "Bypasses normal download distrust because it originates from a trusted partner.",
+    "attack_lifecycle": "1. Attacker compromises build pipeline of trusted vendor. 2. Malicious update reaches customers signed legitimately. 3. Downstream hosts execute payload.",
+    "warning_signs": [
+      "Trusted vendor tool contacting unknown external IPs",
+      "Unexpected behavior after library update"
+    ],
+    "how_to_detect": "Network outbound monitoring (SIEM), software bill of materials (SBOM) integrity checks, EDR behavior alerts.",
+    "detection": "Network outbound monitoring (SIEM), software bill of materials (SBOM) integrity checks, EDR behavior alerts.",
+    "how_to_prevent": "Mitigation: Verify package checksums/signatures, isolate third-party APIs in DMZ/Zero Trust zones, Least Privilege, egress filtering.",
+    "prevention": "Mitigation: Verify package checksums/signatures, isolate third-party APIs in DMZ/Zero Trust zones, Least Privilege, egress filtering.",
+    "potential_impact": "Bypasses normal download distrust because it originates from a trusted partner.",
+    "practical_example": "Game tie-in: West Gateway represents Third-Party API & Supply-Chain risk entering internal networks!",
+    "real_world_example": "Game tie-in: West Gateway represents Third-Party API & Supply-Chain risk entering internal networks!",
+    "related_defenses": [
+      "zero_trust",
+      "network_segmentation",
+      "siem"
+    ],
+    "quiz": {
+      "type": "Topic Check",
+      "q": "Why should third-party vendor services still follow Zero Trust and egress monitoring?",
+      "opts": [
+        "Trusted vendor updates or APIs can themselves become compromised and act maliciously",
+        "Zero Trust stops power outages",
+        "APIs dislike DNS"
+      ],
+      "ans": 0,
+      "explain": "Mitigation: Verify package checksums/signatures, isolate third-party APIs in DMZ/Zero Trust zones, Least Privilege, egress filtering."
+    },
+    "related_mission": "recon"
+  },
+  {
+    "id": "insider_threat_abuse",
+    "name": "Insider Threat & Privilege Misuse",
+    "category": "Identity & Access Attacks",
+    "difficulty": "Intermediate",
+    "description": "Malicious or negligent misuse of valid internal credentials that bypasses external perimeter defenses.",
+    "learning_objectives": [
+      "Understand why perimeter-only firewalls miss insiders",
+      "Apply Zero Trust, MFA, and RBAC least privilege"
+    ],
+    "what_it_is": "An insider threat originates from someone holding legitimate access (employee, contractor, or hijacked internal token) acting beyond authorized duties.",
+    "how_it_works": "Because traffic starts inside the LAN or uses valid credentials, external-only packet filters may let it pass unless behavioral EDR, segmentation, and least privilege enforce internal boundaries.",
+    "why_dangerous": "Bypasses edge firewalls and directly touches sensitive servers or data exports.",
+    "attack_lifecycle": [
+      "Valid access/hijack",
+      "Recon internal shares",
+      "Privilege abuse",
+      "Unauthorized export"
+    ],
+    "warning_signs": [
+      "Off-hour bulk database queries",
+      "Access outside employee department role"
+    ],
+    "how_to_detect": "Monitor SIEM user behavior anomalies, Honeypots, and EDR telemetry.",
+    "detection": "Behavioral analytics, Honeypot lures, and least-privilege access alerts.",
+    "how_to_prevent": "Enforce RBAC least privilege, Network Segmentation, MFA, and regular IAM audits.",
+    "prevention": "Zero Trust internal verification, MFA Gateway, EDR Sentinel, and Network Segmentation.",
+    "potential_impact": "Internal data leakage or sabotage.",
+    "practical_example": "An intern or compromised workstation account querying confidential payroll tables at 02:00 UTC.",
+    "real_world_example": "Credentialed insider downloads triggered anomalous SIEM DLP alerts.",
+    "related_defenses": [
+      "least_privilege",
+      "zero_trust",
+      "edr",
+      "network_segmentation"
+    ],
+    "quiz": [
+      {
+        "q": "Why do perimeter-only firewalls struggle to catch Insider Threats?",
+        "opts": [
+          "Insiders already hold valid internal access or operate inside trusted zones",
+          "Firewalls only block green pixels",
+          "Backups run on UDP"
+        ],
+        "ans": 0,
+        "explain": "Zero Trust, Least Privilege, Segmentation, and EDR inspect internal behavior rather than trusting LAN origin."
+      }
+    ],
+    "related_mission": "privesc_inv"
+  },
+  {
+    "id": "data_exfiltration",
+    "name": "Data Exfiltration",
+    "category": "Network & Egress Attacks",
+    "difficulty": "Intermediate",
+    "description": "Unauthorized transfer of sensitive records, secrets, or backups out of the organization network.",
+    "learning_objectives": [
+      "Recognize outbound exfiltration channels",
+      "Counter exfiltration via encryption, egress filtering, and segmentation"
+    ],
+    "what_it_is": "Data exfiltration is the theft phase where attackers stage and move confidential database files, keys, or PII outside internal boundaries.",
+    "how_it_works": "Attackers compress or stream sensitive records over unencrypted HTTP, spoofed DNS tunnels, or unmonitored high ports to external servers.",
+    "why_dangerous": "Leads directly to privacy breaches, IP loss, and regulatory extortion.",
+    "attack_lifecycle": [
+      "Stage sensitive files",
+      "Select egress channel",
+      "Siphon data externally"
+    ],
+    "warning_signs": [
+      "Unusual outbound volume spikes",
+      "Unapproved non-standard egress connections"
+    ],
+    "how_to_detect": "Monitor outbound byte counts, DLP alerts, proxy/TLS logs, and DNS query lengths.",
+    "detection": "Encryption Gateways, egress NetFlow analysis, and SIEM correlation.",
+    "how_to_prevent": "Segment Database/Backup networks, enforce Encryption Gateways, and lock outbound egress ports.",
+    "prevention": "Network Segmentation, Encryption Gateway, and Egress Filtering.",
+    "potential_impact": "Loss of confidential customer records and intellectual property.",
+    "practical_example": "A script sending a 42 MB CSV export out over plaintext TCP port 80.",
+    "real_world_example": "Covered in Attack Mode: Network Traffic Investigation!",
+    "related_defenses": [
+      "encryption_gateway",
+      "network_segmentation",
+      "ids"
+    ],
+    "quiz": [
+      {
+        "q": "Which controls directly curb unauthorized outbound Data Exfiltration?",
+        "opts": [
+          "Network Segmentation, Encryption Gateways/DLP, and Egress Filtering",
+          "Turning off monitor speakers",
+          "Disabling MFA"
+        ],
+        "ans": 0,
+        "explain": "Restricting outbound paths and monitoring encrypted egress catches unauthorized bulk transfers."
+      }
+    ],
+    "related_mission": "traffic_inv"
+  }
+]

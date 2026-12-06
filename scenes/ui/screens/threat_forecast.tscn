@@ -1,0 +1,130 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/threat_forecast.gd" id="1_tf"]
+
+[node name="ThreatForecast" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tf")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196078, 0.0431373, 0.101961, 0.45)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "THREAT FORECAST"
+horizontal_alignment = 1
+
+[node name="WaveLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 13
+text = "WAVE 01"
+horizontal_alignment = 1
+
+[node name="DebriefLabel" type="Label" parent="Center/Panel/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
+theme_override_font_sizes/font_size = 11
+text = "DEBRIEF: ..."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="GateHeader" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.643137, 0.721569, 0.827451, 1)
+theme_override_font_sizes/font_size = 11
+text = "ACTIVE GATEWAYS:"
+
+[node name="GatewaysBox" type="VBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ThreatHeader" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.643137, 0.721569, 0.827451, 1)
+theme_override_font_sizes/font_size = 11
+text = "DETECTED THREATS:"
+
+[node name="ThreatsRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpecialistLabel" type="Label" parent="Center/Panel/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.72549, 0.258824, 1)
+theme_override_font_sizes/font_size = 11
+text = "TIP: Press ALL (B) for Patch Server or Antivirus!"
+autowrap_mode = 2
+
+[node name="ThreatLevelLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 12
+text = "THREAT LEVEL: LOW"
+
+[node name="PrepLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TerminalLabel"
+theme_override_font_sizes/font_size = 18
+text = "PREPARATION TIME: 10 SECONDS"
+horizontal_alignment = 1
+
+[node name="PrepBar" type="ProgressBar" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="StartBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(140, 38)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "START WAVE"
+
+[node name="PrepBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(130, 38)
+layout_mode = 2
+text = "BUILD FIRST"
+
+[node name="CodexBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(120, 38)
+layout_mode = 2
+text = "VIEW CODEX"

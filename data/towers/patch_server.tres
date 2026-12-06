@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="TowerData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/towers/tower_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/patch_server_icon.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/patch_server_lv1.png" id="3_lv1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/patch_server_lv2.png" id="4_lv2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/patch_server_lv3.png" id="5_lv3"]
+
+[resource]
+script = ExtResource("1_script")
+id = "patch_server"
+display_name = "Patch Server"
+short_name = "Patcher"
+role = "Debuff Aura"
+cost = 130
+range_tiles = 3.0
+damage = 0.0
+fire_rate = 2.0
+targeting_mode = 0
+bonus_vs = {}
+pierces_armor = false
+reveals_hidden = false
+slow_amount = 0.15
+slow_duration = 1.5
+aoe_radius = 3.0
+restores_disabled = false
+restore_delay = 2.0
+strips_armor = true
+real_world_idea = "Automated CVE patch management"
+description = "Hotfixes Zero-Days, strips SQL armor & blocks Worm lateral splitting!"
+icon_texture = ExtResource("2_icon")
+sprite_sheet_lv1 = ExtResource("3_lv1")
+sprite_sheet_lv2 = ExtResource("4_lv2")
+sprite_sheet_lv3 = ExtResource("5_lv3")
+accent_color = Color(0.960784, 0.72549, 0.258824, 1)
+upgrade_lv3_special_note = "Also slows enemies by 30%"

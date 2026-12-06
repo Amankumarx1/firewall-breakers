@@ -1,0 +1,448 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=57 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/level_data.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/systems/wave_data.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/systems/wave_group.gd" id="3_group"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/cyber_city_tileset.png" id="4_tiles"]
+
+[sub_resource type="Resource" id="WaveGroup_1_1"]
+script = ExtResource("3_group")
+enemy_id = "phishing_bait"
+count = 8
+spawn_interval = 0.55
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_1_2"]
+script = ExtResource("3_group")
+enemy_id = "phishing_bait"
+count = 10
+spawn_interval = 0.55
+start_delay = 0.4
+path_index = 1
+
+[sub_resource type="Resource" id="WaveData_1"]
+script = ExtResource("2_wave")
+wave_number = 1
+title = "Neon Perimeter"
+hint_text = "Watch the upper express lane—it reaches the Core fast!"
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_1_1"), SubResource("WaveGroup_1_2")])
+
+[sub_resource type="Resource" id="WaveGroup_2_1"]
+script = ExtResource("3_group")
+enemy_id = "ddos_swarm"
+count = 18
+spawn_interval = 0.22
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_2_2"]
+script = ExtResource("3_group")
+enemy_id = "ddos_swarm"
+count = 22
+spawn_interval = 0.22
+start_delay = 0.3
+path_index = 1
+
+[sub_resource type="Resource" id="WaveData_2"]
+script = ExtResource("2_wave")
+wave_number = 2
+title = "Botnet Rush"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_2_1"), SubResource("WaveGroup_2_2")])
+
+[sub_resource type="Resource" id="WaveGroup_3_1"]
+script = ExtResource("3_group")
+enemy_id = "sql_injection"
+count = 6
+spawn_interval = 0.9
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_3_2"]
+script = ExtResource("3_group")
+enemy_id = "sql_injection"
+count = 8
+spawn_interval = 0.85
+start_delay = 0.5
+path_index = 1
+
+[sub_resource type="Resource" id="WaveData_3"]
+script = ExtResource("2_wave")
+wave_number = 3
+title = "SQL Backbone"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_3_1"), SubResource("WaveGroup_3_2")])
+
+[sub_resource type="Resource" id="WaveGroup_4_1"]
+script = ExtResource("3_group")
+enemy_id = "worm"
+count = 7
+spawn_interval = 1.0
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_4_2"]
+script = ExtResource("3_group")
+enemy_id = "worm"
+count = 7
+spawn_interval = 1.0
+start_delay = 0.4
+path_index = 1
+
+[sub_resource type="Resource" id="WaveData_4"]
+script = ExtResource("2_wave")
+wave_number = 4
+title = "Replication Wave"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_4_1"), SubResource("WaveGroup_4_2")])
+
+[sub_resource type="Resource" id="WaveGroup_5_1"]
+script = ExtResource("3_group")
+enemy_id = "trojan"
+count = 7
+spawn_interval = 0.9
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_5_2"]
+script = ExtResource("3_group")
+enemy_id = "trojan"
+count = 7
+spawn_interval = 0.9
+start_delay = 0.5
+path_index = 1
+
+[sub_resource type="Resource" id="WaveGroup_5_3"]
+script = ExtResource("3_group")
+enemy_id = "ddos_swarm"
+count = 20
+spawn_interval = 0.25
+start_delay = 1.5
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_5"]
+script = ExtResource("2_wave")
+wave_number = 5
+title = "Shadow Intrusion"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = true
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_5_1"), SubResource("WaveGroup_5_2"), SubResource("WaveGroup_5_3")])
+
+[sub_resource type="Resource" id="WaveGroup_6_1"]
+script = ExtResource("3_group")
+enemy_id = "zero_day"
+count = 6
+spawn_interval = 1.2
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_6_2"]
+script = ExtResource("3_group")
+enemy_id = "phishing_bait"
+count = 16
+spawn_interval = 0.4
+start_delay = 0.5
+path_index = 1
+
+[sub_resource type="Resource" id="WaveData_6"]
+script = ExtResource("2_wave")
+wave_number = 6
+title = "Zero-Day Incursion"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_6_1"), SubResource("WaveGroup_6_2")])
+
+[sub_resource type="Resource" id="WaveGroup_7_1"]
+script = ExtResource("3_group")
+enemy_id = "trojan"
+count = 8
+spawn_interval = 0.75
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_7_2"]
+script = ExtResource("3_group")
+enemy_id = "sql_injection"
+count = 8
+spawn_interval = 0.85
+start_delay = 0.8
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_7_3"]
+script = ExtResource("3_group")
+enemy_id = "worm"
+count = 8
+spawn_interval = 0.9
+start_delay = 0.0
+path_index = 1
+
+[sub_resource type="Resource" id="WaveData_7"]
+script = ExtResource("2_wave")
+wave_number = 7
+title = "Express Breach"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_7_1"), SubResource("WaveGroup_7_2"), SubResource("WaveGroup_7_3")])
+
+[sub_resource type="Resource" id="WaveGroup_8_1"]
+script = ExtResource("3_group")
+enemy_id = "ddos_swarm"
+count = 50
+spawn_interval = 0.16
+start_delay = 0.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveGroup_8_2"]
+script = ExtResource("3_group")
+enemy_id = "zero_day"
+count = 6
+spawn_interval = 1.2
+start_delay = 2.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_8"]
+script = ExtResource("2_wave")
+wave_number = 8
+title = "Botnet Tsunami"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_8_1"), SubResource("WaveGroup_8_2")])
+
+[sub_resource type="Resource" id="WaveGroup_9_1"]
+script = ExtResource("3_group")
+enemy_id = "worm"
+count = 10
+spawn_interval = 0.8
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_9_2"]
+script = ExtResource("3_group")
+enemy_id = "sql_injection"
+count = 10
+spawn_interval = 0.8
+start_delay = 0.5
+path_index = 1
+
+[sub_resource type="Resource" id="WaveGroup_9_3"]
+script = ExtResource("3_group")
+enemy_id = "trojan"
+count = 8
+spawn_interval = 0.8
+start_delay = 2.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_9"]
+script = ExtResource("2_wave")
+wave_number = 9
+title = "Twin Threat"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_9_1"), SubResource("WaveGroup_9_2"), SubResource("WaveGroup_9_3")])
+
+[sub_resource type="Resource" id="WaveGroup_10_1"]
+script = ExtResource("3_group")
+enemy_id = "ransomware"
+count = 1
+spawn_interval = 1.0
+start_delay = 0.5
+path_index = 1
+
+[sub_resource type="Resource" id="WaveGroup_10_2"]
+script = ExtResource("3_group")
+enemy_id = "ddos_swarm"
+count = 24
+spawn_interval = 0.25
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveData_10"]
+script = ExtResource("2_wave")
+wave_number = 10
+title = "Ransomware Vanguard"
+hint_text = "Mini-boss incoming! Protect your front line with Backup Vault."
+threat_report_enemy_id = ""
+trigger_social_event = true
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_10_1"), SubResource("WaveGroup_10_2")])
+
+[sub_resource type="Resource" id="WaveGroup_11_1"]
+script = ExtResource("3_group")
+enemy_id = "zero_day"
+count = 10
+spawn_interval = 0.95
+start_delay = 0.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveGroup_11_2"]
+script = ExtResource("3_group")
+enemy_id = "sql_injection"
+count = 10
+spawn_interval = 0.75
+start_delay = 1.2
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_11"]
+script = ExtResource("2_wave")
+wave_number = 11
+title = "Zero-Day Phalanx"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_11_1"), SubResource("WaveGroup_11_2")])
+
+[sub_resource type="Resource" id="WaveGroup_12_1"]
+script = ExtResource("3_group")
+enemy_id = "phishing_bait"
+count = 28
+spawn_interval = 0.3
+start_delay = 0.0
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_12_2"]
+script = ExtResource("3_group")
+enemy_id = "ddos_swarm"
+count = 45
+spawn_interval = 0.16
+start_delay = 0.5
+path_index = 1
+
+[sub_resource type="Resource" id="WaveGroup_12_3"]
+script = ExtResource("3_group")
+enemy_id = "trojan"
+count = 10
+spawn_interval = 0.75
+start_delay = 2.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_12"]
+script = ExtResource("2_wave")
+wave_number = 12
+title = "Total Packet Storm"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_12_1"), SubResource("WaveGroup_12_2"), SubResource("WaveGroup_12_3")])
+
+[sub_resource type="Resource" id="WaveGroup_13_1"]
+script = ExtResource("3_group")
+enemy_id = "worm"
+count = 14
+spawn_interval = 0.68
+start_delay = 0.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveGroup_13_2"]
+script = ExtResource("3_group")
+enemy_id = "zero_day"
+count = 8
+spawn_interval = 1.0
+start_delay = 2.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_13"]
+script = ExtResource("2_wave")
+wave_number = 13
+title = "Wormhole Cascade"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = true
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_13_1"), SubResource("WaveGroup_13_2")])
+
+[sub_resource type="Resource" id="WaveGroup_14_1"]
+script = ExtResource("3_group")
+enemy_id = "sql_injection"
+count = 14
+spawn_interval = 0.65
+start_delay = 0.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveGroup_14_2"]
+script = ExtResource("3_group")
+enemy_id = "trojan"
+count = 12
+spawn_interval = 0.7
+start_delay = 1.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveGroup_14_3"]
+script = ExtResource("3_group")
+enemy_id = "zero_day"
+count = 10
+spawn_interval = 0.85
+start_delay = 2.5
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_14"]
+script = ExtResource("2_wave")
+wave_number = 14
+title = "Pre-Core Siege"
+hint_text = ""
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_14_1"), SubResource("WaveGroup_14_2"), SubResource("WaveGroup_14_3")])
+
+[sub_resource type="Resource" id="WaveGroup_15_1"]
+script = ExtResource("3_group")
+enemy_id = "ransomware"
+count = 1
+spawn_interval = 1.0
+start_delay = 0.5
+path_index = 0
+
+[sub_resource type="Resource" id="WaveGroup_15_2"]
+script = ExtResource("3_group")
+enemy_id = "ransomware"
+count = 1
+spawn_interval = 1.0
+start_delay = 3.0
+path_index = 1
+
+[sub_resource type="Resource" id="WaveGroup_15_3"]
+script = ExtResource("3_group")
+enemy_id = "zero_day"
+count = 8
+spawn_interval = 1.1
+start_delay = 2.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveGroup_15_4"]
+script = ExtResource("3_group")
+enemy_id = "ddos_swarm"
+count = 36
+spawn_interval = 0.2
+start_delay = 0.0
+path_index = -1
+
+[sub_resource type="Resource" id="WaveData_15"]
+script = ExtResource("2_wave")
+wave_number = 15
+title = "CYBER CITY FINALE"
+hint_text = "DOUBLE RANSOMWARE + ZERO-DAY ESCORT! All systems to max!"
+threat_report_enemy_id = ""
+trigger_social_event = false
+groups = Array[ExtResource("3_group")]([SubResource("WaveGroup_15_1"), SubResource("WaveGroup_15_2"), SubResource("WaveGroup_15_3"), SubResource("WaveGroup_15_4")])
+
+[resource]
+script = ExtResource("1_level")
+level_id = "cyber_city"
+display_name = "Cyber City"
+starting_budget = 360
+tileset_texture = ExtResource("4_tiles")
+paths = Array[PackedVector2Array]([PackedVector2Array(0, 4, 10, 4, 10, 7, 19, 7, 19, 4, 26, 4, 26, 8, 28, 8), PackedVector2Array(0, 11, 5, 11, 5, 13, 14, 13, 14, 9, 22, 9, 22, 12, 26, 12, 26, 8, 28, 8)])
+server_grid_pos = Vector2(28.5, 8.0)
+deco_positions = Array[Vector3i]([Vector3i(3, 1, 3), Vector3i(4, 1, 4), Vector3i(14, 1, 3), Vector3i(15, 1, 4), Vector3i(23, 1, 3), Vector3i(2, 14, 4), Vector3i(8, 14, 3), Vector3i(18, 14, 3), Vector3i(24, 14, 4), Vector3i(7, 8, 5), Vector3i(16, 4, 4), Vector3i(18, 11, 5), Vector3i(24, 6, 4)])
+waves = Array[ExtResource("2_wave")]([SubResource("WaveData_1"), SubResource("WaveData_2"), SubResource("WaveData_3"), SubResource("WaveData_4"), SubResource("WaveData_5"), SubResource("WaveData_6"), SubResource("WaveData_7"), SubResource("WaveData_8"), SubResource("WaveData_9"), SubResource("WaveData_10"), SubResource("WaveData_11"), SubResource("WaveData_12"), SubResource("WaveData_13"), SubResource("WaveData_14"), SubResource("WaveData_15")])

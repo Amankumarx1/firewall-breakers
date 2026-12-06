@@ -1,0 +1,141 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/threat_report.gd" id="1_tr"]
+
+[node name="ThreatReport" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tr")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196078, 0.0431373, 0.101961, 0.7)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "THREAT REPORT"
+horizontal_alignment = 1
+
+[node name="IncidentLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TerminalLabel"
+text = "INC-0001 · WAVE 1/10 COMPLETE"
+horizontal_alignment = 1
+
+[node name="BodyRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SpriteBox" type="PanelContainer" parent="Center/Panel/VBox/BodyRow"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+
+[node name="SpriteRect" type="TextureRect" parent="Center/Panel/VBox/BodyRow/SpriteBox"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="Center/Panel/VBox/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="NameLabel" type="Label" parent="Center/Panel/VBox/BodyRow/Details"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 14
+text = "Phishing Bait"
+
+[node name="TypeLabel" type="Label" parent="Center/Panel/VBox/BodyRow/Details"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.623529, 0.262745, 1)
+theme_override_font_sizes/font_size = 12
+text = "ATTACK TYPE: SOCIAL ENGINEERING"
+
+[node name="DoesLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+text = "WHAT IT DOES: ..."
+autowrap_mode = 2
+
+[node name="RealLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.643137, 0.721569, 0.827451, 1)
+text = "REAL LIFE: ..."
+autowrap_mode = 2
+
+[node name="CounterRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CounterIcon" type="TextureRect" parent="Center/Panel/VBox/CounterRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CounterLabel" type="Label" parent="Center/Panel/VBox/CounterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
+text = "PREVENTED BY: Packet Filter"
+autowrap_mode = 2
+
+[node name="BypassLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.623529, 0.262745, 1)
+theme_override_font_sizes/font_size = 12
+text = "BYPASSES / RISK: ..."
+autowrap_mode = 2
+
+[node name="WaveStatsLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "WAVE TELEMETRY"
+autowrap_mode = 2
+
+[node name="LearnedLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
+theme_override_font_sizes/font_size = 11
+text = "WHAT YOU LEARNED"
+autowrap_mode = 2
+
+[node name="ContinueBtn" type="Button" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "CONTINUE"

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/supply_chain_intruder.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/supply_chain_intruder_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "supply_chain_intruder"
+display_name = "Supply Chain Intruder"
+threat_class = "Third-Party"
+max_hp = 110.0
+speed_tiles_per_sec = 1.5
+reward = 24
+integrity_damage = 11
+armor_vs_non_counter = 0.55
+counter_tower_ids = Array[String](["patch_server", "edr_sentinel", "waf"])
+immune_to_tower_ids = Array[String]([])
+recommended_counter_id = "patch_server"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Enters inside trusted signed dependencies carrying armored CVEs until stripped by Patch Server."
+stopped_by_summary = "Patch Server, EDR Sentinel, WAF"
+bypassed_summary = "Unpatched perimeter defenses"
+health_pips = 4
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")

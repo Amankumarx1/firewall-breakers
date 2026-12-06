@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TowerData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/towers/tower_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/projectile.tscn" id="2_proj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/email_filter_icon.png" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/email_filter_lv1.png" id="4_lv1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/email_filter_lv2.png" id="5_lv2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/email_filter_lv3.png" id="6_lv3"]
+
+[resource]
+script = ExtResource("1_script")
+id = "email_filter"
+display_name = "Email Filter"
+short_name = "MailGate"
+role = "Anti-phish"
+cost = 60
+range_tiles = 3.2
+damage = 7.0
+fire_rate = 1.2
+projectile_scene = ExtResource("2_proj")
+targeting_mode = 0
+bonus_vs = {
+"credential_thief": 0.3,
+"data_exfiltrator": 0.2,
+"ddos_swarm": 0.2,
+"dns_impersonator": 0.2,
+"phishing_bait": 3.0,
+"ransomware": 0.25,
+"sql_injection": 0.15,
+"supply_chain_intruder": 0.2,
+"trojan": 0.85,
+"worm": 0.8
+}
+pierces_armor = false
+reveals_hidden = false
+slow_amount = 0.0
+slow_duration = 1.8
+aoe_radius = 0.0
+restores_disabled = false
+restore_delay = 2.0
+strips_armor = false
+real_world_idea = "SMTP/SPF/DKIM phishing & attachment filter"
+description = "3.0x vs Phishing & blocks $10 theft; ineffective vs SQLi, DDoS, & host encryption."
+icon_texture = ExtResource("3_icon")
+sprite_sheet_lv1 = ExtResource("4_lv1")
+sprite_sheet_lv2 = ExtResource("5_lv2")
+sprite_sheet_lv3 = ExtResource("6_lv3")
+accent_color = Color(0.960784, 0.72549, 0.258824, 1)
+upgrade_lv3_special_note = "3.0x vs Phishing Bait"

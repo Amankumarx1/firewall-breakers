@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="TowerData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/towers/tower_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/projectile.tscn" id="2_proj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/mfa_gateway_icon.png" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/mfa_gateway_lv1.png" id="4_lv1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/mfa_gateway_lv2.png" id="5_lv2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/mfa_gateway_lv3.png" id="6_lv3"]
+
+[resource]
+script = ExtResource("1_script")
+id = "mfa_gateway"
+display_name = "MFA Gateway"
+short_name = "MFA Gate"
+role = "Auth Shield"
+cost = 160
+range_tiles = 3.4
+damage = 14.0
+fire_rate = 1.1
+projectile_scene = ExtResource("2_proj")
+targeting_mode = 0
+bonus_vs = {
+"phishing_bait": 2.5,
+"trojan": 1.5
+}
+pierces_armor = false
+reveals_hidden = false
+slow_amount = 0.0
+slow_duration = 1.8
+aoe_radius = 0.0
+restores_disabled = false
+restore_delay = 2.0
+strips_armor = false
+real_world_idea = "Multi-factor authentication barrier"
+description = "2.5x vs Phishing & 1.5x vs Trojans; blocks credential theft."
+icon_texture = ExtResource("3_icon")
+sprite_sheet_lv1 = ExtResource("4_lv1")
+sprite_sheet_lv2 = ExtResource("5_lv2")
+sprite_sheet_lv3 = ExtResource("6_lv3")
+accent_color = Color(0.145098, 0.513726, 1, 1)
+upgrade_lv3_special_note = "3.0x vs Phishing + faster verification"

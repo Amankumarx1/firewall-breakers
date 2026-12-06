@@ -1,0 +1,107 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="1_go"]
+
+[node name="GameOverScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_go")
+
+[node name="RedTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.18, 0.02, 0.06, 0.80)
+
+[node name="GlitchLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GlitchLine1" type="ColorRect" parent="GlitchLayer"]
+layout_mode = 0
+offset_top = 120.0
+offset_right = 960.0
+offset_bottom = 124.0
+mouse_filter = 2
+color = Color(1, 0.258824, 0.427451, 0.22)
+
+[node name="GlitchLine2" type="ColorRect" parent="GlitchLayer"]
+layout_mode = 0
+offset_top = 410.0
+offset_right = 960.0
+offset_bottom = 416.0
+mouse_filter = 2
+color = Color(1, 0.258824, 0.427451, 0.18)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(1, 0.258824, 0.427451, 1)
+theme_override_font_sizes/font_size = 24
+text = "NETWORK BREACHED"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+text = "Data Integrity Lost"
+horizontal_alignment = 1
+
+[node name="WavesLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.643137, 0.721569, 0.827451, 1)
+text = "WAVES SURVIVED: 0 / 10"
+horizontal_alignment = 1
+
+[node name="TakeawayLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.623529, 0.262745, 1)
+theme_override_font_sizes/font_size = 12
+text = "Top Threat: ..."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="RetryBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(170, 40)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "RETRY"
+
+[node name="MenuBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(170, 40)
+layout_mode = 2
+text = "MAIN MENU"

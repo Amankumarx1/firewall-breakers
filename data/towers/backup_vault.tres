@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="TowerData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/towers/tower_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/backup_vault_icon.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/backup_vault_lv1.png" id="3_lv1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/backup_vault_lv2.png" id="4_lv2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/backup_vault_lv3.png" id="5_lv3"]
+
+[resource]
+script = ExtResource("1_script")
+id = "backup_vault"
+display_name = "Backup Vault"
+short_name = "Backup"
+role = "Recovery"
+cost = 300
+range_tiles = 3.0
+damage = 0.0
+fire_rate = 2.0
+targeting_mode = 0
+bonus_vs = {}
+pierces_armor = false
+reveals_hidden = false
+slow_amount = 0.0
+slow_duration = 1.8
+aoe_radius = 0.0
+restores_disabled = true
+restore_delay = 2.0
+real_world_idea = "Offline 3-2-1 immutable snapshots"
+description = "Restores Ransomware-encrypted nodes in 2s. Lv3 shields nearby nodes!"
+icon_texture = ExtResource("2_icon")
+sprite_sheet_lv1 = ExtResource("3_lv1")
+sprite_sheet_lv2 = ExtResource("4_lv2")
+sprite_sheet_lv3 = ExtResource("5_lv3")
+accent_color = Color(0.290196, 0.870588, 0.501961, 1)
+upgrade_lv3_special_note = "1.2s restore + Encryption Shield"

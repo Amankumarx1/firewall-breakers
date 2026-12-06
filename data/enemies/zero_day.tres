@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/zero_day.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/zero_day_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "zero_day"
+display_name = "Zero-Day"
+threat_class = "Zero-Day"
+max_hp = 135.0
+speed_tiles_per_sec = 1.65
+reward = 25
+integrity_damage = 10
+armor_vs_non_counter = 0.35
+counter_tower_ids = Array[String](["ids_ips", "antivirus", "patch_server"])
+immune_to_tower_ids = Array[String](["packet_filter", "waf", "email_filter"])
+recommended_counter_id = "patch_server"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Bypasses Packet Filter, WAF & Email Filter until patched or AV-scanned!"
+stopped_by_summary = "Patch Server, Antivirus, Lv3 IDS/IPS"
+bypassed_summary = "Packet Filter, WAF, Email Filter"
+health_pips = 4
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")

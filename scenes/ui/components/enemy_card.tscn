@@ -1,0 +1,125 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/enemy_card.gd" id="1_ecard"]
+
+[node name="EnemyCard" type="PanelContainer"]
+custom_minimum_size = Vector2(216, 224)
+offset_right = 216.0
+offset_bottom = 224.0
+script = ExtResource("1_ecard")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopHBox" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SpriteRect" type="TextureRect" parent="VBox/TopHBox"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleVBox" type="VBoxContainer" parent="VBox/TopHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="NameLabel" type="Label" parent="VBox/TopHBox/TitleVBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 11
+text = "Phishing Bait"
+autowrap_mode = 2
+
+[node name="ClassChip" type="ColorRect" parent="VBox/TopHBox/TitleVBox"]
+custom_minimum_size = Vector2(110, 20)
+layout_mode = 2
+size_flags_horizontal = 0
+color = Color(0.0784314, 0.168627, 0.286275, 1)
+
+[node name="ChipLabel" type="Label" parent="VBox/TopHBox/TitleVBox/ClassChip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.623529, 0.262745, 1)
+theme_override_font_sizes/font_size = 10
+text = "SOCIAL ENG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BehaviorLabel" type="Label" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 12
+text = "Fast bait links arriving in groups."
+autowrap_mode = 2
+
+[node name="HpRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HpTitle" type="Label" parent="VBox/HpRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "THREAT HP:"
+
+[node name="Pips" type="HBoxContainer" parent="VBox/HpRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Pip1" type="ColorRect" parent="VBox/HpRow/Pips"]
+custom_minimum_size = Vector2(14, 8)
+layout_mode = 2
+color = Color(1, 0.258824, 0.427451, 1)
+
+[node name="Pip2" type="ColorRect" parent="VBox/HpRow/Pips"]
+custom_minimum_size = Vector2(14, 8)
+layout_mode = 2
+color = Color(0.0784314, 0.168627, 0.286275, 1)
+
+[node name="Pip3" type="ColorRect" parent="VBox/HpRow/Pips"]
+custom_minimum_size = Vector2(14, 8)
+layout_mode = 2
+color = Color(0.0784314, 0.168627, 0.286275, 1)
+
+[node name="Pip4" type="ColorRect" parent="VBox/HpRow/Pips"]
+custom_minimum_size = Vector2(14, 8)
+layout_mode = 2
+color = Color(0.0784314, 0.168627, 0.286275, 1)
+
+[node name="Pip5" type="ColorRect" parent="VBox/HpRow/Pips"]
+custom_minimum_size = Vector2(14, 8)
+layout_mode = 2
+color = Color(0.0784314, 0.168627, 0.286275, 1)
+
+[node name="CounterRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CounterIcon" type="TextureRect" parent="VBox/CounterRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CounterLabel" type="Label" parent="VBox/CounterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
+theme_override_font_sizes/font_size = 10
+text = "STOP: Packet Filter"
+autowrap_mode = 2
+
+[node name="BypassLabel" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.623529, 0.262745, 1)
+theme_override_font_sizes/font_size = 10
+text = "RISK: Bypasses L4"
+autowrap_mode = 2

@@ -1,0 +1,626 @@
+[
+  {
+    "id": "net_what",
+    "name": "1. What is a Computer Network?",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "topology",
+    "description": "Connected devices sharing data and services across structured wired and wireless links.",
+    "what_it_is": "Two or more endpoints linked via switches/routers to exchange packets reliably.",
+    "how_it_works": "Applications create data wrapped in protocol headers traveling across physical links to destination sockets.",
+    "why_important": "Understanding connectivity explains both how legitimate users work and how network attacks travel.",
+    "practical_example": "Office laptops, printers, and web servers sharing packets through a central switch and gateway.",
+    "key_takeaways": [
+      "Networks connect hosts to share resources via standardized protocols."
+    ],
+    "related_attacks": [
+      "packet_sniffing",
+      "worm"
+    ],
+    "related_defenses": [
+      "firewalls",
+      "network_segmentation"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 1. What is a Computer Network? essential for cybersecurity defenders?",
+      "opts": [
+        "Networks connect hosts to share resources via standardized protocols.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Understanding connectivity explains both how legitimate users work and how network attacks travel."
+    }
+  },
+  {
+    "id": "net_lan_wan",
+    "name": "2. LAN, WAN and MAN",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "topology",
+    "description": "Network geographic scales: Local Area (office/home), Metropolitan Area (city), Wide Area (global).",
+    "what_it_is": "LAN covers one building/office; MAN connects campuses across a city; WAN links regions globally via ISPs.",
+    "how_it_works": "Switches connect LAN segments cleanly while Routers interconnect LANs across WAN links.",
+    "why_important": "Trust boundaries differ sharply between internal private LANs and untrusted public WAN links.",
+    "practical_example": "Your office LAN (192.168.10.x) connecting through a VPN over the public internet WAN.",
+    "key_takeaways": [
+      "LANs are private local zones; WAN links cross untrusted external infrastructure."
+    ],
+    "related_attacks": [
+      "mitm",
+      "worm"
+    ],
+    "related_defenses": [
+      "vpn",
+      "firewalls",
+      "network_segmentation"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 2. LAN, WAN and MAN essential for cybersecurity defenders?",
+      "opts": [
+        "LANs are private local zones; WAN links cross untrusted external infrastructure.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Trust boundaries differ sharply between internal private LANs and untrusted public WAN links."
+    }
+  },
+  {
+    "id": "net_ip",
+    "name": "3. IP Addresses",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "routing",
+    "description": "Logical Layer-3 addresses (IPv4/IPv6) identifying hosts for packet routing across networks.",
+    "what_it_is": "Every communicating device needs a logical IP address (like 192.168.10.20) so routers know where to forward packets.",
+    "how_it_works": "Packets carry source IP and destination IP headers examined at every router hop.",
+    "why_important": "Security teams track IPs in firewall rules, logs, and reconnaissance assessments.",
+    "practical_example": "In Recon Lab, NovaTech used 192.168.10.10 for Web Server and 192.168.10.20 for Database.",
+    "key_takeaways": [
+      "IP addresses act as logical mailing addresses across routed subnets."
+    ],
+    "related_attacks": [
+      "dns_spoofing",
+      "ddos"
+    ],
+    "related_defenses": [
+      "firewalls",
+      "ids",
+      "log_monitoring"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 3. IP Addresses essential for cybersecurity defenders?",
+      "opts": [
+        "IP addresses act as logical mailing addresses across routed subnets.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Security teams track IPs in firewall rules, logs, and reconnaissance assessments."
+    }
+  },
+  {
+    "id": "net_pub_priv",
+    "name": "4. Public and Private IP Addresses",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "routing",
+    "description": "RFC 1918 private IPs (10.x, 172.16-31.x, 192.168.x) vs globally routable public internet IPs.",
+    "what_it_is": "Private IPs operate inside internal LANs and require NAT gateways to reach public internet servers.",
+    "how_it_works": "Routers drop private RFC 1918 addresses on public backbones while translating LAN traffic via NAT.",
+    "why_important": "Keeping internal servers on private IPs behind gateways shrinks direct internet exposure.",
+    "practical_example": "192.168.10.20 (Database Server) stays private internally rather than getting a public IP.",
+    "key_takeaways": [
+      "Private RFC 1918 IPs isolate internal hosts behind NAT/firewall gateways."
+    ],
+    "related_attacks": [
+      "worm",
+      "supply_chain_attack"
+    ],
+    "related_defenses": [
+      "network_segmentation",
+      "firewalls"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 4. Public and Private IP Addresses essential for cybersecurity defenders?",
+      "opts": [
+        "Private RFC 1918 IPs isolate internal hosts behind NAT/firewall gateways.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Keeping internal servers on private IPs behind gateways shrinks direct internet exposure."
+    }
+  },
+  {
+    "id": "net_mac",
+    "name": "5. MAC Addresses",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "routing",
+    "description": "Hardware Layer-2 burned-in address used to deliver frames across devices on the same local LAN segment.",
+    "what_it_is": "A 48-bit physical interface identifier (e.g., AA:BB:CC:11:22:33) used by Ethernet switches.",
+    "how_it_works": "While IP targets the final host end-to-end, MAC addresses hop device-to-device locally on a switch.",
+    "why_important": "Understanding MACs explains ARP spoofing and Layer-2 switch security controls.",
+    "practical_example": "A workstation sends Ethernet frames to the Default Gateway MAC address to exit the LAN.",
+    "key_takeaways": [
+      "MAC addresses handle local Layer-2 frame delivery on switches."
+    ],
+    "related_attacks": [
+      "arp_spoofing",
+      "packet_sniffing"
+    ],
+    "related_defenses": [
+      "network_segmentation",
+      "ids"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 5. MAC Addresses essential for cybersecurity defenders?",
+      "opts": [
+        "MAC addresses handle local Layer-2 frame delivery on switches.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Understanding MACs explains ARP spoofing and Layer-2 switch security controls."
+    }
+  },
+  {
+    "id": "net_subnet",
+    "name": "6. Subnet Masks",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "routing",
+    "description": "Bitmask (e.g., 255.255.255.0 or /24) dividing an IP address into Network prefix and Host portion.",
+    "what_it_is": "Tells a device whether another IP lives on the same local subnet or must pass through the Default Gateway.",
+    "how_it_works": "Host compares masked network IDs: same subnet sends via ARP/switch directly; different subnet sends via router.",
+    "why_important": "Subnet boundaries form the foundation for firewall network segmentation.",
+    "practical_example": "In 192.168.10.0/24, addresses .1 through .254 share the local subnet prefix.",
+    "key_takeaways": [
+      "Subnet masks define local network boundaries and trust zones."
+    ],
+    "related_attacks": [
+      "worm",
+      "arp_spoofing"
+    ],
+    "related_defenses": [
+      "network_segmentation",
+      "firewalls"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 6. Subnet Masks essential for cybersecurity defenders?",
+      "opts": [
+        "Subnet masks define local network boundaries and trust zones.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Subnet boundaries form the foundation for firewall network segmentation."
+    }
+  },
+  {
+    "id": "net_gw",
+    "name": "7. Default Gateways",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "routing",
+    "description": "The router interface forwarding packets when their destination lies outside the local subnet.",
+    "what_it_is": "Every subnet's exit door (often .1 like 192.168.10.1) connecting local hosts to external networks.",
+    "how_it_works": "When sending traffic outside its subnet mask, the host wraps packets toward the Gateway MAC.",
+    "why_important": "Because all outbound/inbound traffic crosses gateways, firewalls and IDS sensors sit there.",
+    "practical_example": "Employee workstation 192.168.10.40 routes public internet requests through Gateway 192.168.10.1.",
+    "key_takeaways": [
+      "Default gateways are key enforcement points for perimeter firewalls and monitoring."
+    ],
+    "related_attacks": [
+      "mitm",
+      "ddos"
+    ],
+    "related_defenses": [
+      "firewalls",
+      "ids",
+      "ips"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 7. Default Gateways essential for cybersecurity defenders?",
+      "opts": [
+        "Default gateways are key enforcement points for perimeter firewalls and monitoring.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Because all outbound/inbound traffic crosses gateways, firewalls and IDS sensors sit there."
+    }
+  },
+  {
+    "id": "net_dns",
+    "name": "8. DNS (Domain Name System)",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "dns",
+    "description": "Translates human-friendly domain names (portal.novatech.sim) into numerical IP addresses.",
+    "what_it_is": "Distributed naming directory resolving domains via recursive and authoritative DNS servers.",
+    "how_it_works": "Client queries resolver -> root/TLD/authoritative lookup -> returns IP address for connection.",
+    "why_important": "Exposed internal DNS leaks host inventories, while forged DNS redirects users invisibly.",
+    "practical_example": "Try the interactive DNS Simulator above to trace a domain query to an IP!",
+    "key_takeaways": [
+      "DNS resolves domain names to IPs; secure DNS prevents redirection & leaks."
+    ],
+    "related_attacks": [
+      "dns_spoofing",
+      "phishing"
+    ],
+    "related_defenses": [
+      "ids",
+      "vpn"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 8. DNS (Domain Name System) essential for cybersecurity defenders?",
+      "opts": [
+        "DNS resolves domain names to IPs; secure DNS prevents redirection & leaks.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Exposed internal DNS leaks host inventories, while forged DNS redirects users invisibly."
+    }
+  },
+  {
+    "id": "net_dhcp",
+    "name": "9. DHCP",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "topology",
+    "description": "Automatically assigns IP addresses, subnet masks, gateways, and DNS servers to joining devices.",
+    "what_it_is": "Dynamic Host Configuration Protocol eliminating manual static IP typing for user workstations.",
+    "how_it_works": "DORA 4-step flow: Discover -> Offer -> Request -> Acknowledge.",
+    "why_important": "Rogue unauthorized DHCP servers on a LAN can hand out fake gateways unless DHCP Snooping is active.",
+    "practical_example": "Laptop joins office Wi-Fi and receives 192.168.10.40 automatically via DHCP.",
+    "key_takeaways": [
+      "DHCP automates client IP settings; switch DHCP Snooping blocks rogue servers."
+    ],
+    "related_attacks": [
+      "mitm",
+      "arp_spoofing"
+    ],
+    "related_defenses": [
+      "network_segmentation",
+      "endpoint_hardening"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 9. DHCP essential for cybersecurity defenders?",
+      "opts": [
+        "DHCP automates client IP settings; switch DHCP Snooping blocks rogue servers.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Rogue unauthorized DHCP servers on a LAN can hand out fake gateways unless DHCP Snooping is active."
+    }
+  },
+  {
+    "id": "net_tcp_udp",
+    "name": "10. TCP and UDP",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "tcp",
+    "description": "Two primary transport protocols: reliable ordered TCP (3-way handshake) vs fast connectionless UDP.",
+    "what_it_is": "TCP guarantees ordered, acknowledged delivery; UDP sends datagrams rapidly with low overhead.",
+    "how_it_works": "TCP initiates sessions with SYN -> SYN-ACK -> ACK; UDP transmits packets immediately without handshake.",
+    "why_important": "Port scans probe TCP/UDP responses differently, and SYN floods target TCP handshake queues.",
+    "practical_example": "Use interactive TCP Handshake simulator to step through SYN -> SYN-ACK -> ACK!",
+    "key_takeaways": [
+      "TCP guarantees reliability with handshakes; UDP prioritizes low-latency speed."
+    ],
+    "related_attacks": [
+      "ddos",
+      "packet_sniffing"
+    ],
+    "related_defenses": [
+      "firewalls",
+      "ips"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 10. TCP and UDP essential for cybersecurity defenders?",
+      "opts": [
+        "TCP guarantees reliability with handshakes; UDP prioritizes low-latency speed.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Port scans probe TCP/UDP responses differently, and SYN floods target TCP handshake queues."
+    }
+  },
+  {
+    "id": "net_osi",
+    "name": "11. OSI Model (7 Layers)",
+    "category": "Networking Fundamentals",
+    "difficulty": "Intermediate",
+    "diagram_type": "osi",
+    "description": "Seven-layer conceptual reference (Physical -> Application) organizing network roles and security controls.",
+    "what_it_is": "Separates cabling, MAC frames, IP routing, TCP/UDP transport, sessions, encryption, and app protocols.",
+    "how_it_works": "Each layer wraps data cleanly (encapsulation) while passing between sender and receiver.",
+    "why_important": "Explains why Layer-3/4 Packet Filters cannot catch Layer-7 SQL Injection (which requires a WAF!).",
+    "practical_example": "Click layers 1 through 7 in the interactive OSI Explorer to match attacks and defenses!",
+    "key_takeaways": [
+      "Matching security controls to the right OSI layer prevents blind spots."
+    ],
+    "related_attacks": [
+      "sql_injection",
+      "xss",
+      "arp_spoofing"
+    ],
+    "related_defenses": [
+      "firewalls",
+      "web_application_firewalls",
+      "vpn"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 11. OSI Model (7 Layers) essential for cybersecurity defenders?",
+      "opts": [
+        "Matching security controls to the right OSI layer prevents blind spots.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Explains why Layer-3/4 Packet Filters cannot catch Layer-7 SQL Injection (which requires a WAF!)."
+    }
+  },
+  {
+    "id": "net_tcpip",
+    "name": "12. TCP/IP Model (4 Layers)",
+    "category": "Networking Fundamentals",
+    "difficulty": "Intermediate",
+    "diagram_type": "osi",
+    "description": "Practical four-layer internet protocol suite: Link, Internet, Transport, and Application.",
+    "what_it_is": "Maps directly to real protocols implemented in every OS: Ethernet, IP, TCP/UDP, HTTP/DNS/SSH.",
+    "how_it_works": "Simplifies OSI Layers 5\u20137 into Application and Layers 1\u20132 into Network Access/Link.",
+    "why_important": "Forms the real packet header layout analyzed in firewall rules and packet captures.",
+    "practical_example": "Web traffic moves: HTTP (App) -> TCP (Transport) -> IP (Internet) -> Ethernet (Link).",
+    "key_takeaways": [
+      "TCP/IP maps directly to actual packet headers enforced by routers and firewalls."
+    ],
+    "related_attacks": [
+      "packet_sniffing",
+      "mitm"
+    ],
+    "related_defenses": [
+      "firewalls",
+      "vpn"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 12. TCP/IP Model (4 Layers) essential for cybersecurity defenders?",
+      "opts": [
+        "TCP/IP maps directly to actual packet headers enforced by routers and firewalls.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Forms the real packet header layout analyzed in firewall rules and packet captures."
+    }
+  },
+  {
+    "id": "net_ports",
+    "name": "13. Ports and Services",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "client_server",
+    "description": "Logical endpoints (0\u201365535) routing traffic on a host to the exact running server application.",
+    "what_it_is": "Standard ports let browsers, mail, and databases share one IP safely (80 HTTP, 443 HTTPS, 22 SSH, 5432 DB).",
+    "how_it_works": "Operating system uses destination port numbers to hand incoming packets to the listening process.",
+    "why_important": "Every open listening port increases attack surface if unnecessary or unencrypted (like Telnet 23).",
+    "practical_example": "Closing unnecessary ports prevents attackers from finding debug or legacy entry points.",
+    "key_takeaways": [
+      "Minimize open listening ports and disable legacy cleartext services."
+    ],
+    "related_attacks": [
+      "worm",
+      "brute_force"
+    ],
+    "related_defenses": [
+      "firewalls",
+      "endpoint_hardening",
+      "vulnerability_management"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 13. Ports and Services essential for cybersecurity defenders?",
+      "opts": [
+        "Minimize open listening ports and disable legacy cleartext services.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Every open listening port increases attack surface if unnecessary or unencrypted (like Telnet 23)."
+    }
+  },
+  {
+    "id": "net_http_s",
+    "name": "14. HTTP and HTTPS",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "client_server",
+    "description": "Hypertext Transfer Protocol (cleartext port 80) vs HTTPS wrapped in TLS encryption (port 443).",
+    "what_it_is": "Protocol governing web requests (GET/POST), headers, status codes (200/403/429), and encrypted TLS sessions.",
+    "how_it_works": "HTTPS verifies server certificates via PKI and encrypts headers, cookies, and forms end-to-end.",
+    "why_important": "Plain HTTP leaks passwords and cookies to sniffers, while HTTPS still requires WAF/safe SQL inside the server!",
+    "practical_example": "HTTPS encrypts the wire, but Parameterized Queries + WAF must still inspect malicious app inputs.",
+    "key_takeaways": [
+      "HTTPS protects privacy & integrity in transit; app code & WAF still guard against SQLi/XSS."
+    ],
+    "related_attacks": [
+      "mitm",
+      "packet_sniffing",
+      "session_hijacking",
+      "sql_injection"
+    ],
+    "related_defenses": [
+      "web_application_firewalls",
+      "vpn"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 14. HTTP and HTTPS essential for cybersecurity defenders?",
+      "opts": [
+        "HTTPS protects privacy & integrity in transit; app code & WAF still guard against SQLi/XSS.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Plain HTTP leaks passwords and cookies to sniffers, while HTTPS still requires WAF/safe SQL inside the server!"
+    }
+  },
+  {
+    "id": "net_route_switch",
+    "name": "15. Routing and Switching",
+    "category": "Networking Fundamentals",
+    "difficulty": "Intermediate",
+    "diagram_type": "routing",
+    "description": "Switches forward Layer-2 frames inside a LAN via MAC tables; Routers forward Layer-3 packets across subnets.",
+    "what_it_is": "Switches interconnect devices locally; routers choose paths between separate IP networks.",
+    "how_it_works": "Switch learns MAC->Port dynamically; router inspects IP->Routing Table toward next hop.",
+    "why_important": "Firewalls integrate routing ACLs to inspect and block cross-subnet traffic cleanly.",
+    "practical_example": "Follow Workstation -> Switch -> Router/Firewall -> Target Server in the Routing simulator!",
+    "key_takeaways": [
+      "Switches handle local LAN frames; routers connect and filter across distinct subnets."
+    ],
+    "related_attacks": [
+      "arp_spoofing",
+      "worm"
+    ],
+    "related_defenses": [
+      "network_segmentation",
+      "firewalls"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 15. Routing and Switching essential for cybersecurity defenders?",
+      "opts": [
+        "Switches handle local LAN frames; routers connect and filter across distinct subnets.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Firewalls integrate routing ACLs to inspect and block cross-subnet traffic cleanly."
+    }
+  },
+  {
+    "id": "net_vpn_fund",
+    "name": "16. VPN Fundamentals",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "client_server",
+    "description": "Encapsulating private network packets inside encrypted tunnels over untrusted public connections.",
+    "what_it_is": "Creates an authenticated encrypted virtual link connecting remote staff securely to internal gateways.",
+    "how_it_works": "Wraps original private IP packet inside encrypted outer tunnel packets delivered across ISP links.",
+    "why_important": "Prevents remote sniffing, yet compromised endpoint laptops over VPN still require MFA & EDR.",
+    "practical_example": "Remote employee connects over VPN + MFA to reach protected internal corporate shares.",
+    "key_takeaways": [
+      "VPN tunnels encrypt remote links; combine with MFA & endpoint security."
+    ],
+    "related_attacks": [
+      "packet_sniffing",
+      "mitm"
+    ],
+    "related_defenses": [
+      "vpn",
+      "multi_factor_authentication",
+      "edr"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 16. VPN Fundamentals essential for cybersecurity defenders?",
+      "opts": [
+        "VPN tunnels encrypt remote links; combine with MFA & endpoint security.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Prevents remote sniffing, yet compromised endpoint laptops over VPN still require MFA & EDR."
+    }
+  },
+  {
+    "id": "net_cs",
+    "name": "17. Client-Server Architecture",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "client_server",
+    "description": "Distributed computing model separating requesters (clients/browsers) from centralized resource servers.",
+    "what_it_is": "Clients initiate requests; servers validate identity, process business rules, query databases, and respond.",
+    "how_it_works": "Trust NEVER lives inside the client browser/app: servers must re-verify inputs and permissions every request.",
+    "why_important": "Assuming client code enforces security leads directly to SQLi, IDOR, and authorization bypasses.",
+    "practical_example": "Try the Client-Server Request simulator above to inspect trust boundaries!",
+    "key_takeaways": [
+      "Always validate inputs and enforce authorization server-side."
+    ],
+    "related_attacks": [
+      "sql_injection",
+      "idor",
+      "xss"
+    ],
+    "related_defenses": [
+      "access_control",
+      "web_application_firewalls"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 17. Client-Server Architecture essential for cybersecurity defenders?",
+      "opts": [
+        "Always validate inputs and enforce authorization server-side.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Assuming client code enforces security leads directly to SQLi, IDOR, and authorization bypasses."
+    }
+  },
+  {
+    "id": "net_seg",
+    "name": "18. Network Segmentation",
+    "category": "Networking Fundamentals",
+    "difficulty": "Beginner",
+    "diagram_type": "topology",
+    "description": "Architectural isolation dividing networks into bounded trust zones (Perimeter, DMZ, Internal, Vault).",
+    "what_it_is": "Limits lateral reachability between public web apps, everyday workstations, and crown-jewel servers.",
+    "how_it_works": "Enforces least-privilege firewall rules between VLANs/subnets instead of flat open reachability.",
+    "why_important": "Core defensive pillar halting Worms and Ransomware lateral spread (just like NovaTech & Defence Mode!).",
+    "practical_example": "Click zones in the interactive Topology diagram to inspect DMZ vs Secure DB isolation!",
+    "key_takeaways": [
+      "Segmentation limits breach blast radius and contains self-propagating threats."
+    ],
+    "related_attacks": [
+      "worm",
+      "ransomware",
+      "supply_chain_attack"
+    ],
+    "related_defenses": [
+      "network_segmentation",
+      "zero_trust",
+      "firewalls"
+    ],
+    "quiz": {
+      "type": "Concept Check",
+      "q": "Why is understanding 18. Network Segmentation essential for cybersecurity defenders?",
+      "opts": [
+        "Segmentation limits breach blast radius and contains self-propagating threats.",
+        "It replaces all encryption",
+        "It disables firewalls"
+      ],
+      "ans": 0,
+      "explain": "Core defensive pillar halting Worms and Ransomware lateral spread (just like NovaTech & Defence Mode!)."
+    }
+  }
+]

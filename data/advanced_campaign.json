@@ -1,0 +1,90 @@
+[
+  {
+    "id": "adv_01",
+    "num": 1,
+    "title": "Authentication Crisis",
+    "xp_reward": 240,
+    "lesson_id": "def:authn_vs_authz",
+    "mission_id": "password_sec",
+    "lab_id": "lab_acl_audit",
+    "defence_map": "",
+    "brief": "Neutralize brute-force, credential stuffing & weak IAM controls in NovaAuth."
+  },
+  {
+    "id": "adv_02",
+    "num": 2,
+    "title": "Phishing Investigation",
+    "xp_reward": 240,
+    "lesson_id": "def:soc_fundamentals",
+    "mission_id": "phishing_sim",
+    "lab_id": "lab_phishing",
+    "defence_map": "",
+    "brief": "Expose BEC spoof domains, inspect dropper metadata & deploy DMARC controls."
+  },
+  {
+    "id": "adv_03",
+    "num": 3,
+    "title": "Traffic Analysis",
+    "xp_reward": 260,
+    "lesson_id": "def:alert_triage",
+    "mission_id": "traffic_inv",
+    "lab_id": "lab_soc_triage",
+    "defence_map": "",
+    "brief": "Trace C2 callbacks & HTTP exfiltration across packet captures and SIEM alerts."
+  },
+  {
+    "id": "adv_04",
+    "num": 4,
+    "title": "Application Security",
+    "xp_reward": 260,
+    "lesson_id": "def:output_encoding",
+    "mission_id": "xss_lab",
+    "lab_id": "lab_app_config",
+    "defence_map": "",
+    "brief": "Harden web templates with HTML Encoding, CSP, HttpOnly cookies & CORS."
+  },
+  {
+    "id": "adv_05",
+    "num": 5,
+    "title": "DNS Investigation",
+    "xp_reward": 280,
+    "lesson_id": "def:pki_certificates",
+    "mission_id": "dns_inv",
+    "lab_id": "",
+    "defence_map": "server_room",
+    "brief": "Purge poisoned resolver caches, enforce DNSSEC + DoH & guard live Server Room traffic."
+  },
+  {
+    "id": "adv_06",
+    "num": 6,
+    "title": "Endpoint Incident",
+    "xp_reward": 290,
+    "lesson_id": "def:indicators_of_compromise",
+    "mission_id": "malware_sim",
+    "lab_id": "lab_ir_playbook",
+    "defence_map": "",
+    "brief": "Contain compromised hosts via EDR isolation, eradicate persistence & restore snapshots."
+  },
+  {
+    "id": "adv_07",
+    "num": 7,
+    "title": "Supply Chain Crisis",
+    "xp_reward": 300,
+    "lesson_id": "def:dependency_management",
+    "mission_id": "supply_chain",
+    "lab_id": "lab_backup_recovery",
+    "defence_map": "data_center",
+    "brief": "Verify SBOM signatures, harden vendor pipelines & defend Data Center infrastructure."
+  },
+  {
+    "id": "adv_08",
+    "num": 8,
+    "title": "Zero-Day Response",
+    "xp_reward": 350,
+    "lesson_id": "def:defence_in_depth",
+    "mission_id": "malware_sim",
+    "lab_id": "lab_ir_playbook",
+    "defence_map": "cyber_city",
+    "brief": "Combine behavioural telemetry, segmentation, patching & Cyber City 4-route command."
+  }
+]

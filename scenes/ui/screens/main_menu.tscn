@@ -1,0 +1,307 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_mm"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guardian.png" id="3_hacker"]
+[ext_resource type="Texture2D" path="res://assets/ui/server_rack.png" id="4_rack"]
+[ext_resource type="Texture2D" path="res://assets/ui/network_node.png" id="5_node"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/level_badge.tscn" id="6_lbadge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/xp_display.tscn" id="7_xpd"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/campaign.png" id="8_ic_camp"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/shield.png" id="10_ic_def"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/profile.png" id="12_ic_prf"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/settings.png" id="13_ic_set"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/codex.png" id="14_ic_crd"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_campaign"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.141176, 0.0862745, 0.282353, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.709804, 0.415686, 1, 1)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="BackdropImg" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DarkTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0196078, 0.0431373, 0.101961, 0.56)
+
+[node name="PacketLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 16
+
+[node name="Split" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="LeftSection" type="VBoxContainer" parent="Margin/Split"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+theme_override_constants/separation = 12
+
+[node name="LogoPanel" type="PanelContainer" parent="Margin/Split/LeftSection"]
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="LogoVBox" type="VBoxContainer" parent="Margin/Split/LeftSection/LogoPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LogoRow" type="HBoxContainer" parent="Margin/Split/LeftSection/LogoPanel/LogoVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FirewallText" type="Label" parent="Margin/Split/LeftSection/LogoPanel/LogoVBox/LogoRow"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "FIREWALL"
+
+[node name="DefendersText" type="Label" parent="Margin/Split/LeftSection/LogoPanel/LogoVBox/LogoRow"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_colors/font_color = Color(1, 0.258824, 0.427451, 1)
+theme_override_font_sizes/font_size = 24
+text = "DEFENDERS"
+
+[node name="Tagline" type="Label" parent="Margin/Split/LeftSection/LogoPanel/LogoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Learn. Defend. Secure."
+
+[node name="StagePanel" type="PanelContainer" parent="Margin/Split/LeftSection"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StageHBox" type="HBoxContainer" parent="Margin/Split/LeftSection/StagePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="RackLeft" type="TextureRect" parent="Margin/Split/LeftSection/StagePanel/StageHBox"]
+custom_minimum_size = Vector2(76, 108)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_rack")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LedLeft" type="ColorRect" parent="Margin/Split/LeftSection/StagePanel/StageHBox/RackLeft"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 24.0
+offset_right = 54.0
+offset_bottom = 30.0
+color = Color(0.290196, 0.870588, 0.501961, 1)
+
+[node name="CenterGroup" type="VBoxContainer" parent="Margin/Split/LeftSection/StagePanel/StageHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="HackerArt" type="TextureRect" parent="Margin/Split/LeftSection/StagePanel/StageHBox/CenterGroup"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_hacker")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NodeRow" type="HBoxContainer" parent="Margin/Split/LeftSection/StagePanel/StageHBox/CenterGroup"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="NodeIcon" type="TextureRect" parent="Margin/Split/LeftSection/StagePanel/StageHBox/CenterGroup/NodeRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5_node")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StageStatus" type="Label" parent="Margin/Split/LeftSection/StagePanel/StageHBox/CenterGroup/NodeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
+theme_override_font_sizes/font_size = 11
+text = "PERIMETER NODES: ONLINE"
+
+[node name="RackRight" type="TextureRect" parent="Margin/Split/LeftSection/StagePanel/StageHBox"]
+custom_minimum_size = Vector2(76, 108)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_rack")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LedRight" type="ColorRect" parent="Margin/Split/LeftSection/StagePanel/StageHBox/RackRight"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 42.0
+offset_right = 54.0
+offset_bottom = 48.0
+color = Color(0, 0.85098, 1, 1)
+
+[node name="AboutPanel" type="PanelContainer" parent="Margin/Split/LeftSection"]
+layout_mode = 2
+
+[node name="AboutVBox" type="VBoxContainer" parent="Margin/Split/LeftSection/AboutPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="AboutTitle" type="Label" parent="Margin/Split/LeftSection/AboutPanel/AboutVBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "ABOUT THE GAME"
+
+[node name="AboutText" type="Label" parent="Margin/Split/LeftSection/AboutPanel/AboutVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.98, 1)
+theme_override_font_sizes/font_size = 11
+text = "Build layered Blue Team network defenses across four attack gateways, investigate threats in practical labs, and master cybersecurity fundamentals."
+autowrap_mode = 2
+
+[node name="ToolsRow" type="HBoxContainer" parent="Margin/Split/LeftSection"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GalleryBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
+custom_minimum_size = Vector2(90, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "GALLERY"
+
+[node name="LabBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "CYBER LAB"
+
+[node name="ChallengesBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
+custom_minimum_size = Vector2(106, 32)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 10
+text = "CHALLENGES"
+
+[node name="ResearchBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
+custom_minimum_size = Vector2(96, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "RESEARCH"
+
+[node name="RightSection" type="VBoxContainer" parent="Margin/Split"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.95
+theme_override_constants/separation = 10
+
+[node name="LevelBadge" parent="Margin/Split/RightSection" instance=ExtResource("6_lbadge")]
+layout_mode = 2
+
+[node name="XPDisplay" parent="Margin/Split/RightSection" instance=ExtResource("7_xpd")]
+layout_mode = 2
+
+[node name="NavScroll" type="ScrollContainer" parent="Margin/Split/RightSection"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="VBoxContainer" parent="Margin/Split/RightSection/NavScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="CampaignBtn" type="Button" parent="Margin/Split/RightSection/NavScroll/Buttons"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_campaign")
+icon = ExtResource("8_ic_camp")
+text = "PLAY CAMPAIGN"
+alignment = 0
+
+[node name="DefenceBtn" type="Button" parent="Margin/Split/RightSection/NavScroll/Buttons"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+icon = ExtResource("10_ic_def")
+text = "DEFENCE MODE · BLUE TEAM"
+alignment = 0
+
+[node name="ProfileBtn" type="Button" parent="Margin/Split/RightSection/NavScroll/Buttons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+icon = ExtResource("12_ic_prf")
+text = "PLAYER PROFILE"
+alignment = 0
+
+[node name="SettingsBtn" type="Button" parent="Margin/Split/RightSection/NavScroll/Buttons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+icon = ExtResource("13_ic_set")
+text = "SETTINGS"
+alignment = 0
+
+[node name="CreditsBtn" type="Button" parent="Margin/Split/RightSection/NavScroll/Buttons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+icon = ExtResource("14_ic_crd")
+text = "CREDITS"
+alignment = 0
+
+[node name="QuitBtn" type="Button" parent="Margin/Split/RightSection/NavScroll/Buttons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "EXIT GAME"
+alignment = 0

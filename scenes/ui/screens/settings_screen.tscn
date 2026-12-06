@@ -1,0 +1,304 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_screen.gd" id="1_set"]
+
+[node name="SettingsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_set")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0196078, 0.0431373, 0.101961, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(580, 470)
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_font_sizes/font_size = 20
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="FormScroll" type="ScrollContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Form" type="VBoxContainer" parent="Center/Panel/VBox/FormScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="MasterRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/MasterRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Master Volume"
+
+[node name="MasterSlider" type="HSlider" parent="Center/Panel/VBox/FormScroll/Form/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MasterVal" type="Label" parent="Center/Panel/VBox/FormScroll/Form/MasterRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/MusicRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/VBox/FormScroll/Form/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.75
+
+[node name="MusicVal" type="Label" parent="Center/Panel/VBox/FormScroll/Form/MusicRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "75%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/SfxRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "SFX Volume"
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/VBox/FormScroll/Form/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SfxVal" type="Label" parent="Center/Panel/VBox/FormScroll/Form/SfxRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "85%"
+horizontal_alignment = 2
+
+[node name="FullscreenRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/FullscreenRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fullscreen"
+
+[node name="FullscreenCheck" type="CheckButton" parent="Center/Panel/VBox/FormScroll/Form/FullscreenRow"]
+layout_mode = 2
+
+[node name="ResolutionRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/ResolutionRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Window Size"
+
+[node name="ResOption" type="OptionButton" parent="Center/Panel/VBox/FormScroll/Form/ResolutionRow"]
+custom_minimum_size = Vector2(200, 32)
+layout_mode = 2
+
+[node name="ScaleRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/ScaleRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "UI Scaling"
+
+[node name="ScaleOption" type="OptionButton" parent="Center/Panel/VBox/FormScroll/Form/ScaleRow"]
+custom_minimum_size = Vector2(200, 32)
+layout_mode = 2
+
+[node name="AnimRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/AnimRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Animation"
+
+[node name="AnimOption" type="OptionButton" parent="Center/Panel/VBox/FormScroll/Form/AnimRow"]
+custom_minimum_size = Vector2(200, 32)
+layout_mode = 2
+
+[node name="TooltipRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/TooltipRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tutorial Hints & Tooltips"
+
+[node name="TooltipsCheck" type="CheckButton" parent="Center/Panel/VBox/FormScroll/Form/TooltipRow"]
+layout_mode = 2
+button_pressed = true
+
+[node name="DmgRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/DmgRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Damage Indicators"
+
+[node name="DmgCheck" type="CheckButton" parent="Center/Panel/VBox/FormScroll/Form/DmgRow"]
+layout_mode = 2
+button_pressed = true
+
+[node name="ExplainRow" type="HBoxContainer" parent="Center/Panel/VBox/FormScroll/Form"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/FormScroll/Form/ExplainRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Learning Explanations"
+
+[node name="ExplainCheck" type="CheckButton" parent="Center/Panel/VBox/FormScroll/Form/ExplainRow"]
+layout_mode = 2
+button_pressed = true
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ControlsBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(126, 40)
+layout_mode = 2
+text = "CONTROLS"
+
+[node name="ResetBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(115, 40)
+layout_mode = 2
+text = "RESET"
+
+[node name="ApplyBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "APPLY"
+
+[node name="BackBtn" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(115, 40)
+layout_mode = 2
+text = "BACK"
+
+[node name="ControlsOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0156863, 0.0313726, 0.0784314, 0.86)
+
+[node name="Center" type="CenterContainer" parent="ControlsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ControlsOverlay/Center"]
+custom_minimum_size = Vector2(640, 460)
+layout_mode = 2
+theme_type_variation = &"ElevatedPanel"
+
+[node name="ModalVBox" type="VBoxContainer" parent="ControlsOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ModalTitle" type="Label" parent="ControlsOverlay/Center/Panel/ModalVBox"]
+layout_mode = 2
+theme_type_variation = &"TitleHeading"
+theme_override_font_sizes/font_size = 16
+text = "CONTROLS & SHORTCUTS REFERENCE"
+horizontal_alignment = 1
+
+[node name="ControlsText" type="RichTextLabel" parent="ControlsOverlay/Center/Panel/ModalVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 12
+text = "GENERAL NAVIGATION
+• Left Click: Select cards, buttons, towers, or build tiles
+• Tab / Arrow Keys + Enter or Space: Keyboard menu navigation
+• Esc: Close active dialog, cancel placement, pause battle, or go back
+
+DEFENCE MODE (TOWER DEFENSE)
+• 1 – 6 Keys: Quick-select primary defensive tower slots 1–6
+• B Key: Toggle Build Panel
+• Left Click (Green Tile): Place selected tower
+• Left Click (Tower): Inspect, Upgrade, Change Target Priority, or Sell
+• U Key: Upgrade selected tower (when affordable)
+• Delete / Backspace: Sell selected tower
+• Right Click or Esc: Cancel active tower placement
+• Space: Start next wave (when in Build Phase)
+• F Key: Cycle simulation speed (1x / 2x / 3x)
+
+CAMPAIGN & PRACTICAL LABS
+• Mouse Click / Text Input: Inspect interactive network diagrams, threat correlations & labs
+• Mark Complete / Quiz buttons: Track mastery safely inside Defence & Campaign modes"
+
+[node name="CloseControlsBtn" type="Button" parent="ControlsOverlay/Center/Panel/ModalVBox"]
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "CLOSE"

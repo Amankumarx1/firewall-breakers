@@ -1,0 +1,952 @@
+[
+  {
+    "chapter": 1,
+    "id": "ch_01",
+    "title": "Network Fundamentals",
+    "subtitle": "How devices communicate, resolve names, and use ports.",
+    "mode": "learning",
+    "target_id": "net_what",
+    "level_path": "",
+    "difficulty": "Beginner",
+    "estimated_duration": "10 min",
+    "xp_reward": 150,
+    "required_chapters": [],
+    "intro": "Begin your cybersecurity journey by mastering how IP addresses, DNS, TCP/UDP, and service ports operate.",
+    "story_briefing": "NovaTech Academy has welcomed you as a Junior Security Trainee. Before investigating threats or defending networks, map how packets actually travel.",
+    "stage1_lessons": [
+      "net:net_what",
+      "net:net_ip",
+      "net:net_dns",
+      "net:net_tcp_udp",
+      "net:net_ports"
+    ],
+    "stage2_action": {
+      "type": "networking_lab",
+      "label": "Explore Networking Fundamentals & Diagrams",
+      "target": "networking"
+    },
+    "stage3_action": {
+      "type": "chapter_quiz",
+      "label": "Pass Chapter 1 Network Assessment (5 Qs)"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete at least 2 Networking Fundamentals lessons (Understand)",
+        "kind": "lesson_prefix",
+        "prefix": "net:",
+        "required": 2
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Inspect Network Topology / DNS & TCP interactive concepts (Investigate)",
+        "kind": "stage_flag",
+        "key": "ch_01:investigate",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Score >=60% on Chapter 1 Network Architecture Check (Defend)",
+        "kind": "chapter_quiz",
+        "required": 3
+      }
+    ],
+    "what_you_learned": "IP addresses identify hosts across subnets, MAC addresses handle local LAN frames, DNS maps human names to IPs, and TCP/UDP ports expose specific running services.",
+    "recommended_next": "Advance to Chapter 2: Reconnaissance to trace live fictional hosts.",
+    "quiz": [
+      {
+        "q": "Which service translates portal.novatech.sim into an IP address?",
+        "opts": [
+          "DNS",
+          "ARP",
+          "DHCP"
+        ],
+        "ans": 0,
+        "explain": "DNS resolves readable domain names into IP addresses."
+      },
+      {
+        "q": "Which transport protocol establishes a SYN / SYN-ACK / ACK handshake?",
+        "opts": [
+          "TCP",
+          "UDP",
+          "ICMP"
+        ],
+        "ans": 0,
+        "explain": "TCP performs a 3-way handshake for reliable ordered delivery."
+      },
+      {
+        "q": "What is the role of the Default Gateway on a subnet?",
+        "opts": [
+          "Forwards traffic destined outside the local subnet",
+          "Compresses PNG icons",
+          "Stores plaintext passwords"
+        ],
+        "ans": 0,
+        "explain": "Routers act as gateways connecting internal subnets to external networks."
+      },
+      {
+        "q": "Why should unused network ports be closed on servers?",
+        "opts": [
+          "To shrink the exposed attack surface",
+          "To slow CPU fans",
+          "To disable local DNS cache"
+        ],
+        "ans": 0,
+        "explain": "Every open listening port is a potential service target."
+      },
+      {
+        "q": "Which address range is private internal RFC 1918 space?",
+        "opts": [
+          "192.168.10.0/24",
+          "8.8.8.0/24",
+          "1.1.1.0/24"
+        ],
+        "ans": 0,
+        "explain": "192.168.0.0/16 is reserved for private internal LANs."
+      }
+    ]
+  },
+  {
+    "chapter": 2,
+    "id": "ch_02",
+    "title": "Reconnaissance",
+    "subtitle": "Mapping fictional hosts, services, and crown-jewel assets.",
+    "mode": "learning",
+    "target_id": "lab_threat_id",
+    "level_path": "",
+    "difficulty": "Beginner",
+    "estimated_duration": "10 min",
+    "xp_reward": 180,
+    "required_chapters": [
+      1
+    ],
+    "intro": "Learn how security analysts classify exposed hosts, open ports, and crown-jewel assets.",
+    "story_briefing": "NovaTech authorized an asset & exposure review on 192.168.10.0/24. Identify their Gateway, DMZ Web Server, and internal sensitive servers.",
+    "stage1_lessons": [
+      "net:net_subnet",
+      "net:net_gw"
+    ],
+    "stage2_action": {
+      "type": "practical_lab",
+      "label": "Run Lab 1: Identify Exposed Threats & Assets",
+      "target": "lab_threat_id"
+    },
+    "stage3_action": {
+      "type": "chapter_quiz",
+      "label": "Complete Discovery Defensive Review (3 Qs)"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete at least 3 Networking / Threat lessons (Understand)",
+        "kind": "total_lessons",
+        "required": 3
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Complete Lab 1: Identify the Threat (Investigate)",
+        "kind": "lab",
+        "lab_id": "lab_threat_id",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Submit accurate Discovery Defence Check (Defend)",
+        "kind": "chapter_quiz",
+        "required": 3
+      }
+    ],
+    "what_you_learned": "Asset inventory and topology mapping reveal which exposed DMZ services connect to sensitive internal Database (.20) and File (.30) servers.",
+    "recommended_next": "Proceed to Chapter 3: Web Security to secure database queries.",
+    "quiz": [
+      {
+        "q": "Why do security assessors locate sensitive Database and File servers during recon?",
+        "opts": [
+          "To ensure strict segmentation, ACLs, and encryption protect high-value data",
+          "To grant everyone admin passwords",
+          "To publish internal IPs publicly"
+        ],
+        "ans": 0,
+        "explain": "Crown-jewel identification lets defenders prioritize layered safeguards."
+      },
+      {
+        "q": "Which NovaTech port indicated the PostgreSQL Database Server?",
+        "opts": [
+          "5432 PostgreSQL",
+          "80 HTTP",
+          "445 SMB"
+        ],
+        "ans": 0,
+        "explain": "Port 5432 identifies PostgreSQL database services."
+      },
+      {
+        "q": "Why shouldn't DMZ Web Servers expose internal DB debug ports externally?",
+        "opts": [
+          "A single web flaw would directly expose database storage",
+          "Debug banners boost monitor resolution",
+          "Ports increase font size"
+        ],
+        "ans": 0,
+        "explain": "DMZ segmentation keeps internal backends unreachable from public routes."
+      }
+    ]
+  },
+  {
+    "chapter": 3,
+    "id": "ch_03",
+    "title": "Web Security",
+    "subtitle": "SQL Injection, XSS, Parameterized Queries, and Output Encoding.",
+    "mode": "learning",
+    "target_id": "lab_app_config",
+    "level_path": "",
+    "difficulty": "Intermediate",
+    "estimated_duration": "12 min",
+    "xp_reward": 200,
+    "required_chapters": [
+      2
+    ],
+    "intro": "Audit application input handling to understand how unsafe string handling causes SQL Injection and XSS.",
+    "story_briefing": "NovaBank's training login suffered an unexpected query logic bug. Harden application configuration, switch to Parameterized Queries, and enforce output encoding.",
+    "stage1_lessons": [
+      "atk:sql_injection",
+      "atk:xss"
+    ],
+    "stage2_action": {
+      "type": "practical_lab",
+      "label": "Run Lab 9: Secure Application Configuration",
+      "target": "lab_app_config"
+    },
+    "stage3_action": {
+      "type": "practical_lab",
+      "label": "Complete Lab 4: Fix the Vulnerability",
+      "target": "lab_fix_vuln"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Read SQL Injection or XSS Threat Concept lesson (Understand)",
+        "kind": "lesson_any",
+        "ids": [
+          "atk:sql_injection",
+          "atk:xss"
+        ],
+        "required": 1
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Complete Lab 9: Secure Application Configuration (Investigate)",
+        "kind": "lab",
+        "lab_id": "lab_app_config",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Complete Lab 4: Fix the Vulnerability (Defend)",
+        "kind": "lab",
+        "lab_id": "lab_fix_vuln",
+        "required": 1
+      }
+    ],
+    "what_you_learned": "Separating code structure from user data via Parameterized Queries prevents SQL Injection, while context-aware HTML encoding and CSP defend against XSS.",
+    "recommended_next": "Continue to Chapter 4: Social Engineering.",
+    "quiz": [
+      {
+        "q": "How do Prepared Statements stop `' OR '1'='1` in logins?",
+        "opts": [
+          "User input is bound strictly as literal text, never executable SQL",
+          "By replacing HTTPS with HTTP",
+          "By hiding error messages only"
+        ],
+        "ans": 0,
+        "explain": "Bound parameters keep quotes inert."
+      },
+      {
+        "q": "What primary fix neutralizes Cross-Site Scripting in rendered HTML?",
+        "opts": [
+          "Context-aware HTML escaping + Content-Security-Policy",
+          "Plaintext passwords",
+          "Open SMB shares"
+        ],
+        "ans": 0,
+        "explain": "Output encoding prevents user characters from executing as DOM scripts."
+      },
+      {
+        "q": "Should a WAF replace fixing vulnerable concatenated SQL in app code?",
+        "opts": [
+          "No \u2014 fix code via Parameterized Queries AND layer WAF for defense in depth",
+          "Yes, WAF alone stops every edge case forever",
+          "No, turn off databases instead"
+        ],
+        "ans": 0,
+        "explain": "Structural coding fixes + WAF inspection deliver true depth."
+      }
+    ]
+  },
+  {
+    "chapter": 4,
+    "id": "ch_04",
+    "title": "Social Engineering",
+    "subtitle": "Spotting phishing lures, spoofed headers, MFA & awareness.",
+    "mode": "learning",
+    "target_id": "lab_phishing",
+    "level_path": "",
+    "difficulty": "Beginner",
+    "estimated_duration": "10 min",
+    "xp_reward": 170,
+    "required_chapters": [
+      3
+    ],
+    "intro": "Defend the human layer against Phishing, Spear Phishing, and Business Email Compromise.",
+    "story_briefing": "Several NovaCorp employees received urgent emails demanding credential verification and confidential wire approvals. Triage the inbox and recommend controls.",
+    "stage1_lessons": [
+      "atk:phishing",
+      "atk:bec",
+      "def:multi_factor_authentication"
+    ],
+    "stage2_action": {
+      "type": "practical_lab",
+      "label": "Run Lab 3: Detect Phishing",
+      "target": "lab_phishing"
+    },
+    "stage3_action": {
+      "type": "chapter_quiz",
+      "label": "Pass Social Engineering Control Review"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete Phishing or MFA Encyclopedia lesson (Understand)",
+        "kind": "lesson_any",
+        "ids": [
+          "atk:phishing",
+          "atk:bec",
+          "def:multi_factor_authentication",
+          "def:security_awareness"
+        ],
+        "required": 1
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Complete Lab 3: Detect Phishing (Investigate)",
+        "kind": "lab",
+        "lab_id": "lab_phishing",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Pass Social Engineering Defence Assessment (Defend)",
+        "kind": "chapter_quiz",
+        "required": 2
+      }
+    ],
+    "what_you_learned": "Typosquatted domains, false urgency, and Reply-To mismatches expose phishing; FIDO2 MFA and out-of-band callback verification contain stolen passwords and BEC.",
+    "recommended_next": "Advance to Chapter 5: Network Defence!",
+    "quiz": [
+      {
+        "q": "Which control stops stolen passwords alone from logging into an employee inbox?",
+        "opts": [
+          "Phishing-resistant Multi-Factor Authentication (MFA)",
+          "Larger email fonts",
+          "Plaintext HTTP"
+        ],
+        "ans": 0,
+        "explain": "MFA adds independent possession/cryptographic proof."
+      },
+      {
+        "q": "Before wiring funds from an urgent 'executive' email, what verifies authenticity cleanly?",
+        "opts": [
+          "Out-of-band callback to a verified company phone number + dual approval",
+          "Replying directly to the suspect email",
+          "Disabling DMARC"
+        ],
+        "ans": 0,
+        "explain": "Out-of-band checks break attacker control of the inbox thread."
+      },
+      {
+        "q": "What does DMARC help email gateways detect?",
+        "opts": [
+          "Spoofed sender domains failing SPF/DKIM alignment",
+          "GPU shader overheating",
+          "Subnet masks"
+        ],
+        "ans": 0,
+        "explain": "Email authentication prevents trivial brand domain forgery."
+      }
+    ]
+  },
+  {
+    "chapter": 5,
+    "id": "ch_05",
+    "title": "Network Defence",
+    "subtitle": "Layered perimeter firewalls, WAF, IDS/IPS & Server Room Defence.",
+    "mode": "defence",
+    "target_id": "server_room",
+    "level_path": "res://data/waves/level_01.tres",
+    "difficulty": "Intermediate",
+    "estimated_duration": "15 min",
+    "xp_reward": 240,
+    "required_chapters": [
+      4
+    ],
+    "intro": "Apply perimeter filtering, Layer-7 WAF inspection, stealth detection, and segmentation on live routes.",
+    "story_briefing": "Attacks are converging across all four NovaTech gateways. Secure the Server Room using multi-layered defense in depth!",
+    "stage1_lessons": [
+      "def:firewalls",
+      "def:web_application_firewalls",
+      "def:ids"
+    ],
+    "stage2_action": {
+      "type": "practical_lab",
+      "label": "Run Lab 2: Secure the Network",
+      "target": "lab_secure_net"
+    },
+    "stage3_action": {
+      "type": "defence_map",
+      "label": "Defend Server Room (10 Waves)",
+      "target": "server_room",
+      "level_path": "res://data/waves/level_01.tres"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete a Network Security lesson (Firewalls/WAF/IDS) (Understand)",
+        "kind": "lesson_any",
+        "ids": [
+          "def:firewalls",
+          "def:web_application_firewalls",
+          "def:ids",
+          "def:ips",
+          "def:network_segmentation"
+        ],
+        "required": 1
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Complete Lab 2: Secure the Network (Investigate)",
+        "kind": "lab",
+        "lab_id": "lab_secure_net",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Survive & Win Defence Mode: Server Room (Defend)",
+        "kind": "mission",
+        "mission_id": "def_server_room",
+        "required": 1
+      }
+    ],
+    "what_you_learned": "No single firewall stops every attack: Layer-3/4 Packet Filters guard basic routes, Layer-7 WAF stops SQLi, and IDS/IPS flags disguised Trojans.",
+    "recommended_next": "Proceed to Chapter 6: Traffic Protection.",
+    "quiz": [
+      {
+        "q": "Why do Packet Filter Firewalls struggle against SQL Injection inside HTTP?",
+        "opts": [
+          "Basic L3/L4 packet rules check ports/IPs without inspecting HTTP body syntax",
+          "Firewalls only work on Tuesdays",
+          "Port 443 disables DNS"
+        ],
+        "ans": 0,
+        "explain": "Layer-7 WAF inspection (plus safe code) is needed for web payloads."
+      },
+      {
+        "q": "Which Defence tower reveals disguised Trojan enemies entering routes?",
+        "opts": [
+          "IDS/IPS",
+          "Backup Vault alone",
+          "Simple font themes"
+        ],
+        "ans": 0,
+        "explain": "IDS/IPS inspects suspicious behaviors to unmask disguised threats."
+      }
+    ]
+  },
+  {
+    "chapter": 6,
+    "id": "ch_06",
+    "title": "Traffic Protection",
+    "subtitle": "Defending system availability against floods and DDoS bursts.",
+    "mode": "learning",
+    "target_id": "atk:ddos",
+    "level_path": "",
+    "difficulty": "Intermediate",
+    "estimated_duration": "12 min",
+    "xp_reward": 200,
+    "required_chapters": [
+      5
+    ],
+    "intro": "Protect availability by understanding DDoS saturation, token-bucket Rate Limiting, and traffic filtering.",
+    "story_briefing": "NovaTech's customer gateway faces high-volume request bursts designed to exhaust connections. Analyze logs and apply availability safeguards.",
+    "stage1_lessons": [
+      "atk:ddos",
+      "def:ips"
+    ],
+    "stage2_action": {
+      "type": "practical_lab",
+      "label": "Complete Lab 1: Identify the Threat",
+      "target": "lab_threat_id"
+    },
+    "stage3_action": {
+      "type": "chapter_quiz",
+      "label": "Pass Traffic Availability Check (3 Qs)"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete DDoS or IPS Concept Lesson (Understand)",
+        "kind": "lesson_any",
+        "ids": [
+          "atk:ddos",
+          "def:ips",
+          "def:firewalls"
+        ],
+        "required": 1
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Complete Lab 1: Identify the Threat (Investigate)",
+        "kind": "lab",
+        "lab_id": "lab_threat_id",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Complete Traffic Availability Assessment (Defend)",
+        "kind": "chapter_quiz",
+        "required": 2
+      }
+    ],
+    "what_you_learned": "DDoS attacks target Availability via traffic overload; Rate Limiters throttle connection floods cleanly, while large volumetric floods also require upstream CDN/ISP filtering.",
+    "recommended_next": "Continue to Chapter 7: Malware Defence.",
+    "quiz": [
+      {
+        "q": "Which HTTP status code cleanly signals Rate Limit throttling?",
+        "opts": [
+          "429 Too Many Requests",
+          "200 OK",
+          "404 Not Found"
+        ],
+        "ans": 0,
+        "explain": "HTTP 429 informs clients they exceeded allowed request quotas."
+      },
+      {
+        "q": "Why can basic app-server Rate Limiting alone fail during huge volumetric bandwidth floods?",
+        "opts": [
+          "The network link upstream saturates before requests ever reach the server",
+          "UDP skips ports",
+          "Backups overwrite firewalls"
+        ],
+        "ans": 0,
+        "explain": "Upstream ISP/CDN scrubbing absorbs massive bandwidth floods prior to local links."
+      },
+      {
+        "q": "In Defence Mode, how does Rate Limiter counter DDoS Swarm?",
+        "opts": [
+          "Throttles group speed and sheds excess overflow packets",
+          "Deletes server core integrity",
+          "Disables WAF towers"
+        ],
+        "ans": 0,
+        "explain": "Rate limiting keeps firewalls from getting saturated by high packet rates."
+      }
+    ]
+  },
+  {
+    "chapter": 7,
+    "id": "ch_07",
+    "title": "Malware Defence",
+    "subtitle": "Combating Worms, Trojans, Ransomware, Antivirus, EDR & Backups.",
+    "mode": "learning",
+    "target_id": "atk:ransomware",
+    "level_path": "",
+    "difficulty": "Intermediate",
+    "estimated_duration": "12 min",
+    "xp_reward": 210,
+    "required_chapters": [
+      6
+    ],
+    "intro": "Compare malware families and combine endpoint containment (EDR/AV), segmentation, and isolated Backups.",
+    "story_briefing": "A malicious utility downloader dropped a lateral Worm and threatens Ransomware encryption. Build an endpoint-to-recovery defense plan.",
+    "stage1_lessons": [
+      "atk:worm",
+      "atk:trojan",
+      "atk:ransomware",
+      "def:edr",
+      "def:backup_and_recovery"
+    ],
+    "stage2_action": {
+      "type": "learning_hub",
+      "label": "Study Malware & EDR Lessons in Academy",
+      "target": "attacks"
+    },
+    "stage3_action": {
+      "type": "chapter_quiz",
+      "label": "Pass Malware & Recovery Assessment (3 Qs)"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete 2 Malware or Endpoint/Backup lessons (Understand)",
+        "kind": "lesson_any",
+        "ids": [
+          "atk:worm",
+          "atk:trojan",
+          "atk:ransomware",
+          "atk:virus",
+          "def:edr",
+          "def:antivirus",
+          "def:backup_and_recovery"
+        ],
+        "required": 2
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Inspect Ransomware -> Offline Backup & EDR connections (Investigate)",
+        "kind": "stage_flag",
+        "key": "ch_07:investigate",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Pass Malware Defence & Recovery Check (Defend)",
+        "kind": "chapter_quiz",
+        "required": 2
+      }
+    ],
+    "what_you_learned": "Worms self-propagate unless segmented, Trojans disguise payload intent until detected by IDS/EDR, and offline immutable Backups restore systems without halting initial infection prevention.",
+    "recommended_next": "Advance to Chapter 8: Incident Response!",
+    "quiz": [
+      {
+        "q": "Which statement accurately describes Backup Vault / Offline Backups?",
+        "opts": [
+          "Essential for clean Recovery, yet EDR/MFA/segmentation remain vital to prevent infection",
+          "Stops phishing emails automatically before arrival",
+          "Deletes all network routers"
+        ],
+        "ans": 0,
+        "explain": "Backups safeguard recovery rather than blocking initial execution."
+      },
+      {
+        "q": "What stops self-replicating Worms from jumping across internal corporate zones?",
+        "opts": [
+          "Network Segmentation + Patch Management + EDR Quarantine",
+          "Disabling password hashing",
+          "Opening SMB port 445 globally"
+        ],
+        "ans": 0,
+        "explain": "Segmentation + patching + AV/EDR contain propagation."
+      },
+      {
+        "q": "How does EDR improve over basic signature-only Antivirus?",
+        "opts": [
+          "Continuous behavioral process monitoring and rapid host network isolation",
+          "Only runs on printers",
+          "Ignores suspicious child shells"
+        ],
+        "ans": 0,
+        "explain": "Behavioral EDR spots unseen payloads and isolates compromised endpoints quickly."
+      }
+    ]
+  },
+  {
+    "chapter": 8,
+    "id": "ch_08",
+    "title": "Incident Response",
+    "subtitle": "Containment, Eradication, Evidence Preservation & Clean Recovery.",
+    "mode": "learning",
+    "target_id": "lab_ir",
+    "level_path": "",
+    "difficulty": "Intermediate",
+    "estimated_duration": "12 min",
+    "xp_reward": 230,
+    "required_chapters": [
+      7
+    ],
+    "intro": "Lead structured incident response through Identification, Containment, Eradication, Recovery, and Lessons Learned.",
+    "story_briefing": "Workstation WS-04 triggered a critical ransomware alert. Contain spread cleanly without erasing logs and guide recovery!",
+    "stage1_lessons": [
+      "def:incident_response",
+      "def:siem",
+      "def:log_monitoring"
+    ],
+    "stage2_action": {
+      "type": "practical_lab",
+      "label": "Execute Lab 5: Incident Response",
+      "target": "lab_ir"
+    },
+    "stage3_action": {
+      "type": "chapter_quiz",
+      "label": "Submit Incident Commander Check"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete Incident Response or SIEM lesson (Understand)",
+        "kind": "lesson_any",
+        "ids": [
+          "def:incident_response",
+          "def:siem",
+          "def:log_monitoring"
+        ],
+        "required": 1
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Complete Lab 5: Incident Response (Investigate)",
+        "kind": "lab",
+        "lab_id": "lab_ir",
+        "required": 1
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Complete Incident Response Commander Check (Defend)",
+        "kind": "chapter_quiz",
+        "required": 2
+      }
+    ],
+    "what_you_learned": "Effective Incident Response isolates compromised endpoints immediately (Containment), preserves central SIEM telemetry, fixes the root entry gap (Eradication), and restores safely from immutable backups.",
+    "recommended_next": "Advance to Chapter 9: Advanced Network Security!",
+    "quiz": [
+      {
+        "q": "What should responders do BEFORE wiping a ransomware-infected workstation cleanly?",
+        "opts": [
+          "Isolate it from the network (Contain) and preserve logs/forensic telemetry",
+          "Turn off all SIEM logging",
+          "Restore immediately over the same weak un-MFA password"
+        ],
+        "ans": 0,
+        "explain": "Containment + evidence preservation keep spread halted and reveal root cause."
+      },
+      {
+        "q": "Why should central SIEM logs live off-host from workstations and web servers?",
+        "opts": [
+          "So attackers on a breached host cannot delete or forge audit history",
+          "To enlarge font padding",
+          "To bypass TLS"
+        ],
+        "ans": 0,
+        "explain": "Remote write-only log forwarding protects investigation integrity."
+      }
+    ]
+  },
+  {
+    "chapter": 9,
+    "id": "ch_09",
+    "title": "Advanced Network Security",
+    "subtitle": "Zero Trust, Supply-Chain Risk & Multi-Gateway Data Center Defence.",
+    "mode": "defence",
+    "target_id": "data_center",
+    "level_path": "res://data/waves/level_02.tres",
+    "difficulty": "Advanced",
+    "estimated_duration": "16 min",
+    "xp_reward": 280,
+    "required_chapters": [
+      8
+    ],
+    "intro": "Handle Zero-Day evasions, supply-chain API gateways, and simultaneous multi-route threats under Zero Trust.",
+    "story_briefing": "NovaTech's primary Data Center faces simultaneous phishing, SQLi, Zero-Day, and Worm attacks across four routes. Apply Zero Trust defense in depth!",
+    "stage1_lessons": [
+      "def:zero_trust",
+      "atk:zero_day",
+      "atk:supply_chain_attack"
+    ],
+    "stage2_action": {
+      "type": "chapter_quiz",
+      "label": "Pass Zero Trust & Zero-Day Readiness Check"
+    },
+    "stage3_action": {
+      "type": "defence_map",
+      "label": "Defend Data Center (12 Waves)",
+      "target": "data_center",
+      "level_path": "res://data/waves/level_02.tres"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete Zero Trust, Zero-Day, or Supply Chain lesson (Understand)",
+        "kind": "lesson_any",
+        "ids": [
+          "def:zero_trust",
+          "atk:zero_day",
+          "atk:supply_chain_attack",
+          "def:vulnerability_management"
+        ],
+        "required": 1
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Pass Advanced Architecture Readiness Check (Investigate)",
+        "kind": "chapter_quiz",
+        "required": 2
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Survive & Win Defence Mode: Data Center (Defend)",
+        "kind": "mission",
+        "mission_id": "def_data_center",
+        "required": 1
+      }
+    ],
+    "what_you_learned": "Zero Trust verifies every request regardless of internal LAN placement, limits third-party Supply Chain reachability, and pairs behavioral monitoring with rapid patching against Zero-Days.",
+    "recommended_next": "Unlock Chapter 10: Final Security Assessment!",
+    "quiz": [
+      {
+        "q": "Which principle eliminates implicit trust for devices already connected inside an office LAN?",
+        "opts": [
+          "Zero Trust ('Never trust, always verify')",
+          "Open guest Wi-Fi sharing",
+          "Sharing default admin keys"
+        ],
+        "ans": 0,
+        "explain": "Zero Trust authenticates and authorizes every user, device, and API session."
+      },
+      {
+        "q": "How should third-party vendor API integrations be treated architecturally?",
+        "opts": [
+          "Scoped to least privilege inside segmented gateways with outbound SIEM monitoring",
+          "Granted unrestricted DB admin rights",
+          "Never monitored"
+        ],
+        "ans": 0,
+        "explain": "Segmentation + least privilege contain Supply Chain compromises."
+      }
+    ]
+  },
+  {
+    "chapter": 10,
+    "id": "ch_10",
+    "title": "Final Security Assessment",
+    "subtitle": "Combined Red Team + Blue Team Cyber Guardian Capstone.",
+    "mode": "defence",
+    "target_id": "cyber_city",
+    "level_path": "res://data/waves/level_03.tres",
+    "difficulty": "Advanced",
+    "estimated_duration": "20 min",
+    "xp_reward": 400,
+    "required_chapters": [
+      9
+    ],
+    "intro": "Demonstrate mastery across Networking, Reconnaissance, Web Security, Social Engineering, Defence Mode, Malware, and Incident Response.",
+    "story_briefing": "Cyber City Backbone is on high alert! Synthesize your Red Team diagnostic insight and Blue Team multi-route defense mastery in the final capstone.",
+    "stage1_lessons": [
+      "atk:recon",
+      "atk:sql_injection",
+      "def:incident_response",
+      "def:zero_trust"
+    ],
+    "stage2_action": {
+      "type": "chapter_quiz",
+      "label": "Pass 8-Domain Comprehensive Security Exam"
+    },
+    "stage3_action": {
+      "type": "defence_map",
+      "label": "Defend Cyber City Backbone (15 Waves)",
+      "target": "cyber_city",
+      "level_path": "res://data/waves/level_03.tres"
+    },
+    "objectives": [
+      {
+        "id": "obj_understand",
+        "desc": "Complete at least 6 Concept Lessons across Campaign Chapters (Understand)",
+        "kind": "total_lessons",
+        "required": 6
+      },
+      {
+        "id": "obj_investigate",
+        "desc": "Pass 8-Domain Comprehensive Assessment Exam (Understand)",
+        "kind": "chapter_quiz",
+        "required": 6
+      },
+      {
+        "id": "obj_defend",
+        "desc": "Survive & Win Defence Mode: Cyber City (Defend)",
+        "kind": "mission",
+        "mission_id": "def_cyber_city",
+        "required": 1
+      }
+    ],
+    "what_you_learned": "True cybersecurity mastery unites threat literacy (Recon, SQLi, Social Engineering), architectural defense in depth (Segmentation, WAF, MFA, Rate Limiting, EDR, Offline Backups), and disciplined Incident Response.",
+    "recommended_next": "Test your mastery in Defence Mode Challenges or replay maps for 3-Star Zero Breach runs!",
+    "quiz": [
+      {
+        "q": "[Networking] Why do public web apps reside in a DMZ segmented from database subnets?",
+        "opts": [
+          "To contain breaches so external web flaws cannot freely scan internal crown jewels",
+          "To speed up DNS typos",
+          "To remove passwords"
+        ],
+        "ans": 0,
+        "explain": "DMZ segmentation restricts blast radius."
+      },
+      {
+        "q": "[Recon] What is the ethical duty after identifying sensitive exposed staging assets?",
+        "opts": [
+          "Document exact IPs/risks strictly within authorized scope so defenders can lock them down",
+          "Attack out-of-scope public hosts",
+          "Publish customer tables"
+        ],
+        "ans": 0,
+        "explain": "Authorized assessments exist strictly to guide remediation."
+      },
+      {
+        "q": "[Web Security] Which combination best resolves SQL Injection structurally and in depth?",
+        "opts": [
+          "Parameterized Queries in server code + Least-Privilege DB roles + WAF inspection",
+          "Stripping only the word 'OR' via client JavaScript",
+          "Using plain HTTP"
+        ],
+        "ans": 0,
+        "explain": "Parameterized queries structurally separate code from data."
+      },
+      {
+        "q": "[Social Engineering] What beats both Password Spraying and standard Credential Phishing best?",
+        "opts": [
+          "Phishing-resistant FIDO2 MFA + Awareness + out-of-band finance checks",
+          "1-character passwords",
+          "Disabling spam alerts"
+        ],
+        "ans": 0,
+        "explain": "Strong MFA + human verification defeat stolen credential replay."
+      },
+      {
+        "q": "[Network Defence] Which Defence Mode tower stops SQL Injection that bypasses L3/L4 Packet Filters?",
+        "opts": [
+          "Web Application Firewall (WAF)",
+          "Plain Ethernet switch alone",
+          "Disabled logs"
+        ],
+        "ans": 0,
+        "explain": "WAF inspects Layer-7 HTTP payloads cleanly."
+      },
+      {
+        "q": "[Traffic] What is the main purpose of Rate Limiting on public APIs?",
+        "opts": [
+          "Protect Availability by throttling excessive request bursts cleanly",
+          "Encrypt hard drives",
+          "Eliminate DNS"
+        ],
+        "ans": 0,
+        "explain": "Rate limiting shields backend resources from request floods."
+      },
+      {
+        "q": "[Malware] Why must Ransomware defense pair EDR containment with offline/immutable Backups?",
+        "opts": [
+          "EDR halts active encryption while offline backups guarantee clean restoration",
+          "Backups prevent users from clicking phishing links",
+          "Worms dislike offline drives"
+        ],
+        "ans": 0,
+        "explain": "Prevention/Containment (EDR + MFA + Least Privilege) + Recovery (Offline Backups) work together."
+      },
+      {
+        "q": "[Incident Response] An EDR alert flags suspicious encryption on Server B. First move?",
+        "opts": [
+          "Contain/isolate Server B immediately while preserving central SIEM logs for root-cause fix",
+          "Delete SIEM logs and reboot without fixing entry hole",
+          "Pay ransom"
+        ],
+        "ans": 0,
+        "explain": "Containment + evidence preservation prevent lateral spread and repeat compromise."
+      }
+    ]
+  }
+]

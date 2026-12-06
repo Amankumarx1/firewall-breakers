@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/stat_row.gd" id="1_stat"]
+
+[node name="StatRow" type="HBoxContainer"]
+theme_override_constants/separation = 6
+script = ExtResource("1_stat")
+
+[node name="NameLabel" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.643137, 0.721569, 0.827451, 1)
+theme_override_font_sizes/font_size = 12
+text = "DMG"
+
+[node name="ValueLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "8"
+horizontal_alignment = 2
+
+[node name="DeltaLabel" type="Label" parent="."]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
+theme_override_font_sizes/font_size = 12
+text = "-> 10"
+horizontal_alignment = 2

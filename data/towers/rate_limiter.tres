@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="TowerData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/towers/tower_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/rate_limiter_icon.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/rate_limiter_lv1.png" id="3_lv1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/rate_limiter_lv2.png" id="4_lv2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/towers/rate_limiter_lv3.png" id="5_lv3"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rate_limiter"
+display_name = "Rate Limiter"
+short_name = "Limiter"
+role = "Crowd control"
+cost = 250
+range_tiles = 3.0
+damage = 0.0
+fire_rate = 1.0
+targeting_mode = 0
+bonus_vs = {}
+pierces_armor = false
+reveals_hidden = false
+slow_amount = 0.4
+slow_duration = 1.6
+aoe_radius = 3.0
+restores_disabled = false
+restore_delay = 2.0
+real_world_idea = "Token-bucket rate cap (HTTP 429 shedding)"
+description = "Caps requests to 2/sec, drops excess flood packets (429), & scrubs DDoS."
+icon_texture = ExtResource("2_icon")
+sprite_sheet_lv1 = ExtResource("3_lv1")
+sprite_sheet_lv2 = ExtResource("4_lv2")
+sprite_sheet_lv3 = ExtResource("5_lv3")
+accent_color = Color(0, 0.74902, 0.65098, 1)
+upgrade_lv3_special_note = "Tighter 1/sec cap + 12 DMG 429 drops"

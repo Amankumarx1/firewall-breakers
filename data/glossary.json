@@ -1,0 +1,66 @@
+[
+  {
+    "term": "CIA Triad",
+    "def": "Confidentiality, Integrity, and Availability \u2014 the three core goals of cybersecurity."
+  },
+  {
+    "term": "Layer 3 / Layer 4",
+    "def": "Network and Transport layers (IP addresses, TCP/UDP ports) inspected by Packet Filters."
+  },
+  {
+    "term": "Layer 7",
+    "def": "Application layer (HTTP, SQL, DNS payloads) inspected by a WAF."
+  },
+  {
+    "term": "CVE",
+    "def": "Common Vulnerabilities and Exposures \u2014 public IDs for known software security flaws."
+  },
+  {
+    "term": "OSINT",
+    "def": "Open Source Intelligence \u2014 gathering info from public DNS, websites, and metadata."
+  },
+  {
+    "term": "SPF / DKIM / DMARC",
+    "def": "Email authentication standards verifying who truly sent an email."
+  },
+  {
+    "term": "Parameterized Query",
+    "def": "Database query separating SQL code from user input so injected quotes cannot run."
+  },
+  {
+    "term": "CSP",
+    "def": "Content Security Policy \u2014 browser header blocking unauthorized scripts to mitigate XSS."
+  },
+  {
+    "term": "Salt (Hashing)",
+    "def": "Unique random data mixed into each password before hashing so identical passwords differ."
+  },
+  {
+    "term": "HTTP 429",
+    "def": "Status code 'Too Many Requests' returned when a Rate Limiter sheds excess traffic."
+  },
+  {
+    "term": "Lateral Movement",
+    "def": "Attackers or worms spreading from one compromised internal machine to neighbors."
+  },
+  {
+    "term": "3-2-1 Backup",
+    "def": "3 copies, 2 media types, 1 offline/immutable copy to recover from ransomware."
+  },
+  {
+    "term": "Zero Trust",
+    "def": "Never trust implicitly; verify identity, device, and permissions on every request."
+  },
+  {
+    "term": "SOC",
+    "def": "Security Operations Center \u2014 team monitoring telemetry, alerts, and incident response."
+  },
+  {
+    "term": "Red Team / Blue Team",
+    "def": "Red Team simulates ethical attacks to find gaps; Blue Team defends and monitors systems."
+  },
+  {
+    "term": "Least Privilege",
+    "def": "Granting users and programs only the minimum permissions needed for their job."
+  }
+]
