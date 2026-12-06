@@ -75,7 +75,7 @@ func setup_four_routes(parent_map: Node2D, route_defs: Array[Dictionary]) -> Dic
 				var sx: int = signi(nb.x - wp.x)
 				var sy: int = signi(nb.y - wp.y)
 				var cur: Vector2i = wp
-				while true:
+				for _step: int in range(256):
 					# Carve 2-tile-wide conduit (cur and +1 perpendicular/diagonal)
 					for ox: int in range(0, 2):
 						for oy: int in range(0, 2):

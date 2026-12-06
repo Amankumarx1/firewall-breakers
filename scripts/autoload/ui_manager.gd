@@ -1,17 +1,14 @@
 extends Node
 
-const FADE_DURATION: float = 0.15
+const FADE_DURATION: float = 0.14
 
 var _modal_layer: CanvasLayer
 var _modal_stack: Array[Control] = []
 var _focus_restore_stack: Array[Control] = []
-var _was_paused_before_stack: bool = false
-var _is_modal_pause_active: bool = false
-var _portrait_layer: CanvasLayer
-var _portrait_overlay: Control
-var _paused_by_portrait: bool = false
+var _external_pause_count: int = 0
 var _transition_layer: CanvasLayer
 var _transition_rect: ColorRect
+var _transition_tween: Tween = null
 var _is_transitioning: bool = false
 var _scene_history: Array[String] = []
 
@@ -23,9 +20,6 @@ func _ready() -> void:
 	_modal_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_modal_layer)
 	_build_transition_layer()
-	_build_portrait_guard()
-	get_viewport().size_changed.connect(_check_orientation)
-	call_deferred("_check_orientation")
 	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
 	if rmgr != null and rmgr.has_signal("layout_changed"):
 		rmgr.connect("layout_changed", _on_responsive_layout_changed)
@@ -63,93 +57,54 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 
-func _build_portrait_guard() -> void:
-	_portrait_layer = CanvasLayer.new()
-	_portrait_layer.layer = 120
-	_portrait_layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(_portrait_layer)
-
-	_portrait_overlay = Control.new()
-	_portrait_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_portrait_overlay.visible = false
-	_portrait_layer.add_child(_portrait_overlay)
-
-	var bg: ColorRect = ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = UITokens.DEEP_BACKGROUND
-	_portrait_overlay.add_child(bg)
-
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_portrait_overlay.add_child(center)
-
-	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(360, 180)
-	panel.theme_type_variation = &"ElevatedPanel"
-	center.add_child(panel)
-
-	var vbox: VBoxContainer = VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 12)
-	panel.add_child(vbox)
-
-	var title: Label = Label.new()
-	title.text = "LANDSCAPE ONLY"
-	title.theme_type_variation = &"TitleHeading"
-	title.add_theme_color_override("font_color", UITokens.NEON_CYAN)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(title)
-
-	var msg: Label = Label.new()
-	msg.text = "Rotate your phone, tablet, or resize window to landscape to play."
-	msg.autowrap_mode = TextServer.AUTOWRAP_WORD
-	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(msg)
-
-
-func _check_orientation() -> void:
-	if _portrait_overlay == null:
+func sync_pause_state() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
 		return
-	var sz: Vector2 = get_viewport().get_visible_rect().size
-	if sz.x <= 0.0 or sz.y <= 0.0:
-		return
-	var is_portrait: bool = sz.x < sz.y
-	if is_portrait and not _portrait_overlay.visible:
-		_portrait_overlay.visible = true
-		if not get_tree().paused:
-			_paused_by_portrait = true
-			get_tree().paused = true
-	elif not is_portrait and _portrait_overlay.visible:
-		_portrait_overlay.visible = false
-		if _paused_by_portrait:
-			_paused_by_portrait = false
-			if _modal_stack.is_empty():
-				get_tree().paused = false
+	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
+	var portrait_locked: bool = bool(rmgr.get("is_portrait")) if rmgr != null else false
+	tree.paused = (not _modal_stack.is_empty()) or portrait_locked or (_external_pause_count > 0)
+
+
+func set_external_pause(active: bool) -> void:
+	if active:
+		_external_pause_count += 1
+	else:
+		_external_pause_count = maxi(0, _external_pause_count - 1)
+	sync_pause_state()
+
+
+func reset_external_pause() -> void:
+	_external_pause_count = 0
+	sync_pause_state()
 
 
 func change_scene(scene_path: String, record_history: bool = true) -> void:
 	if _is_transitioning:
-		return
+		if _transition_tween != null and _transition_tween.is_valid():
+			_transition_tween.kill()
+		_is_transitioning = false
 	var cur: Node = get_tree().current_scene
 	if record_history and cur != null and not cur.scene_file_path.is_empty() and cur.scene_file_path != scene_path:
 		_scene_history.append(cur.scene_file_path)
 		if _scene_history.size() > 16:
 			_scene_history.pop_front()
 	clear_modals()
-	get_tree().paused = false
+	_external_pause_count = 0
+	sync_pause_state()
 	Engine.time_scale = 1.0
 	if GameState.animations_enabled() and _transition_rect != null and get_tree().current_scene != null:
 		_is_transitioning = true
-		var tw: Tween = create_tween()
-		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-		tw.tween_property(_transition_rect, "color:a", 1.0, FADE_DURATION * 0.7)
-		tw.tween_callback(func() -> void:
-			get_tree().change_scene_to_file(scene_path)
-		)
-		tw.tween_property(_transition_rect, "color:a", 0.0, FADE_DURATION * 0.8)
-		tw.tween_callback(func() -> void:
+		_transition_tween = create_tween()
+		_transition_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		_transition_tween.tween_property(_transition_rect, "color:a", 1.0, FADE_DURATION * 0.65)
+		_transition_tween.tween_callback(func() -> void:
+			var tree: SceneTree = get_tree()
+			if tree != null:
+				tree.change_scene_to_file(scene_path)
 			_is_transitioning = false
 		)
+		_transition_tween.tween_property(_transition_rect, "color:a", 0.0, FADE_DURATION * 0.75)
 	else:
 		get_tree().change_scene_to_file(scene_path)
 
@@ -169,12 +124,6 @@ func push_modal(scene_path: String, data: Dictionary = {}) -> Control:
 	if packed == null:
 		return null
 
-	if _modal_stack.is_empty() and not _is_modal_pause_active:
-		_was_paused_before_stack = get_tree().paused
-		_is_modal_pause_active = true
-	if _modal_stack.is_empty():
-		get_tree().paused = true
-
 	var prev_focus: Control = get_viewport().gui_get_focus_owner()
 	_focus_restore_stack.append(prev_focus)
 
@@ -183,6 +132,7 @@ func push_modal(scene_path: String, data: Dictionary = {}) -> Control:
 	_modal_layer.add_child(modal)
 	_modal_stack.append(modal)
 	_fit_modal_to_safe_viewport(modal)
+	sync_pause_state()
 
 	if modal.has_method("setup") and not data.is_empty():
 		modal.call("setup", data)
@@ -198,49 +148,37 @@ func push_modal(scene_path: String, data: Dictionary = {}) -> Control:
 
 func pop_modal() -> void:
 	if _modal_stack.is_empty():
+		sync_pause_state()
 		return
 	var top: Control = _modal_stack.pop_back()
 	var restore: Control = _focus_restore_stack.pop_back() if not _focus_restore_stack.is_empty() else null
-	if _modal_stack.is_empty():
-		get_tree().paused = _was_paused_before_stack
-		_is_modal_pause_active = false
 	if is_instance_valid(top):
-		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	if GameState.animations_enabled() and is_instance_valid(top):
-		var top_wr: WeakRef = weakref(top)
-		var res_wr: WeakRef = weakref(restore)
-		var tw: Tween = create_tween()
-		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-		tw.tween_property(top, "modulate:a", 0.0, FADE_DURATION)
-		tw.finished.connect(func() -> void:
-			var top_obj: Object = top_wr.get_ref()
-			if top_obj != null and is_instance_valid(top_obj):
-				(top_obj as Node).queue_free()
-			_after_modal_popped(res_wr.get_ref() as Control)
-		)
-	else:
-		if is_instance_valid(top):
-			top.queue_free()
-		_after_modal_popped(restore)
-
-
-func _after_modal_popped(restore: Control) -> void:
-	if _modal_stack.is_empty():
-		get_tree().paused = _was_paused_before_stack
-		_is_modal_pause_active = false
+		top.visible = false
+		top.process_mode = Node.PROCESS_MODE_DISABLED
+		_disable_mouse_recursive(top)
+		top.queue_free()
+	sync_pause_state()
 	if is_instance_valid(restore) and restore.is_visible_in_tree():
 		restore.grab_focus()
+
+
+func _disable_mouse_recursive(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for ch: Node in node.get_children():
+		_disable_mouse_recursive(ch)
 
 
 func clear_modals() -> void:
 	for m: Control in _modal_stack:
 		if is_instance_valid(m):
+			m.visible = false
+			m.process_mode = Node.PROCESS_MODE_DISABLED
+			_disable_mouse_recursive(m)
 			m.queue_free()
 	_modal_stack.clear()
 	_focus_restore_stack.clear()
-	_is_modal_pause_active = false
-	get_tree().paused = false
+	sync_pause_state()
 
 
 func has_open_modals() -> bool:

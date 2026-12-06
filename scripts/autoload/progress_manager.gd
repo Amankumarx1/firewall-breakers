@@ -82,10 +82,26 @@ var concept_attempts: Dictionary = {}
 var concept_xp_awarded: Dictionary = {}
 var attack_concepts_learned: Dictionary = {}
 var defence_concepts_learned: Dictionary = {}
+var _save_dirty: bool = false
+var _save_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_profile()
+
+
+func _process(delta: float) -> void:
+	if _save_dirty:
+		_save_cooldown -= delta
+		if _save_cooldown <= 0.0:
+			flush_save_now()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		if _save_dirty:
+			flush_save_now()
 
 
 func get_player_level() -> int:
@@ -493,6 +509,14 @@ func set_username(new_name: String) -> void:
 
 
 func save_profile() -> void:
+	_save_dirty = true
+	if _save_cooldown <= 0.0:
+		_save_cooldown = 1.2
+
+
+func flush_save_now() -> void:
+	_save_dirty = false
+	_save_cooldown = 0.0
 	var payload: Dictionary = {
 		"schema_version": 5,
 		"player_username": player_username,

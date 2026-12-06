@@ -35,6 +35,8 @@ var _shake_intensity: float = 0.0
 var _shake_timer: float = 0.0
 var _pending_end_state: String = ""
 var _pending_end_data: Dictionary = {}
+var _sparks: Array[Dictionary] = []
+var _spark_drawer: Node2D = null
 
 
 func _ready() -> void:
@@ -55,6 +57,10 @@ func _ready() -> void:
 	wave_spawner.initialize_campaign(route_manager, active_ld)
 	_connect_signals()
 	_fit_battlefield_to_viewport()
+	if effects_container != null:
+		_spark_drawer = Node2D.new()
+		_spark_drawer.draw.connect(_on_spark_drawer_draw)
+		effects_container.add_child(_spark_drawer)
 	AudioManager.play_music("build_loop")
 	_update_server_core_label(GameState.integrity, GameState.MAX_INTEGRITY)
 
@@ -306,6 +312,22 @@ func _process(delta: float) -> void:
 				randf_range(-_shake_intensity, _shake_intensity)
 			)
 
+	if not _sparks.is_empty():
+		var i: int = _sparks.size() - 1
+		while i >= 0:
+			var sp: Dictionary = _sparks[i]
+			var rem: float = float(sp["life"]) - delta
+			if rem <= 0.0:
+				_sparks.remove_at(i)
+			else:
+				sp["life"] = rem
+				sp["pos"] = (sp["pos"] as Vector2) + (sp["vel"] as Vector2) * delta
+			i -= 1
+		if _spark_drawer != null:
+			_spark_drawer.queue_redraw()
+	elif _spark_drawer != null and _sparks.is_empty():
+		pass
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
@@ -357,50 +379,44 @@ func _unhandled_input(event: InputEvent) -> void:
 				break
 
 
-func _on_enemy_killed(_enemy: Node2D, _reward: int, world_pos: Vector2) -> void:
-	if not GameState.animations_enabled():
+func _on_spark_drawer_draw() -> void:
+	if _spark_drawer == null:
 		return
-	var particles: CPUParticles2D = CPUParticles2D.new()
-	particles.global_position = world_pos
-	particles.emitting = true
-	particles.one_shot = true
-	particles.explosiveness = 0.9
-	particles.amount = 10
-	particles.lifetime = 0.35
-	particles.spread = 180.0
-	particles.initial_velocity_min = 35.0
-	particles.initial_velocity_max = 85.0
-	particles.scale_amount_min = 2.0
-	particles.scale_amount_max = 4.0
-	particles.color = UITokens.THREAT_RED
-	effects_container.add_child(particles)
-	var tw: Tween = particles.create_tween()
-	tw.tween_interval(0.6)
-	tw.tween_callback(particles.queue_free)
+	for sp: Dictionary in _sparks:
+		var ratio: float = clampf(float(sp["life"]) / maxf(0.01, float(sp["max_life"])), 0.0, 1.0)
+		var col: Color = sp["color"] as Color
+		var sz: float = float(sp["size"]) * (0.45 + 0.55 * ratio)
+		var p: Vector2 = _spark_drawer.to_local(sp["pos"] as Vector2)
+		_spark_drawer.draw_rect(Rect2(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz), Color(col.r, col.g, col.b, ratio))
+
+
+func _spawn_spark_burst(world_pos: Vector2, spark_color: Color, count: int, life: float, max_spd: float) -> void:
+	if not is_inside_tree() or _spark_drawer == null or not GameState.animations_enabled():
+		return
+	for _k: int in range(count):
+		if _sparks.size() >= 140:
+			_sparks.remove_at(0)
+		var ang: float = randf_range(0.0, TAU)
+		var spd: float = randf_range(24.0, max_spd)
+		_sparks.append({
+			"pos": world_pos,
+			"vel": Vector2(cos(ang), sin(ang)) * spd,
+			"life": life,
+			"max_life": life,
+			"size": randf_range(2.0, 4.0),
+			"color": spark_color,
+		})
+	_spark_drawer.queue_redraw()
+
+
+func _on_enemy_killed(_enemy: Node2D, _reward: int, world_pos: Vector2) -> void:
+	_spawn_spark_burst(world_pos, UITokens.THREAT_RED, 8, 0.35, 85.0)
 
 
 func _spawn_impact_spark(world_pos: Vector2, spark_color: Color) -> void:
-	if not is_inside_tree() or effects_container == null or not GameState.animations_enabled():
-		return
 	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
 	var is_mob: bool = bool(rmgr.call("is_mobile")) if rmgr != null else false
-	var particles: CPUParticles2D = CPUParticles2D.new()
-	particles.global_position = world_pos
-	particles.emitting = true
-	particles.one_shot = true
-	particles.explosiveness = 1.0
-	particles.amount = 4 if is_mob else 6
-	particles.lifetime = 0.22
-	particles.spread = 180.0
-	particles.initial_velocity_min = 25.0
-	particles.initial_velocity_max = 65.0
-	particles.scale_amount_min = 1.5
-	particles.scale_amount_max = 3.0
-	particles.color = spark_color
-	effects_container.add_child(particles)
-	var tw: Tween = particles.create_tween()
-	tw.tween_interval(0.4)
-	tw.tween_callback(particles.queue_free)
+	_spawn_spark_burst(world_pos, spark_color, 3 if is_mob else 5, 0.24, 65.0)
 
 
 func _spawn_floating_text(p_text: String, world_pos: Vector2, p_color: Color) -> void:

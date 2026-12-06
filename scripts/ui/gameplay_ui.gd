@@ -93,7 +93,8 @@ var _banner_timer: float = 0.0
 var _soc_timer: float = 0.0
 var _soc_cooldown: float = 0.0
 var _pending_room_action: String = ""
-var _was_paused_for_confirm: bool = false
+var _confirm_paused_lock: bool = false
+var _insp_refresh_accum: float = 0.0
 var _em_cooldowns: Dictionary = {
 	"isolate": 0.0,
 	"traffic_filter": 0.0,
@@ -646,8 +647,9 @@ func _refresh_next_wave_preview() -> void:
 
 func _open_room_confirm(action_id: String, msg: String) -> void:
 	_pending_room_action = action_id
-	_was_paused_for_confirm = get_tree().paused
-	get_tree().paused = true
+	if not _confirm_paused_lock:
+		_confirm_paused_lock = true
+		UIManager.set_external_pause(true)
 	confirm_label.text = msg
 	confirm_modal.visible = true
 	confirm_no_btn.grab_focus()
@@ -657,8 +659,9 @@ func _close_room_confirm() -> void:
 	AudioManager.play_sfx("ui_click")
 	_pending_room_action = ""
 	confirm_modal.visible = false
-	if not UIManager.has_open_modals():
-		get_tree().paused = _was_paused_for_confirm
+	if _confirm_paused_lock:
+		_confirm_paused_lock = false
+		UIManager.set_external_pause(false)
 
 
 func _confirm_room_action() -> void:
@@ -666,7 +669,9 @@ func _confirm_room_action() -> void:
 	var action: String = _pending_room_action
 	_pending_room_action = ""
 	confirm_modal.visible = false
-	get_tree().paused = false
+	if _confirm_paused_lock:
+		_confirm_paused_lock = false
+		UIManager.set_external_pause(false)
 	Engine.time_scale = 1.0
 	if action == "exit_room":
 		AudioManager.play_music("build_loop")
@@ -791,13 +796,20 @@ func _process(delta: float) -> void:
 		_refresh_emergency_buttons()
 	if _selected_enemy != null:
 		if is_instance_valid(_selected_enemy) and _selected_enemy.is_alive():
-			_refresh_inspector()
+			_insp_refresh_accum += delta
+			if _insp_refresh_accum >= 0.15:
+				_insp_refresh_accum = 0.0
+				_refresh_inspector()
 		else:
 			_selected_enemy = null
+			_insp_refresh_accum = 0.0
 			_refresh_inspector()
 
 
 func _exit_tree() -> void:
+	if _confirm_paused_lock:
+		_confirm_paused_lock = false
+		UIManager.set_external_pause(false)
 	if Events.integrity_changed.is_connected(_update_integrity):
 		Events.integrity_changed.disconnect(_update_integrity)
 	if Events.patch_points_changed.is_connected(_update_patch_points):

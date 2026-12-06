@@ -13,6 +13,8 @@ var _audio_unlocked: bool = false
 var _master_linear: float = 1.0
 var _music_linear: float = 0.75
 var _sfx_linear: float = 0.85
+var _last_sfx_msec: Dictionary = {}
+const COMBAT_DEBOUNCE_SFX: Array[String] = ["enemy_hit", "packet_shot", "waf_shot", "enemy_death"]
 
 
 func _ready() -> void:
@@ -104,6 +106,11 @@ func play_sfx(sfx_name: String) -> void:
 		resolved = "upgrade"
 	elif resolved == "error_buzz":
 		resolved = "error"
+	if resolved in COMBAT_DEBOUNCE_SFX:
+		var now_ms: int = Time.get_ticks_msec()
+		if now_ms - int(_last_sfx_msec.get(resolved, -1000)) < 45:
+			return
+		_last_sfx_msec[resolved] = now_ms
 	var stream: AudioStream = _sfx_streams.get(resolved, null) as AudioStream
 	if stream == null:
 		return

@@ -64,7 +64,7 @@ func recompute_layout() -> void:
 	var prev_portrait: bool = is_portrait
 	physical_size = win_sz
 	aspect_ratio = float(win_sz.x) / float(maxi(1, win_sz.y))
-	is_portrait = win_sz.y > win_sz.x
+	is_portrait = win_sz.y > win_sz.x + 24
 
 	var eff_w: int = maxi(win_sz.x, win_sz.y) if is_portrait else win_sz.x
 	var eff_h: int = mini(win_sz.x, win_sz.y) if is_portrait else win_sz.y
@@ -79,7 +79,8 @@ func recompute_layout() -> void:
 
 	var root_vp: Window = get_tree().root
 	if root_vp != null and _simulated_size == Vector2i.ZERO:
-		root_vp.content_scale_factor = current_content_scale
+		if not is_equal_approx(root_vp.content_scale_factor, current_content_scale):
+			root_vp.content_scale_factor = current_content_scale
 
 	# Compute resulting logical viewport coordinates cleanly
 	var base_expand_scale: float = minf(float(win_sz.x) / REF_WIDTH, float(win_sz.y) / REF_HEIGHT)
@@ -246,13 +247,9 @@ func _update_portrait_overlay() -> void:
 	if _portrait_overlay == null:
 		return
 	_portrait_overlay.visible = is_portrait
-	var tree: SceneTree = get_tree()
-	if tree == null:
-		return
-	if is_portrait and not _paused_by_portrait:
-		_was_paused_before_portrait = tree.paused
-		_paused_by_portrait = true
-		tree.paused = true
-	elif not is_portrait and _paused_by_portrait:
-		_paused_by_portrait = false
-		tree.paused = _was_paused_before_portrait
+	_paused_by_portrait = is_portrait
+	var uim: Node = get_node_or_null("/root/UIManager")
+	if uim != null and uim.has_method("sync_pause_state"):
+		uim.call("sync_pause_state")
+	elif get_tree() != null:
+		get_tree().paused = is_portrait
