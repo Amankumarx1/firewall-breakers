@@ -973,17 +973,29 @@ func _apply_responsive_profile(prof: int, safe: Dictionary) -> void:
 	var rmgr_cur: Node = get_node_or_null("/root/ResponsiveManager")
 	var vp_cur: Vector2 = rmgr_cur.get("logical_size") as Vector2 if rmgr_cur != null else get_viewport_rect().size
 	var show_rails: bool = (prof <= 1) and vp_cur.x >= 1000.0
+	var dock_off_y: float = dock_h_cur(prof) + float(sb)
+	var rail_top_y: float = (62.0 if not GameState.sandbox_mode else 60.0) + float(st)
 	if _left_rail != null:
 		_left_rail.visible = show_rails
-		_left_rail.position = Vector2(8.0 + float(sl), (62.0 if not GameState.sandbox_mode else 60.0) + float(st))
-		_left_rail.size = Vector2(184.0, maxf(240.0, vp_cur.y - _left_rail.position.y - (dock_h_cur(prof) + float(sb) + 8.0)))
+		_left_rail.anchor_left = 0.0
+		_left_rail.anchor_right = 0.0
+		_left_rail.anchor_top = 0.0
+		_left_rail.anchor_bottom = 1.0
+		_left_rail.offset_left = 8.0 + float(sl)
+		_left_rail.offset_right = 192.0 + float(sl)
+		_left_rail.offset_top = rail_top_y
+		_left_rail.offset_bottom = -(dock_off_y + 8.0)
 	if _right_rail != null:
 		_right_rail.visible = show_rails
-		var rr_top: float = (62.0 if not GameState.sandbox_mode else 60.0) + float(st)
-		var rr_h: float = maxf(220.0, vp_cur.y - rr_top - (dock_h_cur(prof) + float(sb) + (50.0 if not GameState.sandbox_mode else 8.0)))
-		_right_rail.position = Vector2(vp_cur.x - float(sr) - 210.0, rr_top)
-		_right_rail.custom_minimum_size = Vector2(202.0, rr_h)
-		_right_rail.size = Vector2(202.0, rr_h)
+		_right_rail.anchor_left = 1.0
+		_right_rail.anchor_right = 1.0
+		_right_rail.anchor_top = 0.0
+		_right_rail.anchor_bottom = 1.0
+		_right_rail.custom_minimum_size = Vector2(202.0, 0.0)
+		_right_rail.offset_left = -(210.0 + float(sr))
+		_right_rail.offset_right = -(8.0 + float(sr))
+		_right_rail.offset_top = rail_top_y
+		_right_rail.offset_bottom = -(dock_off_y + (50.0 if not GameState.sandbox_mode else 8.0))
 
 	if start_wave_btn != null:
 		var dock_off: float = 78.0 if is_mob else (96.0 if is_tab else 120.0)
@@ -1132,9 +1144,11 @@ func _is_command_rails_visible() -> bool:
 func _setup_command_rails() -> void:
 	_left_rail = VBoxContainer.new()
 	_left_rail.name = "LeftCommandRail"
+	_left_rail.clip_contents = true
 	_left_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left_rail.add_theme_constant_override("separation", 8)
 	add_child(_left_rail)
+	move_child(_left_rail, 0)
 
 	# 1. MISSION OBJECTIVES CARD
 	var obj_panel: PanelContainer = PanelContainer.new()
@@ -1220,6 +1234,7 @@ func _setup_command_rails() -> void:
 	_right_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_right_rail.add_theme_constant_override("separation", 6)
 	add_child(_right_rail)
+	move_child(_right_rail, 1)
 
 	# 3. TARGET INTELLIGENCE CARD
 	var intel_panel: PanelContainer = PanelContainer.new()
