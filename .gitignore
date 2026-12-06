@@ -7,10 +7,10 @@ build/
 exports/
 releases/*
 !releases/.gdignore
-!releases/v1.0.0/
-releases/v1.0.0/*
-!releases/v1.0.0/documentation/
-!releases/v1.0.0/web/
+!releases/*/
+releases/*/*
+!releases/*/documentation/
+!releases/*/web/
 *.zip
 *.exe
 
