@@ -5,36 +5,36 @@
 [resource]
 script = ExtResource("1_dld")
 id = "layout_m02"
-map_id = "data_center"
-display_name = "Ch2 Layered Core (Data Center)"
+map_id = "server_room"
+display_name = "Ch1 Telemetry Mapping (Server Room)"
 placements = Array[Dictionary]([{
-"grid": Vector2i(14, 4),
+"grid": Vector2i(25, 5),
 "level": 1,
 "starts_hidden": false,
 "tower_id": "packet_filter",
-"zone": "dmz"
+"zone": "app"
 }, {
-"grid": Vector2i(26, 6),
+"grid": Vector2i(18, 5),
 "level": 1,
 "starts_hidden": true,
-"tower_id": "rate_limiter",
-"zone": "fabric"
+"tower_id": "email_filter",
+"zone": "public"
 }, {
-"grid": Vector2i(42, 6),
+"grid": Vector2i(46, 6),
 "level": 1,
 "starts_hidden": true,
-"tower_id": "waf",
-"zone": "vault"
+"tower_id": "ids_ips",
+"zone": "app"
 }, {
-"grid": Vector2i(48, 12),
+"grid": Vector2i(36, 21),
 "level": 1,
 "starts_hidden": true,
-"tower_id": "encryption_gateway",
-"zone": "vault"
+"tower_id": "honeypot",
+"zone": "employee"
 }, {
-"grid": Vector2i(16, 16),
+"grid": Vector2i(16, 18),
 "level": 1,
 "starts_hidden": true,
-"tower_id": "patch_server",
-"zone": "identity"
+"tower_id": "edr_sentinel",
+"zone": "employee"
 }])

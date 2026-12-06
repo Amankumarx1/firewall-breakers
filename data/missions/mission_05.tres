@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_m05.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "mission_05"
+title = "Op Phish Relay"
+chapter = 3
+map_id = "data_center"
+objective_type = "breach"
+target_zone = "core"
+seed = 30101
+starting_budget = 500
+starting_ep = 6
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized Data Center email-and-identity test lanes with MFA Gateways and EDR visibility."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Real employee mailboxes, live identity directories, and external domains are strictly out of bounds."
+briefing = "North Email Filter deals 3x damage to Phishing Bait. Pair SPOOF or alternate API/VPN routes while managing Detection."
+defender_lesson = "Email authentication (SPF/DKIM/DMARC), phishing-resistant MFA, and user reporting neutralize social delivery lures."
+par_waves = 4
+par_detection = 50.0

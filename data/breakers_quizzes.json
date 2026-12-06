@@ -1,0 +1,86 @@
+[
+  {
+    "chapter": 1,
+    "difficulty": "Beginner",
+    "type": "Rules of Engagement",
+    "topic": "Authorized Recon",
+    "q": "Before running any security reconnaissance simulation, what document defines allowed targets and limits?",
+    "opts": [
+      "Written Rules of Engagement (ROE) specifying scope and explicit authorization",
+      "A social media poll",
+      "Any public website search engine result"
+    ],
+    "ans": 0,
+    "explain": "Real systems may only be tested with explicit written authorization; ROE prevents out-of-bounds harm."
+  },
+  {
+    "chapter": 1,
+    "difficulty": "Beginner",
+    "type": "Detection Awareness",
+    "topic": "Honeypots & Telemetry",
+    "q": "Why does touching a Honeypot decoy spike Detection dramatically (+10%) in Firewall Breakers?",
+    "opts": [
+      "Because decoys have no legitimate users, so any interaction gives defenders high-confidence alert evidence",
+      "Because honeypots boost server CPU clock speeds",
+      "Because decoys delete attacker EP"
+    ],
+    "ans": 0,
+    "explain": "Honeypots attract unintended probing and give SOC analysts near-zero false-positive alerts."
+  },
+  {
+    "chapter": 2,
+    "difficulty": "Beginner",
+    "type": "Strategy",
+    "topic": "Defense in Depth",
+    "q": "Why does sending >50% of a single attack unit type hurt you in later waves?",
+    "opts": [
+      "The Defender AI identifies the dominant pattern and deploys its direct counter control next wave",
+      "Budget resets to  automatically",
+      "All gateways reverse direction"
+    ],
+    "ans": 0,
+    "explain": "Diversifying units forces defenders to split budget/placements across multiple control layers."
+  },
+  {
+    "chapter": 2,
+    "difficulty": "Intermediate",
+    "type": "Data Protection",
+    "topic": "Encryption & Exfiltration",
+    "q": "Which defensive control cuts Data Exfiltrator yield inside DATABASE NET even if an infiltrator arrives?",
+    "opts": [
+      "Encryption Gateway protecting stored data and egress payloads",
+      "Increasing monitor brightness",
+      "Disabling logging on the database server"
+    ],
+    "ans": 0,
+    "explain": "Strong encryption at rest ensures stolen blocks cannot simply be read directly without keys."
+  },
+  {
+    "chapter": 3,
+    "difficulty": "Beginner",
+    "type": "Email & Identity",
+    "topic": "Phishing Defence",
+    "q": "Which pairing stops Phishing Bait lures most effectively in both the game and real organizations?",
+    "opts": [
+      "Email Filter (3x damage) + MFA Gateway + trained reporting culture",
+      "Opening port 25 to every host",
+      "Shared team admin passwords"
+    ],
+    "ans": 0,
+    "explain": "Email authentication filters suspicious lures before inbox arrival while MFA blocks stolen credentials."
+  },
+  {
+    "chapter": 3,
+    "difficulty": "Intermediate",
+    "type": "Availability Defence",
+    "topic": "Rate Limiting",
+    "q": "How do defenders stop volumetric DDoS Swarm floods from starving downstream WAF and filters?",
+    "opts": [
+      "Deploy a Rate Limiter to shed excess per-source flood bursts before L7 controls saturate",
+      "Disable caching entirely",
+      "Route every request into the Database Core"
+    ],
+    "ans": 0,
+    "explain": "Rate Limiters cap request rates at the edge so backend inspection stays responsive for real users."
+  }
+]

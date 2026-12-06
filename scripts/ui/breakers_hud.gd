@@ -495,9 +495,13 @@ func _build_ui() -> void:
 	btn_row.add_child(_replay_btn)
 
 	_next_btn = Button.new()
-	_next_btn.text = "NEXT MISSION (OP DEEP VAULT)"
+	_next_btn.text = "NEXT MISSION"
 	_next_btn.pressed.connect(func() -> void:
-		AttackManager.selected_mission_path = "res://data/missions/mission_02.tres"
+		if mission != null and mission.id.begins_with("mission_0"):
+			var num: int = clampi(int(mission.id.right(2)) + 1, 1, 6)
+			AttackManager.selected_mission_path = "res://data/missions/mission_%02d.tres" % num
+		else:
+			AttackManager.selected_mission_path = "res://data/missions/mission_02.tres"
 		UIManager.change_scene("res://scenes/levels/breakers_mission.tscn")
 	)
 	btn_row.add_child(_next_btn)
@@ -521,7 +525,11 @@ func _populate_debrief(stats: Dictionary) -> void:
 		int(stats.get("xp", 0)),
 	]
 	_debrief_lesson.text = "DEFENDER TAKEAWAY: %s" % str(stats.get("defender_lesson", ""))
-	_next_btn.visible = (mission == null or mission.id == "mission_01")
+	var has_next: bool = (mission != null and mission.id != "mission_06")
+	_next_btn.visible = has_next
+	if has_next and mission != null:
+		var next_num: int = clampi(int(mission.id.right(2)) + 1, 2, 6)
+		_next_btn.text = "NEXT MISSION (M%02d)" % next_num
 
 	for ch: Node in _playbook_box.get_children():
 		ch.queue_free()

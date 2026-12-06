@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_m03.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "mission_03"
+title = "Op Mixed Loadout"
+chapter = 2
+map_id = "server_room"
+objective_type = "breach"
+target_zone = "core"
+seed = 20101
+starting_budget = 500
+starting_ep = 6
+wave_limit = 4
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized Server Room staging perimeter protected by layered WAF, Rate Limiter, and Email Filtering."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Production customer endpoints and external cloud services are out of bounds."
+briefing = "Avoid monoculture waves: sending >50% of one unit type trains the Defender AI to place its direct counter next wave."
+defender_lesson = "Defense in depth ensures no single unit type bypasses every control layer; defenders adapt to repeated patterns."
+par_waves = 3
+par_detection = 45.0

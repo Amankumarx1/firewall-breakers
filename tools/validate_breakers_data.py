@@ -68,14 +68,41 @@ for lf in layout_files:
     for tid in re.findall(r'"tower_id":\s*"([^"]+)"', txt):
         check(tid in tower_ids, f"Invalid tower_id '{tid}' in {lf.name}")
 
-check(len(mission_files) >= 2, f"Expected >= 2 missions, found {len(mission_files)}")
+check(len(mission_files) >= 6, f"Expected >= 6 missions (Ch 1-3 MVP), found {len(mission_files)}")
 for mf in mission_files:
     txt = mf.read_text(encoding="utf-8")
     check('roe_scope = "' in txt and 'roe_authorization = "' in txt, f"Missing Rules of Engagement fields in {mf.name}")
 
-# Verify res:// references & safety scan across new MP-2 files
+# Verify 12 Breakers Encyclopedia entries & 6 Chapter 1-3 Quizzes
+import json
+enc_json = ROOT / "data/attack_encyclopedia.json"
+enc_list = json.loads(enc_json.read_text(encoding="utf-8"))
+enc_by_id = {e.get("id", ""): e for e in enc_list if isinstance(e, dict)}
+CORE_ENC_IDS = [
+    "phishing", "ddos", "sql_injection", "worm", "trojan", "data_exfiltration",
+    "reconnaissance_scanning", "header_spoofing", "network_pivoting",
+    "stealth_obfuscation", "credential_stuffing", "zero_day",
+]
+for cid in CORE_ENC_IDS:
+    check(cid in enc_by_id, f"Missing core encyclopedia entry '{cid}'")
+    if cid in enc_by_id:
+        e = enc_by_id[cid]
+        for req_k in ("concept", "why_it_works", "defender_view", "controls", "safe_practice", "quiz"):
+            check(bool(e.get(req_k)), f"Encyclopedia entry '{cid}' missing '{req_k}'")
+        for c_id in e.get("controls", []):
+            check(c_id in tower_ids, f"Unknown control '{c_id}' in encyclopedia '{cid}'")
+
+quiz_json = ROOT / "data/breakers_quizzes.json"
+check(quiz_json.exists(), "Missing data/breakers_quizzes.json")
+quizzes = json.loads(quiz_json.read_text(encoding="utf-8")) if quiz_json.exists() else []
+check(len(quizzes) >= 6, f"Expected >= 6 Ch 1-3 quiz questions, found {len(quizzes)}")
+for ch in (1, 2, 3):
+    ch_cnt = sum(1 for q in quizzes if q.get("chapter") == ch)
+    check(ch_cnt >= 2, f"Expected >= 2 questions for Chapter {ch}, found {ch_cnt}")
+
+# Verify res:// references & safety scan across new MP-2..MP-7 files
 res_re = re.compile(r"res://[A-Za-z0-9_./\-]+")
-for p in unit_files + ability_files + layout_files + mission_files:
+for p in unit_files + ability_files + layout_files + mission_files + [enc_json, quiz_json]:
     txt = p.read_text(encoding="utf-8")
     for ref in res_re.findall(txt):
         disk = ROOT / ref.replace("res://", "")
@@ -83,7 +110,7 @@ for p in unit_files + ability_files + layout_files + mission_files:
     for pat in UNSAFE_PATTERNS:
         check(re.search(pat, txt, re.I) is None, f"Unsafe pattern '{pat}' detected in {p.name}")
 
-print(f"Units={len(unit_files)} Abilities={len(ability_files)} Layouts={len(layout_files)} Missions={len(mission_files)} Errors={len(errors)}")
+print(f"Units={len(unit_files)} Abilities={len(ability_files)} Layouts={len(layout_files)} Missions={len(mission_files)} EncyclopediaMVP={len(CORE_ENC_IDS)} Quizzes={len(quizzes)} Errors={len(errors)}")
 for e in errors:
     print("ERROR:", e)
 if errors:

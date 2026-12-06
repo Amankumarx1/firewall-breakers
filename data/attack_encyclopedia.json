@@ -41,7 +41,15 @@
       "ans": 0,
       "explain": "Parameterized queries bind user input strictly as data so quotes cannot alter SQL structure."
     },
-    "related_mission": "sqli_lab"
+    "related_mission": "sqli_lab",
+    "concept": "Passing database query structure through untrusted application input fields.",
+    "why_it_works": "String-concatenated queries treat user characters as executable instructions instead of inert data.",
+    "defender_view": "Defenders fix the root cause using Parameterized Queries (Prepared Statements) and inspect traffic with a WAF.",
+    "controls": [
+      "waf",
+      "patch_server"
+    ],
+    "safe_practice": "Practice input validation and secure coding reviews strictly on local sandbox lab applications."
   },
   {
     "id": "xss",
@@ -256,7 +264,15 @@
       "ans": 0,
       "explain": "Prevention: Phishing-resistant MFA (FIDO2), email authentication filtering, and practical awareness training."
     },
-    "related_mission": ""
+    "related_mission": "",
+    "concept": "Tricking a person into trusting a deceptive message or fake login prompt.",
+    "why_it_works": "Works through urgency, authority, and routine trust rather than software bugs.",
+    "defender_view": "Defenders stop phishing with Email Filtering (SPF/DKIM/DMARC), phishing-resistant MFA, and a calm reporting culture.",
+    "controls": [
+      "email_filter",
+      "mfa_gateway"
+    ],
+    "safe_practice": "Run phishing awareness simulations only inside authorized training programs with written permission."
   },
   {
     "id": "spear_phishing",
@@ -378,7 +394,7 @@
       "type": "Topic Check",
       "q": "Should legitimate IT Support ever ask for your password or one-time MFA code?",
       "opts": [
-        "No \u2014 legitimate support uses admin workflows without asking for secrets",
+        "No — legitimate support uses admin workflows without asking for secrets",
         "Yes, on Fridays",
         "Only over public chat"
       ],
@@ -428,7 +444,15 @@
       "ans": 0,
       "explain": "Prevention/Mitigation: Token-bucket Rate Limiting, upstream ISP/CDN scrubbing, load balancing, firewall filtering (note basic rate limits alone cannot stop huge volumetric link saturation)."
     },
-    "related_mission": "recon"
+    "related_mission": "recon",
+    "concept": "Overwhelming a service or network queue with high-volume requests so legitimate traffic slows or drops.",
+    "why_it_works": "Shared connection tables, CPU cycles, and bandwidth can saturate faster than stateless filters drop junk traffic.",
+    "defender_view": "Defenders mitigate volumetric floods with Rate Limiters, Anycast scrubbing, caching, and upstream capacity.",
+    "controls": [
+      "rate_limiter",
+      "packet_filter"
+    ],
+    "safe_practice": "Perform load and resilience testing only against isolated staging infrastructure with approved traffic caps."
   },
   {
     "id": "mitm",
@@ -728,7 +752,16 @@
       "ans": 0,
       "explain": "Prevention: Unique password per account (password manager), mandatory MFA, login anomaly blocking."
     },
-    "related_mission": ""
+    "related_mission": "",
+    "concept": "Reusing breached password lists across external login portals hoping employees reused the same secret.",
+    "why_it_works": "Password reuse across personal and corporate accounts turns one third-party leak into another door.",
+    "defender_view": "Defenders block stolen credential logins using MFA Gateways, password managers, and login anomaly alerts.",
+    "controls": [
+      "mfa_gateway",
+      "rate_limiter",
+      "ids_ips"
+    ],
+    "safe_practice": "Audit password policies using synthetic test accounts strictly within approved identity testbeds."
   },
   {
     "id": "password_spraying",
@@ -763,7 +796,7 @@
       "type": "Topic Check",
       "q": "Why does Password Spraying evade basic per-account lockout thresholds?",
       "opts": [
-        "Each individual username sees only 1\u20132 failed tries per sweep",
+        "Each individual username sees only 1–2 failed tries per sweep",
         "It disables SQL",
         "It runs offline on laptops"
       ],
@@ -857,7 +890,16 @@
       "ans": 0,
       "explain": "Prevention & Containment: Network Segmentation, timely Patch Management, Antivirus/EDR quarantine. (Played directly in Defence Mode!)"
     },
-    "related_mission": "recon"
+    "related_mission": "recon",
+    "concept": "Self-propagating software that copies itself across reachable unpatched hosts without needing manual clicks.",
+    "why_it_works": "Flat networks and delayed patching let one host contact adjacent services rapidly.",
+    "defender_view": "Defenders halt worm propagation via timely Patch Management, Network Segmentation, and Antivirus/EDR containment.",
+    "controls": [
+      "patch_server",
+      "network_segmentation",
+      "antivirus"
+    ],
+    "safe_practice": "Study malware containment concepts only using isolated virtual snapshots and harmless simulation metrics."
   },
   {
     "id": "trojan",
@@ -900,7 +942,15 @@
       "ans": 0,
       "explain": "Prevention & Detection: Application Control (signed software allowlists), IDS/IPS, EDR, Least Privilege."
     },
-    "related_mission": "recon"
+    "related_mission": "recon",
+    "concept": "Software masquerading as a benign utility or trusted workflow while hiding unauthorized behavior.",
+    "why_it_works": "Static signature filters trust innocent metadata and outward appearances.",
+    "defender_view": "Defenders expose disguised threats with IDS/IPS anomaly inspection, behavioral EDR Sentinels, and least privilege.",
+    "controls": [
+      "ids_ips",
+      "edr_sentinel"
+    ],
+    "safe_practice": "Evaluate behavioral monitoring concepts solely within approved sandbox lab topologies."
   },
   {
     "id": "ransomware",
@@ -923,11 +973,11 @@
     ],
     "how_to_detect": "EDR mass-encryption behavior alerts, SIEM privilege/backup-deletion alarms.",
     "detection": "EDR mass-encryption behavior alerts, SIEM privilege/backup-deletion alarms.",
-    "how_to_prevent": "Prevention & Recovery: Offline/immutable Backups (supports Recovery \u2014 does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response.",
-    "prevention": "Prevention & Recovery: Offline/immutable Backups (supports Recovery \u2014 does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response.",
+    "how_to_prevent": "Prevention & Recovery: Offline/immutable Backups (supports Recovery — does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response.",
+    "prevention": "Prevention & Recovery: Offline/immutable Backups (supports Recovery — does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response.",
     "potential_impact": "Halts business/hospital/city operations; paying does not guarantee safe recovery.",
-    "practical_example": "Game link: Ransomware Boss disables nearby towers in Wave 10 \u2014 Backup Vault protects recovery & halves impact!",
-    "real_world_example": "Game link: Ransomware Boss disables nearby towers in Wave 10 \u2014 Backup Vault protects recovery & halves impact!",
+    "practical_example": "Game link: Ransomware Boss disables nearby towers in Wave 10 — Backup Vault protects recovery & halves impact!",
+    "real_world_example": "Game link: Ransomware Boss disables nearby towers in Wave 10 — Backup Vault protects recovery & halves impact!",
     "related_defenses": [
       "backup_and_recovery",
       "edr",
@@ -942,7 +992,7 @@
         "Backups delete firewalls"
       ],
       "ans": 0,
-      "explain": "Prevention & Recovery: Offline/immutable Backups (supports Recovery \u2014 does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response."
+      "explain": "Prevention & Recovery: Offline/immutable Backups (supports Recovery — does not stop initial infection!), EDR containment, Least Privilege, MFA, Incident Response."
     },
     "related_mission": "recon"
   },
@@ -1051,8 +1101,8 @@
     ],
     "how_to_detect": "Behavioral EDR, heuristic anomaly IPS, SIEM threat hunting.",
     "detection": "Behavioral EDR, heuristic anomaly IPS, SIEM threat hunting.",
-    "how_to_prevent": "Mitigation & Response: Defense in depth \u2014 Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released.",
-    "prevention": "Mitigation & Response: Defense in depth \u2014 Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released.",
+    "how_to_prevent": "Mitigation & Response: Defense in depth — Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released.",
+    "prevention": "Mitigation & Response: Defense in depth — Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released.",
     "potential_impact": "Even up-to-date signature antivirus cannot match an unseen exploit pattern.",
     "practical_example": "Game link: Zero-Day enemies resist signature firewalls until Patch Server strips cloak or Lv3 IDS/IPS isolates them!",
     "real_world_example": "Game link: Zero-Day enemies resist signature firewalls until Patch Server strips cloak or Lv3 IDS/IPS isolates them!",
@@ -1070,9 +1120,18 @@
         "Zero-Days require bigger disks"
       ],
       "ans": 0,
-      "explain": "Mitigation & Response: Defense in depth \u2014 Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released."
+      "explain": "Mitigation & Response: Defense in depth — Behavioral monitoring (EDR/IPS), Network Segmentation/isolation, Least Privilege, and emergency Patch Management once released."
     },
-    "related_mission": "recon"
+    "related_mission": "recon",
+    "concept": "A previously undisclosed software weakness before vendor signatures or security patches exist.",
+    "why_it_works": "Purely signature-based checks cannot match a pattern nobody has cataloged yet.",
+    "defender_view": "Defenders limit unknown-flaw impact using behavioral EDR, IDS heuristics, Zero-Trust segmentation, and prompt emergency patching.",
+    "controls": [
+      "edr_sentinel",
+      "ids_ips",
+      "network_segmentation"
+    ],
+    "safe_practice": "Follow coordinated vulnerability disclosure rules and never probe production software without written permission."
   },
   {
     "id": "supply_chain_attack",
@@ -1213,6 +1272,151 @@
         "explain": "Restricting outbound paths and monitoring encrypted egress catches unauthorized bulk transfers."
       }
     ],
-    "related_mission": "traffic_inv"
+    "related_mission": "traffic_inv",
+    "concept": "Unauthorized transfer of sensitive database records or secrets across internal boundaries out of a network.",
+    "why_it_works": "Unencrypted storage or unmonitored egress channels can fail to distinguish bulk exports from normal API responses.",
+    "defender_view": "Defenders curb exfiltration with Encryption Gateways, DLP telemetry, Network Segmentation, and strict egress rules.",
+    "controls": [
+      "encryption_gateway",
+      "network_segmentation",
+      "edr_sentinel"
+    ],
+    "safe_practice": "Verify egress filtering and encryption-at-rest policies only on test datasets under explicit authorization."
+  },
+  {
+    "id": "reconnaissance_scanning",
+    "name": "Reconnaissance Scanning",
+    "category": "Discovery & Situational Awareness",
+    "difficulty": "Beginner",
+    "description": "Mapping visible controls, exposed ports, and gateway telemetry before deciding on a path.",
+    "concept": "Authorized discovery steps used to map reachable services and defensive posture inside scope.",
+    "why_it_works": "Over-exposed banners and verbose responses tell observers which controls sit behind each gateway.",
+    "defender_view": "Defenders minimize public banners, lock unused ports, and watch scan spikes with IDS/Honeypot alerts.",
+    "controls": [
+      "ids_ips",
+      "honeypot",
+      "packet_filter"
+    ],
+    "safe_practice": "Always verify signed Rules of Engagement and IP scope before running any discovery workflow.",
+    "quiz": {
+      "q": "What defensive trade-off arises whenever an operator increases active reconnaissance scans?",
+      "opts": [
+        "Scans raise Detection noise and can trip IDS/Honeypot sensors",
+        "Scans permanently delete server backups",
+        "Scans automatically disable MFA Gateways"
+      ],
+      "ans": 0,
+      "explain": "Active probing leaves telemetry traces that IDS/IPS and decoy Honeypots can flag early."
+    },
+    "what_it_is": "Concept of mapping gateway controls and visibility before committing resources.",
+    "how_it_works": "Observers probe in-scope boundaries and infer active defenses from timing or status signals.",
+    "how_to_detect": "Correlation of probe spikes across IDS/IPS sensors and Honeypot decoys.",
+    "how_to_prevent": "Minimize public exposure, rate-limit probes, and monitor honeypot touch events.",
+    "related_defenses": [
+      "ids_ips",
+      "honeypot"
+    ]
+  },
+  {
+    "id": "header_spoofing",
+    "name": "Header & Identity Spoofing",
+    "category": "Evasion Concepts",
+    "difficulty": "Beginner",
+    "description": "Falsifying surface sender metadata so stateless filters confuse an untrusted origin for a trusted one.",
+    "concept": "Impersonating unverified header fields to slip past shallow port or sender-name checks.",
+    "why_it_works": "Stateless filters only check surface tags unless cryptographic verification like SPF/DKIM/DMARC is enforced.",
+    "defender_view": "Defenders defeat spoofing with cryptographic Email Authentication (SPF/DKIM/DMARC), mTLS, and deep inspection.",
+    "controls": [
+      "email_filter",
+      "mfa_gateway",
+      "waf"
+    ],
+    "safe_practice": "Validate sender-verification rules only in controlled mail-routing sandboxes with explicit scope.",
+    "quiz": {
+      "q": "Why does header spoofing fail against properly enforced SPF, DKIM, and DMARC checks?",
+      "opts": [
+        "Cryptographic signatures and sender-policy alignment verify the true sending domain",
+        "DMARC shuts down the entire internet",
+        "Spoofed emails weigh more megabytes"
+      ],
+      "ans": 0,
+      "explain": "Cryptographic DKIM signing and SPF IP checks prevent forged From headers from passing authentication."
+    },
+    "what_it_is": "Falsifying surface header metadata to evade stateless rule checks.",
+    "how_it_works": "Shallow packet or mail rules check editable headers unless cryptographic verification is required.",
+    "how_to_detect": "DMARC failure telemetry, anomalous relay IPs, and TLS identity mismatches.",
+    "how_to_prevent": "Enforce SPF/DKIM/DMARC policies and mutual authentication between services.",
+    "related_defenses": [
+      "email_filter",
+      "mfa_gateway"
+    ]
+  },
+  {
+    "id": "network_pivoting",
+    "name": "Zone Pivoting & Lateral Movement",
+    "category": "Architecture & Segmentation",
+    "difficulty": "Intermediate",
+    "description": "Moving from an initial low-trust foothold across internal zone boundaries toward higher-value segments.",
+    "concept": "Transitioning from an exposed perimeter zone toward deeper internal subnets.",
+    "why_it_works": "Flat internal networks without east-west boundaries treat any internal host as equally trusted.",
+    "defender_view": "Defenders stop lateral movement and pivoting by enforcing Network Segmentation, micro-perimeters, and internal IDS.",
+    "controls": [
+      "network_segmentation",
+      "edr_sentinel",
+      "ids_ips"
+    ],
+    "safe_practice": "Map segmentation gaps only in approved red-team tabletop or simulation environments.",
+    "quiz": {
+      "q": "Which defensive architecture control directly blocks lateral pivoting between internal network zones?",
+      "opts": [
+        "Network Segmentation enforcing Zero-Trust east-west policies",
+        "Removing all password requirements inside the LAN",
+        "Turning off internal DNS logs"
+      ],
+      "ans": 0,
+      "explain": "Network Segmentation isolates zones so a breach in PUBLIC or EMPLOYEE NET cannot jump freely to DATABASE NET."
+    },
+    "what_it_is": "Transitioning across internal subnets toward critical assets after perimeter entry.",
+    "how_it_works": "If internal zones lack strict firewalling, access in one subnet unlocks adjacent tiers.",
+    "how_to_detect": "East-west traffic anomalies and unexpected cross-zone connections in EDR/IDS.",
+    "how_to_prevent": "Apply strict Network Segmentation and least-privilege inter-zone rules.",
+    "related_defenses": [
+      "network_segmentation",
+      "edr_sentinel"
+    ]
+  },
+  {
+    "id": "stealth_obfuscation",
+    "name": "Noise Control & Obfuscation Concepts",
+    "category": "Detection Engineering",
+    "difficulty": "Intermediate",
+    "description": "Blending activity with baseline patterns to stay below behavioral alerting thresholds.",
+    "concept": "Reducing noisy signatures so simple rule matches do not trigger immediate alerts.",
+    "why_it_works": "Rules tuned only for static signatures miss slower or transformed patterns.",
+    "defender_view": "Defenders counter evasion by pairing behavioral EDR analysis, encrypted-metadata anomaly baselines, and SIEM correlation.",
+    "controls": [
+      "edr_sentinel",
+      "ids_ips",
+      "honeypot"
+    ],
+    "safe_practice": "Test SOC alerting coverage strictly during purple-team exercises with written defender sign-off.",
+    "quiz": {
+      "q": "Why should SOC teams avoid relying solely on static signatures against stealthy activity?",
+      "opts": [
+        "Behavioral EDR and baseline anomaly monitoring still spot unusual execution even when signatures change",
+        "Behavioral sensors require zero electricity",
+        "Static signatures always block 100% of unknown variants"
+      ],
+      "ans": 0,
+      "explain": "Behavioral monitoring tracks actions and anomalies over time rather than fragile exact byte strings."
+    },
+    "what_it_is": "Minimizing signature noise to avoid crossing automated alert thresholds.",
+    "how_it_works": "Slow pacing and signal blending challenge rigid static-signature rules.",
+    "how_to_detect": "Behavioral EDR, long-window SIEM correlation, and honeypot traps.",
+    "how_to_prevent": "Combine behavior-based EDR with anomaly baselines and regular purple-team tuning.",
+    "related_defenses": [
+      "edr_sentinel",
+      "ids_ips"
+    ]
   }
 ]

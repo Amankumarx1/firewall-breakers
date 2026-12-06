@@ -13,6 +13,7 @@ const SCAN_RADIUS_TILES: float = 6.0 # In 32px control-tile units -> 192px tacti
 
 var is_active: bool = false
 var selected_mission_path: String = "res://data/missions/mission_01.tres"
+var selected_difficulty_override: String = "" # "" = mission default, or "standard"/"hardened"
 var active_mission: MissionData = null
 
 var budget: int = DEFAULT_BUDGET

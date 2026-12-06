@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_m06"
+map_id = "data_center"
+display_name = "Ch3 Flood Pressure (Data Center)"
+placements = Array[Dictionary]([{
+"grid": Vector2i(48, 7),
+"level": 2,
+"starts_hidden": false,
+"tower_id": "rate_limiter",
+"zone": "fabric"
+}, {
+"grid": Vector2i(42, 8),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "waf",
+"zone": "vault"
+}, {
+"grid": Vector2i(26, 7),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "packet_filter",
+"zone": "fabric"
+}, {
+"grid": Vector2i(37, 10),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "ids_ips",
+"zone": "vault"
+}, {
+"grid": Vector2i(25, 18),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "encryption_gateway",
+"zone": "identity"
+}, {
+"grid": Vector2i(34, 19),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "network_segmentation",
+"zone": "identity"
+}])

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_m04.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "mission_04"
+title = "Op Deep Vault"
+chapter = 2
+map_id = "data_center"
+objective_type = "exfiltrate"
+target_zone = "database"
+seed = 20202
+starting_budget = 500
+starting_ep = 6
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized Tier-3 Data Center lab segment; objective is simulated EXFIL inside DB VAULT."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Out-of-scope tenant partitions and external partner infrastructure must never be accessed."
+briefing = "Escort a Data Exfiltrator past WAF and Encryption Gateways into DB VAULT and trigger EXFIL while keeping Detection below 100%."
+defender_lesson = "Defense in depth combines WAF inspection, patching, and encryption at rest so vault data stays protected."
+par_waves = 4
+par_detection = 50.0

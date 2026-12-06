@@ -58,13 +58,12 @@ func _ready() -> void:
 
 	var breach_btn := Button.new()
 	breach_btn.name = "BreachOpsBtn"
-	breach_btn.text = "FIREWALL BREAKERS: RED TEAM OPS (CH 1-2)"
+	breach_btn.text = "FIREWALL BREAKERS: RED TEAM OPS (CH 1-3)"
 	breach_btn.custom_minimum_size = Vector2(0.0, 44.0)
 	breach_btn.add_theme_color_override("font_color", UITokens.THREAT_RED)
 	breach_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click")
-		AttackManager.selected_mission_path = "res://data/missions/mission_01.tres"
-		UIManager.change_scene("res://scenes/levels/breakers_mission.tscn")
+		UIManager.change_scene("res://scenes/ui/screens/breakers_hub.tscn")
 	)
 	if right_section != null:
 		right_section.add_child(breach_btn)

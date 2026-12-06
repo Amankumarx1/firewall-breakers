@@ -47,6 +47,9 @@ func _ready() -> void:
 		mission = MissionData.new()
 		mission.id = "mission_01"
 		mission.title = "Op Perimeter Recon"
+	if not AttackManager.selected_difficulty_override.is_empty():
+		mission = mission.duplicate() as MissionData
+		mission.difficulty = AttackManager.selected_difficulty_override
 
 	GameState.sandbox_mode = false
 	GameState.hardened_mode = (mission.difficulty == "hardened")
@@ -392,6 +395,16 @@ func _trigger_mission_end(won: bool, reason: String) -> void:
 
 	if ProgressManager != null:
 		ProgressManager.award_xp(xp_earned, "attack")
+		if won and mission != null:
+			var key: String = "breakers_%s" % mission.id
+			var prev_stars: int = int((ProgressManager.completed_missions.get(key, {}) as Dictionary).get("stars", 0))
+			if stars >= prev_stars:
+				ProgressManager.completed_missions[key] = {
+					"stars": stars,
+					"best_detection": DetectionManager.detection,
+					"waves_used": AttackManager.waves_launched,
+				}
+			ProgressManager.save_profile()
 
 	var stats: Dictionary = {
 		"mission_id": mission.id if mission != null else "mission_01",

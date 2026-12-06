@@ -127,12 +127,12 @@ func _run_tests() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	# --- 6. Test Mission 02 (Data Center) + Lockdown Loss ---
-	AttackManager.selected_mission_path = "res://data/missions/mission_02.tres"
+	# --- 6. Test Mission 04 (Op Deep Vault, Data Center) + Lockdown Loss ---
+	AttackManager.selected_mission_path = "res://data/missions/mission_04.tres"
 	var ctrl2: BreakersMissionController = m_scene.instantiate() as BreakersMissionController
 	add_child(ctrl2)
 	await get_tree().process_frame
-	_assert(ctrl2.mission.map_id == "data_center", "Mission 02 must load data_center map")
+	_assert(ctrl2.mission.map_id == "data_center", "Mission 04 must load data_center map")
 	ctrl2.accept_roe_and_begin()
 	DetectionManager.add_detection(105.0, "test_lockdown")
 	await get_tree().process_frame
