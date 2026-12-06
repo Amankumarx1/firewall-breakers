@@ -3,6 +3,8 @@ extends Control
 
 const MISSION_CARD_SCENE: PackedScene = preload("res://scenes/ui/components/mission_card.tscn")
 
+@onready var main_margin: MarginContainer = $Margin
+@onready var left_panel: PanelContainer = $Margin/VBox/Body/LeftPanel
 @onready var back_btn: Button = $Margin/VBox/Header/BackBtn
 @onready var list_vbox: VBoxContainer = $Margin/VBox/Body/LeftPanel/Scroll/ChallengeList
 @onready var title_lbl: Label = $Margin/VBox/Body/RightPanel/RightVBox/ChlTitle
@@ -20,7 +22,34 @@ func _ready() -> void:
 	ModeManager.set_mode(ModeManager.GameMode.DEFENCE)
 	back_btn.pressed.connect(_on_back_pressed)
 	launch_btn.pressed.connect(_on_launch_pressed)
+	UITokens.apply_blue_button(back_btn, false)
+	UITokens.apply_blue_button(launch_btn, true)
 	_populate()
+	_apply_responsive_layout()
+	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.connect(_on_responsive_layout)
+
+
+func _exit_tree() -> void:
+	if ResponsiveManager != null and ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.disconnect(_on_responsive_layout)
+
+
+func _on_responsive_layout(_profile: int, _metrics: Dictionary) -> void:
+	_apply_responsive_layout()
+
+
+func _apply_responsive_layout() -> void:
+	var vp: Vector2 = ResponsiveManager.logical_size if ResponsiveManager != null else get_viewport_rect().size
+	if main_margin != null:
+		var pad_x: int = maxi(18, int((vp.x - 1040.0) * 0.5))
+		var pad_y: int = maxi(14, int((vp.y - 640.0) * 0.5))
+		main_margin.add_theme_constant_override("margin_left", pad_x)
+		main_margin.add_theme_constant_override("margin_right", pad_x)
+		main_margin.add_theme_constant_override("margin_top", pad_y)
+		main_margin.add_theme_constant_override("margin_bottom", pad_y)
+	if left_panel != null:
+		left_panel.custom_minimum_size.x = clampf(vp.x * 0.34, 240.0, 360.0)
 
 
 func _populate() -> void:

@@ -22,6 +22,7 @@ const ROOMS: Array[Dictionary] = [
 	},
 ]
 
+@onready var root_vbox: VBoxContainer = $VBox
 @onready var card_1: PanelContainer = $VBox/CardsRow/MapCard1
 @onready var card_2: PanelContainer = $VBox/CardsRow/MapCard2
 @onready var card_3: PanelContainer = $VBox/CardsRow/MapCard3
@@ -65,7 +66,34 @@ func _ready() -> void:
 		if str(ROOMS[i]["id"]) == GameState.selected_level_id:
 			_selected_idx = i
 			break
-	_select_room(_selected_idx)
+	_apply_responsive_layout()
+	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.connect(_on_responsive_layout)
+
+
+func _exit_tree() -> void:
+	if ResponsiveManager != null and ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.disconnect(_on_responsive_layout)
+
+
+func _on_responsive_layout(_profile: int, _metrics: Dictionary) -> void:
+	_apply_responsive_layout()
+
+
+func _apply_responsive_layout() -> void:
+	var vp: Vector2 = ResponsiveManager.logical_size if ResponsiveManager != null else get_viewport_rect().size
+	if root_vbox != null:
+		var pad_x: float = maxf(20.0, (vp.x - 860.0) * 0.5)
+		var pad_y: float = maxf(16.0, (vp.y - 540.0) * 0.5)
+		root_vbox.offset_left = pad_x
+		root_vbox.offset_right = -pad_x
+		root_vbox.offset_top = pad_y
+		root_vbox.offset_bottom = -pad_y
+	var avail_w: float = minf(vp.x - 40.0, 860.0)
+	var card_w: float = clampf((avail_w - 36.0) / 3.0, 190.0, 256.0)
+	for c: PanelContainer in _cards:
+		if c != null:
+			c.custom_minimum_size.x = card_w
 
 	_refresh_difficulty_btn()
 	diff_btn.pressed.connect(func() -> void:

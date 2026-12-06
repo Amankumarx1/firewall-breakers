@@ -84,7 +84,7 @@ theme_override_constants/separation = 20
 [node name="LeftSection" type="VBoxContainer" parent="Margin/Split"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.15
+size_flags_stretch_ratio = 1.0
 theme_override_constants/separation = 12
 
 [node name="LogoPanel" type="PanelContainer" parent="Margin/Split/LeftSection"]
@@ -98,6 +98,7 @@ theme_override_constants/separation = 4
 [node name="LogoRow" type="HBoxContainer" parent="Margin/Split/LeftSection/LogoPanel/LogoVBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
+alignment = 1
 
 [node name="FirewallText" type="Label" parent="Margin/Split/LeftSection/LogoPanel/LogoVBox/LogoRow"]
 layout_mode = 2
@@ -118,6 +119,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
 theme_override_font_sizes/font_size = 12
 text = "Learn. Defend. Secure."
+horizontal_alignment = 1
 
 [node name="StagePanel" type="PanelContainer" parent="Margin/Split/LeftSection"]
 layout_mode = 2
@@ -205,12 +207,14 @@ theme_type_variation = &"HeadingLabel"
 theme_override_colors/font_color = Color(0, 0.85098, 1, 1)
 theme_override_font_sizes/font_size = 11
 text = "ABOUT THE GAME"
+horizontal_alignment = 1
 
 [node name="AboutText" type="Label" parent="Margin/Split/LeftSection/AboutPanel/AboutVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.90, 0.98, 1)
 theme_override_font_sizes/font_size = 11
 text = "Build layered Blue Team network defenses across four attack gateways, investigate threats in practical labs, and master cybersecurity fundamentals."
+horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="ToolsRow" type="HBoxContainer" parent="Margin/Split/LeftSection"]
@@ -218,34 +222,38 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="GalleryBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
-custom_minimum_size = Vector2(90, 32)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 10
 text = "GALLERY"
 
 [node name="LabBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
-custom_minimum_size = Vector2(96, 32)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 10
 text = "CYBER LAB"
 
 [node name="ChallengesBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
-custom_minimum_size = Vector2(106, 32)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 10
 text = "CHALLENGES"
 
 [node name="ResearchBtn" type="Button" parent="Margin/Split/LeftSection/ToolsRow"]
-custom_minimum_size = Vector2(96, 32)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 10
 text = "RESEARCH"
 
 [node name="RightSection" type="VBoxContainer" parent="Margin/Split"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.95
+size_flags_stretch_ratio = 1.0
 theme_override_constants/separation = 10
 
 [node name="LevelBadge" parent="Margin/Split/RightSection" instance=ExtResource("6_lbadge")]

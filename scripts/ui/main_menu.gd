@@ -14,6 +14,7 @@ extends Control
 @onready var research_btn: Button = $Margin/Split/LeftSection/ToolsRow/ResearchBtn
 @onready var xp_display: VBoxContainer = $Margin/Split/RightSection/XPDisplay
 @onready var packet_layer: Control = $PacketLayer
+@onready var main_margin: MarginContainer = $Margin
 @onready var led_left: ColorRect = $Margin/Split/LeftSection/StagePanel/StageHBox/RackLeft/LedLeft
 @onready var led_right: ColorRect = $Margin/Split/LeftSection/StagePanel/StageHBox/RackRight/LedRight
 
@@ -40,6 +41,16 @@ func _ready() -> void:
 	_spawn_bg_packets()
 	_setup_nav_focus_chain()
 	UITokens.apply_blue_button(defence_btn, true)
+	UITokens.apply_blue_button(challenges_btn, true)
+	UITokens.apply_blue_button(gallery_btn, false)
+	UITokens.apply_blue_button(lab_btn, false)
+	UITokens.apply_blue_button(research_btn, false)
+	UITokens.apply_blue_button(profile_btn, false)
+	UITokens.apply_blue_button(settings_btn, false)
+	UITokens.apply_blue_button(credits_btn, false)
+	_apply_responsive_margins()
+	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.connect(_on_responsive_layout)
 
 	campaign_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click")
@@ -93,6 +104,24 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if ProgressManager.profile_updated.is_connected(_refresh_xp):
 		ProgressManager.profile_updated.disconnect(_refresh_xp)
+	if ResponsiveManager != null and ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.disconnect(_on_responsive_layout)
+
+
+func _on_responsive_layout(_profile: int, _metrics: Dictionary) -> void:
+	_apply_responsive_margins()
+
+
+func _apply_responsive_margins() -> void:
+	if main_margin == null:
+		return
+	var vp: Vector2 = ResponsiveManager.logical_size if ResponsiveManager != null else get_viewport_rect().size
+	var pad_x: int = maxi(24, int((vp.x - 1000.0) * 0.5))
+	var pad_y: int = maxi(18, int((vp.y - 560.0) * 0.5))
+	main_margin.add_theme_constant_override("margin_left", pad_x)
+	main_margin.add_theme_constant_override("margin_right", pad_x)
+	main_margin.add_theme_constant_override("margin_top", pad_y)
+	main_margin.add_theme_constant_override("margin_bottom", pad_y)
 
 
 func _request_exit_confirmation() -> void:
@@ -131,7 +160,8 @@ func _spawn_bg_packets() -> void:
 		pkt.size = Vector2(6, 2)
 		pkt.color = UITokens.THREAT_RED if (i % 3 == 0) else (UITokens.NEON_PURPLE if (i % 3 == 1) else UITokens.NEON_CYAN)
 		pkt.color.a = 0.42
-		pkt.position = Vector2(randf_range(0.0, 940.0), randf_range(30.0, 600.0))
+		var vp: Vector2 = get_viewport_rect().size
+		pkt.position = Vector2(randf_range(0.0, maxf(vp.x, 320.0)), randf_range(30.0, maxf(vp.y - 30.0, 200.0)))
 		pkt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		packet_layer.add_child(pkt)
 		_packets.append(pkt)
@@ -149,5 +179,6 @@ func _process(delta: float) -> void:
 	for i: int in range(_packets.size()):
 		var p: ColorRect = _packets[i]
 		p.position.x += _speeds[i] * delta
-		if p.position.x > 980.0:
+		var wrap_x: float = maxf(get_viewport_rect().size.x + 28.0, 320.0)
+		if p.position.x > wrap_x:
 			p.position.x = -12.0

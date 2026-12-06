@@ -24,7 +24,8 @@ func _spawn_idle_packets() -> void:
 		pkt.size = Vector2(6, 3)
 		pkt.color = UITokens.THREAT_RED if is_threat else UITokens.NEON_CYAN
 		pkt.color.a = 0.45
-		pkt.position = Vector2(randf_range(0.0, 940.0), randf_range(40.0, 600.0))
+		var vp: Vector2 = get_viewport_rect().size
+		pkt.position = Vector2(randf_range(0.0, maxf(vp.x, 320.0)), randf_range(40.0, maxf(vp.y - 40.0, 200.0)))
 		pkt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		packet_layer.add_child(pkt)
 		_packets.append(pkt)
@@ -42,7 +43,8 @@ func _process(delta: float) -> void:
 	for i: int in range(_packets.size()):
 		var p: ColorRect = _packets[i]
 		p.position.x += _packet_speeds[i] * delta
-		if p.position.x > 968.0:
+		var wrap_x: float = maxf(get_viewport_rect().size.x + 28.0, 320.0)
+		if p.position.x > wrap_x:
 			p.position.x = -12.0
 
 

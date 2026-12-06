@@ -26,6 +26,9 @@ func _ready() -> void:
 	_build_portrait_guard()
 	get_viewport().size_changed.connect(_check_orientation)
 	call_deferred("_check_orientation")
+	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
+	if rmgr != null and rmgr.has_signal("layout_changed"):
+		rmgr.connect("layout_changed", _on_responsive_layout_changed)
 
 
 func _build_transition_layer() -> void:
@@ -244,15 +247,23 @@ func has_open_modals() -> bool:
 	return not _modal_stack.is_empty()
 
 
+func _on_responsive_layout_changed(_profile: int, _metrics: Dictionary) -> void:
+	for m: Control in _modal_stack:
+		if is_instance_valid(m):
+			_fit_modal_to_safe_viewport(m)
+
+
 func _fit_modal_to_safe_viewport(modal: Control) -> void:
 	var rmgr: Node = get_node_or_null("/root/ResponsiveManager")
 	if rmgr == null or modal == null:
 		return
 	var lsz: Vector2 = rmgr.get("logical_size") as Vector2
 	var safe: Dictionary = rmgr.get("safe_margins") as Dictionary
-	var max_w: float = maxf(320.0, lsz.x - float(safe.get("left", 0)) - float(safe.get("right", 0)) - 24.0)
-	var max_h: float = maxf(240.0, lsz.y - float(safe.get("top", 0)) - float(safe.get("bottom", 0)) - 24.0)
+	var max_w: float = maxf(320.0, lsz.x - float(safe.get("left", 0)) - float(safe.get("right", 0)) - 28.0)
+	var max_h: float = maxf(240.0, lsz.y - float(safe.get("top", 0)) - float(safe.get("bottom", 0)) - 28.0)
 	var pnl: Control = modal.get_node_or_null("Center/Panel") as Control
+	if pnl == null:
+		pnl = modal.get_node_or_null("Center/ModalPanel") as Control
 	if pnl == null:
 		pnl = modal.get_node_or_null("Center/PausePanel") as Control
 	if pnl != null:

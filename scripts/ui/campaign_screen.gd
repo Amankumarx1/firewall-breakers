@@ -31,10 +31,13 @@ const PROFILE_SCENE: String = "res://scenes/ui/screens/player_profile.tscn"
 @onready var complete_btn: Button = $Margin/VBox/Body/RightPanel/RightVBox/ActionRow/CompleteBtn
 
 @onready var modal_overlay: ColorRect = $ModalOverlay
+@onready var modal_panel: PanelContainer = $ModalOverlay/Center/ModalPanel
 @onready var modal_title_lbl: Label = $ModalOverlay/Center/ModalPanel/ModalVBox/ModalHeader/ModalTitle
 @onready var modal_close_btn: Button = $ModalOverlay/Center/ModalPanel/ModalVBox/ModalHeader/ModalCloseBtn
 @onready var modal_body: VBoxContainer = $ModalOverlay/Center/ModalPanel/ModalVBox/ModalScroll/ModalBody
 @onready var modal_actions: HBoxContainer = $ModalOverlay/Center/ModalPanel/ModalVBox/ModalActions
+@onready var main_margin: MarginContainer = $Margin
+@onready var left_panel: PanelContainer = $Margin/VBox/Body/LeftPanel
 
 var _campaign_mgr: CampaignManager = CampaignManager.new()
 var _showing_advanced: bool = false
@@ -76,11 +79,44 @@ func _ready() -> void:
 
 	_populate_chapters()
 	ProgressManager.profile_updated.connect(_on_profile_updated)
+	UITokens.apply_blue_button(back_btn, false)
+	UITokens.apply_blue_button(profile_btn, false)
+	UITokens.apply_blue_button(quiz_btn, false)
+	UITokens.apply_blue_button(final_report_btn, false)
+	UITokens.apply_blue_button(complete_btn, true)
+	UITokens.apply_blue_button(modal_close_btn, false)
+	_apply_responsive_layout()
+	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.connect(_on_responsive_layout)
 
 
 func _exit_tree() -> void:
 	if ProgressManager.profile_updated.is_connected(_on_profile_updated):
 		ProgressManager.profile_updated.disconnect(_on_profile_updated)
+	if ResponsiveManager != null and ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.disconnect(_on_responsive_layout)
+
+
+func _on_responsive_layout(_profile: int, _metrics: Dictionary) -> void:
+	_apply_responsive_layout()
+
+
+func _apply_responsive_layout() -> void:
+	var vp: Vector2 = ResponsiveManager.logical_size if ResponsiveManager != null else get_viewport_rect().size
+	if main_margin != null:
+		var pad_x: int = maxi(18, int((vp.x - 1080.0) * 0.5))
+		var pad_y: int = maxi(12, int((vp.y - 680.0) * 0.5))
+		main_margin.add_theme_constant_override("margin_left", pad_x)
+		main_margin.add_theme_constant_override("margin_right", pad_x)
+		main_margin.add_theme_constant_override("margin_top", pad_y)
+		main_margin.add_theme_constant_override("margin_bottom", pad_y)
+	if left_panel != null:
+		left_panel.custom_minimum_size.x = clampf(vp.x * 0.34, 240.0, 365.0)
+	if modal_panel != null:
+		modal_panel.custom_minimum_size = Vector2(
+			clampf(vp.x - 48.0, 320.0, 760.0),
+			clampf(vp.y - 40.0, 260.0, 500.0)
+		)
 
 
 func _on_profile_updated() -> void:
@@ -297,14 +333,14 @@ func _populate_stage1(ch: Dictionary, unlocked: bool) -> void:
 	_clear_container(stage1_vbox)
 	var hdr: Label = Label.new()
 	hdr.text = "STAGE 1 — UNDERSTAND (LESSONS & CONCEPTS)"
-	hdr.add_theme_font_size_override("font_size", 11)
+	hdr.add_theme_font_size_override("font_size", 12)
 	hdr.add_theme_color_override("font_color", UITokens.NEON_CYAN)
 	stage1_vbox.add_child(hdr)
 
 	var lessons: Array = ch.get("stage1_lessons", [])
 	var flow: HFlowContainer = HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 6)
-	flow.add_theme_constant_override("v_separation", 6)
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 8)
 	stage1_vbox.add_child(flow)
 
 	for raw_id: Variant in lessons:
@@ -315,8 +351,9 @@ func _populate_stage1(ch: Dictionary, unlocked: bool) -> void:
 		var btn: Button = Button.new()
 		btn.text = ("%s%s" % ["[DONE] " if done else "", title_txt])
 		btn.disabled = not unlocked
-		btn.custom_minimum_size = Vector2(0, 28)
-		btn.add_theme_font_size_override("font_size", 10)
+		btn.custom_minimum_size = Vector2(0, 32)
+		btn.add_theme_font_size_override("font_size", 11)
+		UITokens.apply_blue_button(btn, false)
 		if done:
 			btn.add_theme_color_override("font_color", UITokens.SUCCESS_GREEN)
 		btn.pressed.connect(func() -> void:
@@ -329,27 +366,28 @@ func _populate_stage_action(box: VBoxContainer, title_txt: String, action: Dicti
 	_clear_container(box)
 	var hdr: Label = Label.new()
 	hdr.text = title_txt
-	hdr.add_theme_font_size_override("font_size", 11)
+	hdr.add_theme_font_size_override("font_size", 12)
 	hdr.add_theme_color_override("font_color", UITokens.THREAT_RED if title_txt.contains("STAGE 2") else UITokens.SUCCESS_GREEN)
 	box.add_child(hdr)
 
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
 
 	var desc_lbl: Label = Label.new()
 	desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.add_theme_font_size_override("font_size", 10)
-	desc_lbl.add_theme_color_override("font_color", Color(0.84, 0.90, 0.98, 1.0))
+	desc_lbl.add_theme_font_size_override("font_size", 11)
+	desc_lbl.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 1.0))
 	desc_lbl.text = str(action.get("label", "Launch chapter activity"))
 	row.add_child(desc_lbl)
 
 	var launch_btn: Button = Button.new()
-	launch_btn.custom_minimum_size = Vector2(165, 30)
-	launch_btn.add_theme_font_size_override("font_size", 10)
+	launch_btn.custom_minimum_size = Vector2(172, 34)
+	launch_btn.add_theme_font_size_override("font_size", 11)
 	launch_btn.disabled = not unlocked
 	launch_btn.text = _action_button_text(action)
+	UITokens.apply_blue_button(launch_btn, title_txt.contains("STAGE 3"))
 	launch_btn.pressed.connect(func() -> void:
 		_execute_stage_action(action, ch)
 	)
@@ -393,7 +431,7 @@ func _populate_objectives(status: Dictionary) -> void:
 		var req: int = int(ev.get("required", 1))
 		var lbl: Label = Label.new()
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 10)
+		lbl.add_theme_font_size_override("font_size", 11)
 		lbl.text = "%s  %s  (%d/%d)" % [
 			"[OK]" if done else "[  ]",
 			str(ev.get("desc", "")),
@@ -466,6 +504,7 @@ func _reset_modal(title_text: String) -> void:
 	_clear_container(modal_body)
 	_clear_container(modal_actions)
 	modal_title_lbl.text = title_text
+	_apply_responsive_layout()
 	modal_overlay.visible = true
 
 
@@ -475,14 +514,44 @@ func _close_modal() -> void:
 	_populate_chapters()
 
 
-func _add_modal_label(text_str: String, color_val: Color = Color(0.9, 0.95, 1.0, 1.0), font_sz: int = 11) -> Label:
+func _add_modal_label(text_str: String, color_val: Color = Color(0.92, 0.96, 1.0, 1.0), font_sz: int = 12) -> Label:
 	var lbl: Label = Label.new()
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.text = text_str
 	lbl.add_theme_color_override("font_color", color_val)
 	lbl.add_theme_font_size_override("font_size", font_sz)
 	modal_body.add_child(lbl)
 	return lbl
+
+
+func _add_modal_section(heading: String, body_txt: String, accent: Color, body_size: int = 12) -> void:
+	var card: PanelContainer = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", UITokens.make_panel_box(
+		Color("#0A1628"),
+		Color(accent.r, accent.g, accent.b, 0.55),
+		1, 6, 12, 10
+	))
+	var box: VBoxContainer = VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 5)
+	var h_lbl: Label = Label.new()
+	h_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h_lbl.text = heading
+	h_lbl.add_theme_color_override("font_color", accent)
+	h_lbl.add_theme_font_size_override("font_size", 12)
+	box.add_child(h_lbl)
+	var b_lbl: Label = Label.new()
+	b_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b_lbl.text = body_txt
+	b_lbl.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0, 1.0))
+	b_lbl.add_theme_font_size_override("font_size", body_size)
+	box.add_child(b_lbl)
+	card.add_child(box)
+	modal_body.add_child(card)
 
 
 func _open_lesson_modal(full_id: String) -> void:
@@ -512,8 +581,7 @@ func _open_lesson_modal(full_id: String) -> void:
 	for sec: Array in sections:
 		var body_str: String = str(sec[1]).strip_edges()
 		if not body_str.is_empty():
-			_add_modal_label(str(sec[0]), UITokens.REWARD_GOLD, 11)
-			_add_modal_label(body_str, Color(0.88, 0.93, 1.0, 1.0), 11)
+			_add_modal_section(str(sec[0]), body_str, UITokens.REWARD_GOLD, 12)
 
 	var done: bool = bool(ProgressManager.completed_lessons.get(full_id, false))
 	var mark_btn: Button = Button.new()
@@ -658,29 +726,74 @@ func _render_quiz_question(ch: Dictionary) -> void:
 		var total_q: int = _quiz_questions.size()
 		ProgressManager.record_quiz_completion(ch_id, _quiz_correct, total_q)
 		var pct: int = int(round(float(_quiz_correct) / float(maxi(1, total_q)) * 100.0))
-		_add_modal_label("ASSESSMENT COMPLETE — SCORE: %d / %d (%d%%)" % [_quiz_correct, total_q, pct], UITokens.REWARD_GOLD, 14)
-		_add_modal_label("Your best chapter score has been recorded and synced to your career profile.", UITokens.SUCCESS_GREEN if pct >= 60 else UITokens.WARNING_ORANGE, 11)
+		var res_col: Color = UITokens.SUCCESS_GREEN if pct >= 60 else UITokens.WARNING_ORANGE
+		_add_modal_section(
+			"ASSESSMENT COMPLETE — SCORE: %d / %d (%d%%)" % [_quiz_correct, total_q, pct],
+			"Your best chapter score has been recorded and synced to your career profile.",
+			res_col,
+			13
+		)
 		var finish_btn: Button = Button.new()
-		finish_btn.custom_minimum_size = Vector2(200, 36)
+		finish_btn.custom_minimum_size = Vector2(220, 40)
 		finish_btn.theme_type_variation = &"PrimaryButton"
 		finish_btn.text = "RETURN TO CHAPTER"
+		UITokens.apply_blue_button(finish_btn, true)
 		finish_btn.pressed.connect(_close_modal)
 		modal_actions.add_child(finish_btn)
 		return
 
 	var q: Dictionary = _quiz_questions[_quiz_idx]
 	_quiz_answered = false
-	_add_modal_label(str(q.get("q", "")), Color(0.94, 0.97, 1.0, 1.0), 13)
+
+	# High-contrast highlighted Question Card so prompts never blend into backdrop
+	var q_card: PanelContainer = PanelContainer.new()
+	q_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	q_card.add_theme_stylebox_override("panel", UITokens.make_panel_box(
+		UITokens.BLUE_ELEVATED,
+		UITokens.BLUE_PRIMARY,
+		2, 6, 16, 12
+	))
+	var q_vbox: VBoxContainer = VBoxContainer.new()
+	q_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	q_vbox.add_theme_constant_override("separation", 6)
+
+	var q_badge: Label = Label.new()
+	q_badge.text = "QUESTION %d OF %d" % [_quiz_idx + 1, _quiz_questions.size()]
+	q_badge.add_theme_color_override("font_color", UITokens.BLUE_LIGHT)
+	q_badge.add_theme_font_size_override("font_size", 11)
+	q_vbox.add_child(q_badge)
+
+	var q_prompt: Label = Label.new()
+	q_prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	q_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	q_prompt.text = str(q.get("q", ""))
+	q_prompt.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	q_prompt.add_theme_font_size_override("font_size", 15)
+	q_vbox.add_child(q_prompt)
+	q_card.add_child(q_vbox)
+	modal_body.add_child(q_card)
 
 	var opts: Array = q.get("opts", [])
 	var correct_idx: int = int(q.get("ans", 0))
 	var opt_btns: Array[Button] = []
 
+	var fb_card: PanelContainer = PanelContainer.new()
+	fb_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fb_card.add_theme_stylebox_override("panel", UITokens.make_panel_box(
+		Color("#0A1628"),
+		UITokens.BLUE_BORDER,
+		1, 6, 14, 10
+	))
+
 	for i: int in range(opts.size()):
 		var btn: Button = Button.new()
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0, 36)
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.custom_minimum_size = Vector2(0, 48)
+		btn.add_theme_font_size_override("font_size", 13)
 		btn.text = "%s)  %s" % [char(65 + i), str(opts[i])]
+		UITokens.apply_blue_button(btn, false)
 		var chosen: int = i
 		btn.pressed.connect(func() -> void:
 			if _quiz_answered:
@@ -693,24 +806,47 @@ func _render_quiz_question(ch: Dictionary) -> void:
 				AudioManager.play_sfx("upgrade")
 				_quiz_feedback_lbl.text = "CORRECT: %s" % str(q.get("explain", ""))
 				_quiz_feedback_lbl.add_theme_color_override("font_color", UITokens.SUCCESS_GREEN)
+				fb_card.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#0A1F18"), UITokens.SUCCESS_GREEN, 2, 6, 14, 10))
 			else:
 				AudioManager.play_sfx("error")
 				_quiz_feedback_lbl.text = "INCORRECT (Correct: %s): %s" % [char(65 + correct_idx), str(q.get("explain", ""))]
 				_quiz_feedback_lbl.add_theme_color_override("font_color", UITokens.THREAT_RED)
-			for ob: Button in opt_btns:
+				fb_card.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#230D15"), UITokens.THREAT_RED, 2, 6, 14, 10))
+			for idx: int in range(opt_btns.size()):
+				var ob: Button = opt_btns[idx]
 				ob.disabled = true
+				if idx == correct_idx:
+					var ok_box: StyleBoxFlat = UITokens.make_panel_box(Color("#0E2D20"), UITokens.SUCCESS_GREEN, 2, 4, 12, 8)
+					ob.add_theme_stylebox_override("disabled", ok_box)
+					ob.add_theme_color_override("font_disabled_color", UITokens.SUCCESS_GREEN)
+				elif idx == chosen and not is_right:
+					var bad_box: StyleBoxFlat = UITokens.make_panel_box(Color("#2D1119"), UITokens.THREAT_RED, 2, 4, 12, 8)
+					ob.add_theme_stylebox_override("disabled", bad_box)
+					ob.add_theme_color_override("font_disabled_color", UITokens.THREAT_RED)
+				else:
+					var dim_box: StyleBoxFlat = UITokens.make_panel_box(Color("#091322"), Color("#183250"), 1, 4, 12, 8)
+					ob.add_theme_stylebox_override("disabled", dim_box)
+					ob.add_theme_color_override("font_disabled_color", Color(0.55, 0.65, 0.78, 0.85))
 			_quiz_next_btn.disabled = false
 		)
 		modal_body.add_child(btn)
 		opt_btns.append(btn)
 
-	_quiz_feedback_lbl = _add_modal_label("Select the strongest answer above.", UITokens.MUTED_TEXT, 11)
+	_quiz_feedback_lbl = Label.new()
+	_quiz_feedback_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quiz_feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quiz_feedback_lbl.text = "Select the strongest answer above."
+	_quiz_feedback_lbl.add_theme_color_override("font_color", UITokens.BLUE_TEXT_MUTED)
+	_quiz_feedback_lbl.add_theme_font_size_override("font_size", 12)
+	fb_card.add_child(_quiz_feedback_lbl)
+	modal_body.add_child(fb_card)
 
 	_quiz_next_btn = Button.new()
-	_quiz_next_btn.custom_minimum_size = Vector2(200, 36)
+	_quiz_next_btn.custom_minimum_size = Vector2(220, 40)
 	_quiz_next_btn.theme_type_variation = &"PrimaryButton"
 	_quiz_next_btn.disabled = true
 	_quiz_next_btn.text = "FINISH QUIZ" if _quiz_idx + 1 >= _quiz_questions.size() else "NEXT QUESTION"
+	UITokens.apply_blue_button(_quiz_next_btn, true)
 	_quiz_next_btn.pressed.connect(func() -> void:
 		_quiz_idx += 1
 		_render_quiz_question(ch)
@@ -883,11 +1019,8 @@ func _open_chapter_report_modal(rep: Dictionary) -> void:
 	var q_txt: String = "  |  QUIZ BEST: %d / %d" % [int(rep.get("quiz_score", 0)), q_tot] if q_tot > 0 else ""
 	_add_modal_label("CAREER REWARD: %s%s" % [xp_txt, q_txt], UITokens.REWARD_GOLD, 12)
 
-	_add_modal_label("WHAT YOU LEARNED", UITokens.NEON_CYAN, 12)
-	_add_modal_label(str(rep.get("what_you_learned", "")), Color(0.92, 0.96, 1.0, 1.0), 11)
-
-	_add_modal_label("RECOMMENDED NEXT STEP", UITokens.SUCCESS_GREEN, 12)
-	_add_modal_label(str(rep.get("recommended_next", "")), Color(0.88, 0.94, 1.0, 1.0), 11)
+	_add_modal_section("WHAT YOU LEARNED", str(rep.get("what_you_learned", "")), UITokens.NEON_CYAN, 12)
+	_add_modal_section("RECOMMENDED NEXT STEP", str(rep.get("recommended_next", "")), UITokens.SUCCESS_GREEN, 12)
 
 	var ok_btn: Button = Button.new()
 	ok_btn.custom_minimum_size = Vector2(200, 36)

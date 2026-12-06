@@ -3,6 +3,7 @@ extends Control
 
 signal closed(completed: bool)
 
+@onready var panel: PanelContainer = $Center/Panel
 @onready var title_lbl: Label = $Center/Panel/VBox/Header/TitleLbl
 @onready var close_btn: Button = $Center/Panel/VBox/Header/CloseBtn
 @onready var briefing_lbl: Label = $Center/Panel/VBox/BriefingLbl
@@ -37,6 +38,31 @@ func _ready() -> void:
 	close_btn.pressed.connect(on_cancel_pressed)
 	hint_btn.pressed.connect(_on_hint_pressed)
 	next_btn.pressed.connect(_on_next_pressed)
+	UITokens.apply_blue_button(close_btn, false)
+	UITokens.apply_blue_button(hint_btn, false)
+	UITokens.apply_blue_button(next_btn, true)
+	_fit_panel()
+	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.connect(_on_responsive_layout)
+
+
+func _exit_tree() -> void:
+	if ResponsiveManager != null and ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
+		ResponsiveManager.layout_changed.disconnect(_on_responsive_layout)
+
+
+func _on_responsive_layout(_profile: int, _metrics: Dictionary) -> void:
+	_fit_panel()
+
+
+func _fit_panel() -> void:
+	if panel == null:
+		return
+	var vp: Vector2 = ResponsiveManager.logical_size if ResponsiveManager != null else get_viewport_rect().size
+	panel.custom_minimum_size = Vector2(
+		clampf(vp.x - 48.0, 320.0, 740.0),
+		clampf(vp.y - 40.0, 260.0, 480.0)
+	)
 
 
 func _render() -> void:
@@ -67,26 +93,35 @@ func _render() -> void:
 	prog_lbl.text = "STEP %d / %d" % [_step + 1, tasks.size()]
 
 	var t: Dictionary = tasks[_step]
+	var q_card: PanelContainer = PanelContainer.new()
+	q_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	q_card.add_theme_stylebox_override("panel", UITokens.make_panel_box(UITokens.BLUE_ELEVATED, UITokens.BLUE_PRIMARY, 2, 6, 14, 10))
 	var p_lbl: Label = Label.new()
+	p_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p_lbl.text = str(t.get("prompt", ""))
-	p_lbl.add_theme_font_size_override("font_size", 12)
-	p_lbl.add_theme_color_override("font_color", UITokens.PRIMARY_TEXT)
-	p_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	body_vbox.add_child(p_lbl)
+	p_lbl.add_theme_font_size_override("font_size", 14)
+	p_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	p_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	q_card.add_child(p_lbl)
+	body_vbox.add_child(q_card)
 
 	var fb_lbl: Label = Label.new()
-	fb_lbl.add_theme_font_size_override("font_size", 11)
-	fb_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	fb_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fb_lbl.add_theme_font_size_override("font_size", 12)
+	fb_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fb_lbl.visible = false
 
 	var opts: Array = t.get("opts", [])
 	var ans: int = int(t.get("ans", 0))
 	for i: int in range(opts.size()):
 		var ob: Button = Button.new()
-		ob.custom_minimum_size = Vector2(0, 38)
+		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ob.custom_minimum_size = Vector2(0, 46)
 		ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		ob.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ob.text = "%d. %s" % [i + 1, str(opts[i])]
-		ob.add_theme_font_size_override("font_size", 11)
+		ob.add_theme_font_size_override("font_size", 13)
+		UITokens.apply_blue_button(ob, false)
 		ob.pressed.connect(func() -> void:
 			fb_lbl.visible = true
 			if i == ans:
