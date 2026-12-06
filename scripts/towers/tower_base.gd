@@ -36,6 +36,8 @@ var _backup_recovery_cd: float = 0.0
 var _honeypot_charges: int = 3
 var _bloat_check_timer: float = 0.35
 var _rule_bloat_mult: float = 1.0
+var _edr_buff_mult: float = 1.0
+var _edr_check_timer: float = 0.25
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var range_area: Area2D = $RangeArea
@@ -54,6 +56,7 @@ func setup(p_data: TowerData, p_grid_pos: Vector2i) -> void:
 	_backup_recovery_charges = 3 if ResearchCatalog.has_research("ir_backup_rec") else 2
 	_honeypot_charges = 3
 	_apply_level_stats()
+	_refresh_edr_buff()
 	_play_place_pop()
 
 
@@ -130,6 +133,11 @@ func _process(delta: float) -> void:
 		if _bloat_check_timer <= 0.0:
 			_bloat_check_timer = 0.55
 			_update_rule_bloat()
+	if data.id != "edr_sentinel":
+		_edr_check_timer -= delta
+		if _edr_check_timer <= 0.0:
+			_edr_check_timer = 0.50
+			_refresh_edr_buff()
 
 	if data.reveals_hidden:
 		_reveal_timer -= delta
@@ -267,9 +275,13 @@ func get_effective_damage() -> float:
 	elif data.id in ["mfa_gateway"] and ResearchCatalog.has_research("id_mfa_1"):
 		d *= 1.20
 	if data.id != "edr_sentinel":
-		d *= _get_nearby_edr_buff_mult()
+		d *= _edr_buff_mult
 	d *= _rule_bloat_mult
 	return d
+
+
+func _refresh_edr_buff() -> void:
+	_edr_buff_mult = _get_nearby_edr_buff_mult()
 
 
 func _get_nearby_edr_buff_mult() -> float:
@@ -334,6 +346,7 @@ func upgrade_with_patch_points() -> bool:
 		return false
 	level += 1
 	_apply_level_stats()
+	_refresh_edr_buff()
 	_play_place_pop()
 	Events.tower_upgraded.emit(self, level, 0)
 	Events.floating_text_requested.emit("PATCH LV %d!" % level, global_position + Vector2(0, -18), UITokens.REWARD_GOLD)
@@ -368,6 +381,7 @@ func upgrade() -> bool:
 	level += 1
 	total_invested += cost
 	_apply_level_stats()
+	_refresh_edr_buff()
 	_play_place_pop()
 	Events.tower_upgraded.emit(self, level, cost)
 	Events.floating_text_requested.emit("LV %d!" % level, global_position + Vector2(0, -18), UITokens.SUCCESS_GREEN)

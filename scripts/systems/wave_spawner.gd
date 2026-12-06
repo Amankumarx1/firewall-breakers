@@ -450,10 +450,7 @@ func trigger_emergency_action(action_id: String) -> Dictionary:
 					if e.reveal_temporary(6.5):
 						found += 1
 					e.take_damage(4.0, "edr_sentinel", false)
-			AudioManager.play_sfx("ui_click")
-			Events.soc_log_emitted.emit("ACTION", "Temporary Security Sweep flagged %d cloaked threat(s) for 6.5s!" % found, "good")
-			return {"ok": true, "msg": "Temp Sweep exposed %d (6.5s)" % found}
 			AudioManager.play_sfx("wave_clear")
-			Events.soc_log_emitted.emit("ACTION", "Security Scan exposed %d hidden threat(s) & pinged active targets!" % found, "good")
-			return {"ok": true, "msg": "Security Scan complete (%d exposed)" % found}
+			Events.soc_log_emitted.emit("ACTION", "Security Sweep flagged %d cloaked threat(s) for 6.5s!" % found, "good")
+			return {"ok": true, "msg": "Temp Sweep exposed %d (6.5s)" % found}
 	return {"ok": false, "msg": "Unknown action"}

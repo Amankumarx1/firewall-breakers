@@ -29,6 +29,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(780, 465)
 layout_mode = 2
 theme_type_variation = &"ElevatedPanel"
 
@@ -51,8 +52,14 @@ custom_minimum_size = Vector2(90, 34)
 layout_mode = 2
 text = "CLOSE"
 
-[node name="Grid" type="GridContainer" parent="Center/Panel/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Center/Panel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 4

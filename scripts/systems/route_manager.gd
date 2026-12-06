@@ -95,8 +95,40 @@ func setup_four_routes(parent_map: Node2D, route_defs: Array[Dictionary]) -> Dic
 		_create_gate_badge(info)
 
 	_create_segment_labels()
+	_create_static_grid_layer()
 	queue_redraw()
 	return {"path_cells": all_path_cells, "gate_cells": spawn_gate_cells}
+
+
+func _create_static_grid_layer() -> void:
+	var grid_node: Node2D = Node2D.new()
+	grid_node.name = "StaticGridOverlay"
+	grid_node.z_index = -1
+	grid_node.draw.connect(func() -> void:
+		for gx: int in range(0, 961, 16):
+			var major_x: bool = (gx % 64 == 0)
+			grid_node.draw_line(
+				Vector2(gx, 0),
+				Vector2(gx, 464),
+				Color(0.08, 0.55, 0.98, 0.14 if major_x else 0.05),
+				1.0
+			)
+		for gy: int in range(0, 465, 16):
+			var major_y: bool = (gy % 64 == 0)
+			grid_node.draw_line(
+				Vector2(0, gy),
+				Vector2(960, gy),
+				Color(0.08, 0.55, 0.98, 0.14 if major_y else 0.05),
+				1.0
+			)
+		for seg: Dictionary in NETWORK_SEGMENTS:
+			var sr: Rect2 = seg["rect"] as Rect2
+			var sc: Color = seg["color"] as Color
+			grid_node.draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.045), true)
+			grid_node.draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.45), false, 1.0)
+	)
+	add_child(grid_node)
+	grid_node.queue_redraw()
 
 
 func _create_segment_labels() -> void:
@@ -246,29 +278,6 @@ func get_segment_at_pos(world_pos: Vector2) -> Dictionary:
 
 
 func _draw() -> void:
-	# Subtle cyber-hologram schematic grid across the 60x29 (960x464) battlefield
-	for gx: int in range(0, 961, 16):
-		var major_x: bool = (gx % 64 == 0)
-		draw_line(
-			Vector2(gx, 0),
-			Vector2(gx, 464),
-			Color(0.08, 0.55, 0.98, 0.14 if major_x else 0.05),
-			1.0
-		)
-	for gy: int in range(0, 465, 16):
-		var major_y: bool = (gy % 64 == 0)
-		draw_line(
-			Vector2(0, gy),
-			Vector2(960, gy),
-			Color(0.08, 0.55, 0.98, 0.14 if major_y else 0.05),
-			1.0
-		)
-
-	for seg: Dictionary in NETWORK_SEGMENTS:
-		var sr: Rect2 = seg["rect"] as Rect2
-		var sc: Color = seg["color"] as Color
-		draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.045), true)
-		draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.45), false, 1.0)
 	for rid: String in _route_order:
 		if not _routes.has(rid):
 			continue

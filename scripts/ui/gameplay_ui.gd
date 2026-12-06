@@ -95,6 +95,7 @@ var _soc_cooldown: float = 0.0
 var _pending_room_action: String = ""
 var _confirm_paused_lock: bool = false
 var _insp_refresh_accum: float = 0.0
+var _integrity_fill_style: StyleBoxFlat = null
 var _em_cooldowns: Dictionary = {
 	"isolate": 0.0,
 	"traffic_filter": 0.0,
@@ -695,9 +696,10 @@ func _update_integrity(val: int, max_val: int) -> void:
 		fill_col = UITokens.THREAT_RED
 	elif val < 70:
 		fill_col = UITokens.WARNING_ORANGE
-	var fill_style: StyleBoxFlat = StyleBoxFlat.new()
-	fill_style.bg_color = fill_col
-	integrity_bar.add_theme_stylebox_override("fill", fill_style)
+	if _integrity_fill_style == null:
+		_integrity_fill_style = StyleBoxFlat.new()
+		integrity_bar.add_theme_stylebox_override("fill", _integrity_fill_style)
+	_integrity_fill_style.bg_color = fill_col
 
 
 func _update_patch_points(pts: int, _delta: int) -> void:
