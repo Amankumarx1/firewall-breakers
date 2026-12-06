@@ -149,6 +149,10 @@ func _fit_battlefield_to_viewport() -> void:
 
 
 func _get_battlefield_layout(level_id: String) -> Dictionary:
+	return get_battlefield_layout(level_id)
+
+
+static func get_battlefield_layout(level_id: String) -> Dictionary:
 	var lid: String = level_id.to_lower()
 	if lid == "data_center":
 		return {
@@ -332,6 +336,12 @@ func _get_battlefield_layout(level_id: String) -> Dictionary:
 
 
 func _setup_four_route_battlefield() -> void:
+	setup_battlefield_nodes(GameState.selected_level_id, map_root, tile_layer, route_manager, build_manager, server_sprite)
+	if server_sprite != null and server_shield != null:
+		server_shield.draw.connect(_draw_server_shield)
+
+
+static func setup_battlefield_nodes(level_id: String, p_map_root: Node2D, p_tile_layer: TileMapLayer, p_route_manager: RouteManager, p_build_manager: BuildManager, p_server_sprite: Sprite2D = null) -> void:
 	var ts: TileSet = TileSet.new()
 	ts.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	var src: TileSetAtlasSource = TileSetAtlasSource.new()
@@ -340,10 +350,10 @@ func _setup_four_route_battlefield() -> void:
 	for i: int in range(12):
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
-	tile_layer.tile_set = ts
+	p_tile_layer.tile_set = ts
 
-	var layout: Dictionary = _get_battlefield_layout(GameState.selected_level_id)
-	tile_layer.modulate = layout.get("modulate", Color.WHITE) as Color
+	var layout: Dictionary = get_battlefield_layout(level_id)
+	p_tile_layer.modulate = layout.get("modulate", Color.WHITE) as Color
 	var route_defs: Array[Dictionary] = []
 	for item: Variant in (layout.get("routes", []) as Array):
 		route_defs.append(item as Dictionary)
@@ -351,7 +361,7 @@ func _setup_four_route_battlefield() -> void:
 	for seg_item: Variant in (layout.get("segments", []) as Array):
 		seg_defs.append(seg_item as Dictionary)
 
-	var route_info_map: Dictionary = route_manager.setup_four_routes(map_root, route_defs, seg_defs)
+	var route_info_map: Dictionary = p_route_manager.setup_four_routes(p_map_root, route_defs, seg_defs)
 	var path_cells: Dictionary = route_info_map["path_cells"] as Dictionary
 	var gate_cells: Dictionary = route_info_map["gate_cells"] as Dictionary
 
@@ -368,26 +378,24 @@ func _setup_four_route_battlefield() -> void:
 		for x: int in range(MAP_COLS):
 			var c := Vector2i(x, y)
 			if server_cells.has(c):
-				tile_layer.set_cell(c, 0, Vector2i(TILE_SERVER_PAD, 0))
+				p_tile_layer.set_cell(c, 0, Vector2i(TILE_SERVER_PAD, 0))
 			elif path_cells.has(c):
-				tile_layer.set_cell(c, 0, Vector2i(int(path_cells[c]), 0))
+				p_tile_layer.set_cell(c, 0, Vector2i(int(path_cells[c]), 0))
 			elif gate_cells.has(c):
-				tile_layer.set_cell(c, 0, Vector2i(TILE_FLOOR, 0))
+				p_tile_layer.set_cell(c, 0, Vector2i(TILE_FLOOR, 0))
 			elif deco_cells.has(c):
-				tile_layer.set_cell(c, 0, Vector2i(int(deco_cells[c]), 0))
+				p_tile_layer.set_cell(c, 0, Vector2i(int(deco_cells[c]), 0))
 			elif x == 0 or x == MAP_COLS - 1 or y == 0 or y == MAP_ROWS - 1:
-				tile_layer.set_cell(c, 0, Vector2i(TILE_FLOOR, 0))
+				p_tile_layer.set_cell(c, 0, Vector2i(TILE_FLOOR, 0))
 			else:
-				tile_layer.set_cell(c, 0, Vector2i(TILE_BUILDABLE, 0))
+				p_tile_layer.set_cell(c, 0, Vector2i(TILE_BUILDABLE, 0))
 				buildable_list.append(c)
 
-	build_manager.set_buildable_cells(buildable_list)
+	p_build_manager.set_buildable_cells(buildable_list)
 
-	if server_sprite != null:
-		server_sprite.position = Vector2(480.0, 232.0)
-		server_sprite.hframes = 4
-		if server_shield != null:
-			server_shield.draw.connect(_draw_server_shield)
+	if p_server_sprite != null:
+		p_server_sprite.position = Vector2(480.0, 232.0)
+		p_server_sprite.hframes = 4
 
 
 func _draw_server_shield() -> void:

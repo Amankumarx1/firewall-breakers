@@ -76,6 +76,8 @@ func _on_build_mode_exited() -> void:
 
 
 func start_placing(tower_data: TowerData) -> void:
+	if AttackManager.is_active:
+		return
 	if tower_data == null or not _can_interact_in_phase():
 		return
 	if not GameState.can_afford(tower_data.cost):
@@ -270,6 +272,8 @@ func _handle_left_click() -> void:
 
 
 func _handle_left_click_at(local_pos: Vector2) -> void:
+	if AttackManager.is_active:
+		return
 	if _hovered_grid.x < 0:
 		deselect_tower()
 		_selected_enemy = null
@@ -329,6 +333,8 @@ func _clear_gateway_selection() -> void:
 
 
 func _handle_right_click() -> void:
+	if AttackManager.is_active:
+		return
 	if _pending_tower != null:
 		cancel_placing()
 		return
