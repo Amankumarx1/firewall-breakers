@@ -1,0 +1,96 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/mode_selection_card.gd" id="1_msc"]
+
+[node name="ModeSelectionCard" type="PanelContainer"]
+custom_minimum_size = Vector2(260, 320)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("1_msc")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TopAccentBar" type="ColorRect" parent="VBox"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.0862745, 0.545098, 1, 1)
+
+[node name="TopRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="DiffBadge" type="PanelContainer" parent="VBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DiffLabel" type="Label" parent="VBox/TopRow/DiffBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 9
+text = "BEGINNER"
+
+[node name="Spacer" type="Control" parent="VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SelectedBadge" type="PanelContainer" parent="VBox/TopRow"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SelLabel" type="Label" parent="VBox/TopRow/SelectedBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "SELECTED"
+
+[node name="ThumbFrame" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Thumb" type="TextureRect" parent="VBox/ThumbFrame"]
+texture_filter = 1
+custom_minimum_size = Vector2(224, 124)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 15
+text = "SERVER ROOM"
+horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.662745, 0.756863, 0.858824, 1)
+theme_override_font_sizes/font_size = 11
+text = "Description"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="FooterPanel" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatsLabel" type="Label" parent="VBox/FooterPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.960784, 0.835294, 0.278431, 1)
+theme_override_font_sizes/font_size = 10
+text = "10 WAVES · 4 GATEWAYS"
+horizontal_alignment = 1

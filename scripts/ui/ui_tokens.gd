@@ -1,37 +1,41 @@
 class_name UITokens
 extends RefCounted
 
-# Background colors (Section 15.3)
-const DEEP_BACKGROUND := Color("#050B1A")
-const SECONDARY_BACKGROUND := Color("#081329")
-const PANEL_BACKGROUND := Color("#0B1930")
-const ELEVATED_PANEL := Color("#102440")
-const DARK_SURFACE := Color("#142B49")
-const MODAL_OVERLAY := Color(0.0196078, 0.0431373, 0.101961, 0.70)
+# Shared foundation palette
+const DEEP_BACKGROUND := Color("#050B16")
+const SECONDARY_BACKGROUND := Color("#07111F")
+const PANEL_BACKGROUND := Color("#0D1B30")
+const ELEVATED_PANEL := Color("#132943")
+const DARK_SURFACE := Color("#10233B")
+const CARD_SURFACE := Color("#10233B")
+const MODAL_OVERLAY := Color(0.0196078, 0.0431373, 0.101961, 0.78)
 
 # Accent colors
-const NEON_CYAN := Color("#00D9FF")
-const ELECTRIC_BLUE := Color("#2583FF")
+const NEON_CYAN := Color("#64C8FF")
+const ELECTRIC_BLUE := Color("#168BFF")
 const BRIGHT_TEAL := Color("#00BFA6")
 const SOFT_CYAN := Color("#79E8FF")
 
 # Semantic colors
-const THREAT_RED := Color("#FF426D")
-const WARNING_ORANGE := Color("#FF9F43")
+const THREAT_RED := Color("#FF354F")
+const GATE_RED := Color("#FF426D")
+const WARNING_ORANGE := Color("#FFAA35")
+const API_AMBER := Color("#FF9F43")
 const NEON_PURPLE := Color("#B56AFF")
-const REWARD_GOLD := Color("#F5B942")
+const REWARD_GOLD := Color("#F5D547")
 const SUCCESS_GREEN := Color("#4ADE80")
+const NEUTRAL_ACCENT := Color("#A4B8D3")
 
 # Text colors
 const PRIMARY_TEXT := Color("#EAF4FF")
-const SECONDARY_TEXT := Color("#A4B8D3")
+const SECONDARY_TEXT := Color("#A9C1DB")
 const MUTED_TEXT := Color("#7186A5")
 const DISABLED_TEXT := Color("#4B5D79")
 
 # Border colors
-const MAIN_BORDER := Color("#12617F")
-const ACTIVE_BORDER := Color("#00D9FF")
-const INACTIVE_BORDER := Color("#243B5C")
+const MAIN_BORDER := Color("#24496B")
+const ACTIVE_BORDER := Color("#168BFF")
+const INACTIVE_BORDER := Color("#1B3654")
 
 # Placement & preview tints
 const VALID_BUILD_TINT := Color(0.29, 0.87, 0.50, 0.55)
@@ -73,13 +77,13 @@ const HEX_RED_TEXT := "#FFF0F2"
 const BLUE_BG := Color("#07111F")
 const BLUE_SURFACE := Color("#0D1B30")
 const BLUE_ELEVATED := Color("#132943")
-const BLUE_BORDER := Color("#20466E")
+const BLUE_BORDER := Color("#24496B")
 const BLUE_PRIMARY := Color("#168BFF")
 const BLUE_SECONDARY := Color("#1764C5")
 const BLUE_DEEP := Color("#113D7C")
 const BLUE_LIGHT := Color("#64C8FF")
-const BLUE_TEXT := Color("#EAF5FF")
-const BLUE_TEXT_SEC := Color("#A9C8E8")
+const BLUE_TEXT := Color("#EAF4FF")
+const BLUE_TEXT_SEC := Color("#A9C1DB")
 const HEX_BLUE_PRIMARY := "#168BFF"
 const HEX_BLUE_LIGHT := "#64C8FF"
 const HEX_BLUE_TEXT := "#EAF5FF"
@@ -123,14 +127,47 @@ static func apply_red_button(btn: Button, is_primary: bool = false) -> void:
 static func apply_blue_button(btn: Button, is_primary: bool = false) -> void:
 	if btn == null:
 		return
-	var bg_norm: Color = BLUE_PRIMARY if is_primary else BLUE_ELEVATED
+	var bg_norm: Color = BLUE_PRIMARY if is_primary else DARK_SURFACE
 	var bd_norm: Color = BLUE_LIGHT if is_primary else BLUE_BORDER
-	var bg_hov: Color = BLUE_LIGHT if is_primary else BLUE_DEEP
-	var bd_hov: Color = BLUE_TEXT if is_primary else BLUE_PRIMARY
-	btn.add_theme_stylebox_override("normal", make_panel_box(bg_norm, bd_norm, 2, 4, 10.0, 6.0))
-	btn.add_theme_stylebox_override("hover", make_panel_box(bg_hov, bd_hov, 2, 4, 10.0, 6.0))
-	btn.add_theme_stylebox_override("pressed", make_panel_box(BLUE_SECONDARY, BLUE_LIGHT, 2, 4, 10.0, 6.0))
-	btn.add_theme_stylebox_override("disabled", make_panel_box(BLUE_SURFACE, Color(BLUE_BORDER.r, BLUE_BORDER.g, BLUE_BORDER.b, 0.45), 1, 4, 10.0, 6.0))
-	btn.add_theme_color_override("font_color", BLUE_BG if is_primary else BLUE_TEXT)
-	btn.add_theme_color_override("font_hover_color", BLUE_BG if is_primary else BLUE_TEXT)
-	btn.add_theme_color_override("font_pressed_color", BLUE_TEXT)
+	var bg_hov: Color = BLUE_SECONDARY if is_primary else ELEVATED_PANEL
+	var bd_hov: Color = Color("#FFFFFF") if is_primary else BLUE_PRIMARY
+	btn.add_theme_stylebox_override("normal", make_panel_box(bg_norm, bd_norm, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("hover", make_panel_box(bg_hov, bd_hov, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("focus", make_panel_box(bg_hov, BLUE_LIGHT, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("pressed", make_panel_box(BLUE_DEEP, BLUE_LIGHT, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("disabled", make_panel_box(BLUE_SURFACE, Color(BLUE_BORDER.r, BLUE_BORDER.g, BLUE_BORDER.b, 0.45), 1, 4, 12.0, 8.0))
+	btn.add_theme_color_override("font_color", Color("#FFFFFF") if is_primary else PRIMARY_TEXT)
+	btn.add_theme_color_override("font_hover_color", Color("#FFFFFF") if is_primary else BLUE_LIGHT)
+	btn.add_theme_color_override("font_pressed_color", Color("#FFFFFF"))
+	btn.add_theme_color_override("font_focus_color", Color("#FFFFFF") if is_primary else BLUE_LIGHT)
+
+
+static func apply_purple_button(btn: Button) -> void:
+	if btn == null:
+		return
+	var bg_norm := Color("#5F2CA8")
+	var bg_hov := Color("#7438C9")
+	var bg_prs := Color("#4B208A")
+	btn.add_theme_stylebox_override("normal", make_panel_box(bg_norm, NEON_PURPLE, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("hover", make_panel_box(bg_hov, Color("#D6ACFF"), 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("focus", make_panel_box(bg_hov, Color("#FFFFFF"), 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("pressed", make_panel_box(bg_prs, NEON_PURPLE, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("disabled", make_panel_box(PANEL_BACKGROUND, INACTIVE_BORDER, 1, 4, 12.0, 8.0))
+	btn.add_theme_color_override("font_color", Color("#FFFFFF"))
+	btn.add_theme_color_override("font_hover_color", Color("#FFFFFF"))
+	btn.add_theme_color_override("font_focus_color", Color("#FFFFFF"))
+	btn.add_theme_color_override("font_pressed_color", Color("#EAF4FF"))
+
+
+static func apply_neutral_button(btn: Button) -> void:
+	if btn == null:
+		return
+	btn.add_theme_stylebox_override("normal", make_panel_box(DARK_SURFACE, MAIN_BORDER, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("hover", make_panel_box(ELEVATED_PANEL, NEON_CYAN, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("focus", make_panel_box(ELEVATED_PANEL, NEON_CYAN, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("pressed", make_panel_box(PANEL_BACKGROUND, ELECTRIC_BLUE, 2, 4, 12.0, 8.0))
+	btn.add_theme_stylebox_override("disabled", make_panel_box(PANEL_BACKGROUND, INACTIVE_BORDER, 1, 4, 12.0, 8.0))
+	btn.add_theme_color_override("font_color", PRIMARY_TEXT)
+	btn.add_theme_color_override("font_hover_color", NEON_CYAN)
+	btn.add_theme_color_override("font_focus_color", NEON_CYAN)
+	btn.add_theme_color_override("font_pressed_color", PRIMARY_TEXT)

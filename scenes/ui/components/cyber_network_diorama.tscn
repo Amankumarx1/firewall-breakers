@@ -1,0 +1,68 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/cyber_network_diorama.gd" id="1_cnd"]
+
+[node name="CyberNetworkDiorama" type="Control"]
+custom_minimum_size = Vector2(360, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+clip_contents = true
+script = ExtResource("1_cnd")
+
+[node name="AuxLeft" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AuxRight" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LeftSprite" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CenterSprite" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightSprite" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusPill" type="Label" parent="."]
+layout_mode = 0
+theme_override_colors/font_color = Color(0.662745, 0.756863, 0.858824, 1)
+theme_override_font_sizes/font_size = 10
+text = "PERIMETER STATUS"
+horizontal_alignment = 1
+
+[node name="LeftTag" type="Label" parent="."]
+layout_mode = 0
+theme_override_colors/font_color = Color(0.392157, 0.784314, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "BLUE DEFENDER"
+horizontal_alignment = 1
+
+[node name="RightTag" type="Label" parent="."]
+layout_mode = 0
+theme_override_colors/font_color = Color(0.392157, 0.784314, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "SERVER CORE"
+horizontal_alignment = 1

@@ -1,0 +1,89 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/player_progress_card.gd" id="1_ppc"]
+[ext_resource type="Texture2D" path="res://assets/ui/shield_emblem.png" id="2_av"]
+
+[node name="PlayerProgressCard" type="PanelContainer"]
+layout_mode = 2
+script = ExtResource("1_ppc")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AvatarFrame" type="PanelContainer" parent="Margin/VBox/TopRow"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Avatar" type="TextureRect" parent="Margin/VBox/TopRow/AvatarFrame"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture = ExtResource("2_av")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoBox" type="VBoxContainer" parent="Margin/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="NameLabel" type="Label" parent="Margin/VBox/TopRow/InfoBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "DEFENDER"
+
+[node name="RankLabel" type="Label" parent="Margin/VBox/TopRow/InfoBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392157, 0.784314, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "Cyber Beginner · 0 XP"
+
+[node name="LevelPill" type="PanelContainer" parent="Margin/VBox/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="LvLabel" type="Label" parent="Margin/VBox/TopRow/LevelPill"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.960784, 0.835294, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "LV 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="XpRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="XpTitle" type="Label" parent="Margin/VBox/XpRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.662745, 0.756863, 0.858824, 1)
+theme_override_font_sizes/font_size = 10
+text = "NEXT LEVEL"
+
+[node name="XpValue" type="Label" parent="Margin/VBox/XpRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.392157, 0.784314, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "0 / 150 XP"
+horizontal_alignment = 2
+
+[node name="XpBar" type="ProgressBar" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+show_percentage = false

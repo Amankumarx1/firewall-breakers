@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/main_menu_button.gd" id="1_mmb"]
+
+[node name="MainMenuButton" type="Button"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+alignment = 0
+script = ExtResource("1_mmb")
