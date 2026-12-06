@@ -17,6 +17,7 @@ var _obfuscate_timer: float = 0.0
 var _unit_disabled_timer: float = 0.0
 var _exfil_timer: float = 0.0
 var _exfil_used: bool = false
+var _exfil_channel_registered: bool = false
 var _last_attacker_id: String = ""
 
 
@@ -34,6 +35,7 @@ func activate_from_pool(p_data: AttackUnitData, start_progress: float, p_route_i
 	_unit_disabled_timer = 0.0
 	_exfil_timer = 0.0
 	_exfil_used = false
+	_exfil_channel_registered = false
 	_last_attacker_id = ""
 	visible = true
 	set_process(true)
@@ -50,6 +52,7 @@ func reset_for_pool() -> void:
 	_obfuscate_timer = 0.0
 	_unit_disabled_timer = 0.0
 	_exfil_timer = 0.0
+	_clear_exfil_channel()
 	_slow_amount = 0.0
 	_slow_timer = 0.0
 	for sig: Signal in [died, reached_server, exfil_completed]:
@@ -95,8 +98,17 @@ func start_exfil(current_zone_id: String, duration: float = 8.0) -> bool:
 		return false
 	_exfil_used = true
 	_exfil_timer = duration
+	if not _exfil_channel_registered:
+		_exfil_channel_registered = true
+		DetectionManager.register_exfil_channel(1)
 	queue_redraw()
 	return true
+
+
+func _clear_exfil_channel() -> void:
+	if _exfil_channel_registered:
+		_exfil_channel_registered = false
+		DetectionManager.register_exfil_channel(-1)
 
 
 func is_immune_to_tower(tower_id: String) -> bool:
@@ -145,6 +157,7 @@ func _process(delta: float) -> void:
 	if _exfil_timer > 0.0:
 		_exfil_timer = maxf(0.0, _exfil_timer - delta)
 		if _exfil_timer <= 0.0:
+			_clear_exfil_channel()
 			exfil_completed.emit(self)
 			Events.unit_reached_target.emit(self, data.id, "database")
 			_recycle_or_free()

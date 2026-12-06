@@ -33,6 +33,7 @@ GameplayLearningManager="*res://scripts/autoload/gameplay_learning_manager.gd"
 ModeManager="*res://scripts/autoload/mode_manager.gd"
 ResponsiveManager="*res://scripts/autoload/responsive_manager.gd"
 NetworkManager="*res://scripts/autoload/network_manager.gd"
+DetectionManager="*res://scripts/autoload/detection_manager.gd"
 
 [display]
 

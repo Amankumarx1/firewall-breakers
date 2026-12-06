@@ -339,6 +339,14 @@ func _handle_right_click() -> void:
 
 
 func is_valid_placement(top_left: Vector2i) -> bool:
+	if not is_cell_free_for_ai(top_left):
+		return false
+	if _pending_tower != null and not GameState.can_afford(_pending_tower.cost):
+		return false
+	return true
+
+
+func is_cell_free_for_ai(top_left: Vector2i) -> bool:
 	if top_left.x < 0 or top_left.y < 0 or top_left.x > MAP_COLS - 2 or top_left.y > MAP_ROWS - 2:
 		return false
 	for dx: int in range(2):
@@ -348,9 +356,22 @@ func is_valid_placement(top_left: Vector2i) -> bool:
 				return false
 			if occupied_cells.has(c):
 				return false
-	if _pending_tower != null and not GameState.can_afford(_pending_tower.cost):
-		return false
 	return true
+
+
+func place_defender_control(top_left: Vector2i, tower_id: String, target_level: int = 1, starts_hidden: bool = true) -> TowerBase:
+	if not is_cell_free_for_ai(top_left):
+		return null
+	var td: TowerData = GameState.get_tower_data(tower_id)
+	if td == null:
+		return null
+	var tower: TowerBase = _spawn_tower_node(top_left, td, 1, false)
+	if tower == null:
+		return null
+	if target_level > 1:
+		tower.apply_remote_level(target_level)
+	tower.set_revealed_to_attacker(not starts_hidden)
+	return tower
 
 
 func _place_tower_at(top_left: Vector2i, td: TowerData) -> void:

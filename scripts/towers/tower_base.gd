@@ -591,6 +591,7 @@ func _pulse_rate_limiter() -> bool:
 			enemy.apply_slow(base_slow, data.slow_duration)
 			if not enemy.is_revealed:
 				enemy.reveal()
+			Events.unit_spotted.emit(enemy, "honeypot")
 			if not GameState.wave_honeypot_rp_awarded:
 				GameState.wave_honeypot_rp_awarded = true
 				ProgressManager.award_research_points(1, "Honeypot Threat Intel")
