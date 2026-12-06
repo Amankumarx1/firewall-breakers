@@ -20,6 +20,8 @@ var is_disabled: bool = false
 var is_saturated: bool = false
 var owner_slot: int = 1
 var is_multiplayer_owned: bool = false
+var is_revealed_to_attacker: bool = true
+var _temp_attacker_reveal_timer: float = 0.0
 var disabled_timer: float = 0.0
 var restore_progress: float = 0.0
 var is_being_restored: bool = false
@@ -117,6 +119,10 @@ func _process(delta: float) -> void:
 		_drop_log_cd -= delta
 	if _backup_recovery_cd > 0.0:
 		_backup_recovery_cd -= delta
+	if _temp_attacker_reveal_timer > 0.0:
+		_temp_attacker_reveal_timer -= delta
+		if _temp_attacker_reveal_timer <= 0.0:
+			set_revealed_to_attacker(false)
 
 	if is_disabled:
 		disabled_timer -= delta
@@ -475,6 +481,18 @@ func clear_wave_debuffs() -> void:
 		_set_saturated(false)
 
 
+func set_revealed_to_attacker(revealed: bool, temp_duration: float = 0.0) -> void:
+	is_revealed_to_attacker = revealed
+	_temp_attacker_reveal_timer = temp_duration if (revealed and temp_duration > 0.0) else 0.0
+	if sprite != null:
+		sprite.visible = revealed
+	if status_label != null and not revealed:
+		status_label.visible = false
+	queue_redraw()
+	if revealed and data != null:
+		Events.control_revealed.emit(self, data.id)
+
+
 func _reveal_enemies_in_range() -> void:
 	var r_px: float = get_effective_range_tiles() * TILE_SIZE
 	var r_sq: float = r_px * r_px
@@ -483,7 +501,11 @@ func _reveal_enemies_in_range() -> void:
 			var enemy: EnemyBase = node as EnemyBase
 			if enemy.is_alive():
 				if global_position.distance_squared_to(enemy.global_position) <= r_sq:
-					if not enemy.is_revealed:
+					if enemy.has_method("is_obfuscated") and bool(enemy.call("is_obfuscated")):
+						continue
+					if enemy.has_method("notify_spotted_by"):
+						enemy.call("notify_spotted_by", data.id)
+					elif not enemy.is_revealed:
 						enemy.reveal()
 					# Lv3 IDS/IPS or EDR Sentinel heuristic detection strips Zero-Day / Phantom cloak
 					if level >= 3 and enemy.data != null and enemy.data.id in ["zero_day", "zero_day_phantom"] and not enemy.is_patched:
@@ -637,13 +659,14 @@ func _pick_target() -> EnemyBase:
 	if candidates.is_empty():
 		return null
 
-	# Prefer non-immune targets so Packet Filter/WAF/Email Filter don't waste shots on unpatched Zero-Days
+	# Skip immune or spoofed units completely so filters ignore SPOOFED units
 	var hurt_candidates: Array[EnemyBase] = []
 	for c: EnemyBase in candidates:
 		if not c.is_immune_to_tower(data.id):
 			hurt_candidates.append(c)
-	if not hurt_candidates.is_empty():
-		candidates = hurt_candidates
+	if hurt_candidates.is_empty():
+		return null
+	candidates = hurt_candidates
 
 	var best: EnemyBase = candidates[0]
 	match targeting_mode:

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackUnitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/attack_unit_data.gd" id="1_aud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/data_exfiltrator.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/data_exfiltrator_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_aud")
+id = "data_exfiltrator"
+display_name = "Data Exfiltrator"
+threat_class = "Objective Carrier"
+max_hp = 90.0
+speed_tiles_per_sec = 1.25
+reward = 14
+integrity_damage = 25
+armor_vs_non_counter = 0.15
+counter_tower_ids = Array[String](["encryption_gateway", "edr_sentinel", "ids_ips"])
+immune_to_tower_ids = Array[String]([])
+recommended_counter_id = "encryption_gateway"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Slow carrier unit that channels an 8s EXFIL objective inside DATABASE NET; Encryption Gateways cut yield."
+stopped_by_summary = "Encryption Gateway (cuts yield), EDR Sentinel"
+bypassed_summary = "Completes objective inside DATABASE NET if unstopped"
+health_pips = 4
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")
+deploy_cost = 120
+group_size = 1
+spawn_interval = 0.35
+detection_weight = 1.3
+objective_value = 50.0
+target_zone = "database"
+weak_to_controls = Array[String](["encryption_gateway"])
+ability_hooks = Array[String](["exfil", "obfuscate"])
+role_summary = "Objective carrier"
+concept_tip = "Targets stored databases rather than merely disrupting perimeter availability."
+defender_counter_tip = "Defenders protect data at rest with Encryption Gateways, DLP policies, and least-privilege DB roles."

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/ability_data.gd" id="1_abd"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/shield.png" id="2_ico"]
+
+[resource]
+script = ExtResource("1_abd")
+id = "spoof"
+display_name = "SPOOF"
+ep_cost = 1
+cooldown = 25.0
+detection_cost = 2.0
+detection_per_sec = 0.0
+duration = 4.0
+radius_tiles = 0.0
+requires_unit_target = true
+requires_zone_target = false
+once_per_unit = false
+description = "A chosen unit is ignored by Packet Filter and Email Filter for 4s."
+defender_note = "Trusting unverified source headers lets spoofed requests pass stateless filters; defenders counter with strict authentication."
+icon_texture = ExtResource("2_ico")

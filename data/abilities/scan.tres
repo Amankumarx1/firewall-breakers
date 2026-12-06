@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/ability_data.gd" id="1_abd"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/learning.png" id="2_ico"]
+
+[resource]
+script = ExtResource("1_abd")
+id = "scan"
+display_name = "SCAN"
+ep_cost = 1
+cooldown = 20.0
+detection_cost = 3.0
+detection_per_sec = 0.0
+duration = 15.0
+radius_tiles = 6.0
+requires_unit_target = false
+requires_zone_target = false
+once_per_unit = false
+description = "Reveals hidden defender controls within 6 tiles for 15s."
+defender_note = "Active network discovery generates telemetry logs that alert perimeter sensors (+3% Detection)."
+icon_texture = ExtResource("2_ico")

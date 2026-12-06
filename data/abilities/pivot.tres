@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/ability_data.gd" id="1_abd"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/campaign.png" id="2_ico"]
+
+[resource]
+script = ExtResource("1_abd")
+id = "pivot"
+display_name = "PIVOT"
+ep_cost = 2
+cooldown = 40.0
+detection_cost = 4.0
+detection_per_sec = 0.0
+duration = 0.0
+radius_tiles = 0.0
+requires_unit_target = true
+requires_zone_target = true
+once_per_unit = false
+description = "Moves a unit to the next zone entrance on its route; blocked by Network Segmentation."
+defender_note = "Micro-segmentation stops lateral jumps between employee, app, and database zones."
+icon_texture = ExtResource("2_ico")

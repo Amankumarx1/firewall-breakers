@@ -89,6 +89,8 @@ var has_saved_run: bool = false
 
 var _tower_catalog: Array[TowerData] = []
 var _enemy_catalog: Dictionary = {}
+var _attack_unit_catalog: Dictionary = {}
+var _ability_catalog: Dictionary = {}
 
 
 func _ready() -> void:
@@ -146,6 +148,34 @@ func _load_catalogs() -> void:
 			if ed != null:
 				_enemy_catalog[ed.id] = ed
 
+	_attack_unit_catalog.clear()
+	for p: String in [
+		"res://data/attack_units/phishing_bait.tres",
+		"res://data/attack_units/ddos_swarm.tres",
+		"res://data/attack_units/sql_injection.tres",
+		"res://data/attack_units/worm.tres",
+		"res://data/attack_units/mini_worm.tres",
+		"res://data/attack_units/trojan.tres",
+		"res://data/attack_units/data_exfiltrator.tres",
+	]:
+		if ResourceLoader.exists(p):
+			var aud: AttackUnitData = load(p) as AttackUnitData
+			if aud != null:
+				_attack_unit_catalog[aud.id] = aud
+
+	_ability_catalog.clear()
+	for p: String in [
+		"res://data/abilities/scan.tres",
+		"res://data/abilities/spoof.tres",
+		"res://data/abilities/pivot.tres",
+		"res://data/abilities/obfuscate.tres",
+		"res://data/abilities/exfil.tres",
+	]:
+		if ResourceLoader.exists(p):
+			var abd: AbilityData = load(p) as AbilityData
+			if abd != null:
+				_ability_catalog[abd.id] = abd
+
 
 func get_tower_catalog() -> Array[TowerData]:
 	return _tower_catalog
@@ -160,6 +190,32 @@ func get_tower_data(id: String) -> TowerData:
 
 func get_enemy_data(id: String) -> EnemyData:
 	return _enemy_catalog.get(id, null) as EnemyData
+
+
+func get_attack_unit_data(id: String) -> AttackUnitData:
+	return _attack_unit_catalog.get(id, null) as AttackUnitData
+
+
+func get_attack_unit_catalog() -> Array[AttackUnitData]:
+	var out: Array[AttackUnitData] = []
+	for key: String in ["phishing_bait", "ddos_swarm", "sql_injection", "worm", "trojan", "data_exfiltrator"]:
+		var aud: AttackUnitData = get_attack_unit_data(key)
+		if aud != null:
+			out.append(aud)
+	return out
+
+
+func get_ability_data(id: String) -> AbilityData:
+	return _ability_catalog.get(id, null) as AbilityData
+
+
+func get_ability_catalog() -> Array[AbilityData]:
+	var out: Array[AbilityData] = []
+	for key: String in ["scan", "spoof", "pivot", "obfuscate", "exfil"]:
+		var abd: AbilityData = get_ability_data(key)
+		if abd != null:
+			out.append(abd)
+	return out
 
 
 func get_main_enemies() -> Array[EnemyData]:

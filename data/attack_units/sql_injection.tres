@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackUnitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/attack_unit_data.gd" id="1_aud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sql_injection.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sql_injection_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_aud")
+id = "sql_injection"
+display_name = "SQL Injection"
+threat_class = "Application L7"
+max_hp = 60.0
+speed_tiles_per_sec = 1.75
+reward = 10
+integrity_damage = 18
+armor_vs_non_counter = 0.5
+counter_tower_ids = Array[String](["waf", "patch_server", "edr_sentinel"])
+immune_to_tower_ids = Array[String](["packet_filter", "email_filter"])
+recommended_counter_id = "waf"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Armored Layer-7 breaker; takes half damage from non-WAF controls and bypasses stateless L3/L4 filters."
+stopped_by_summary = "Web Application Firewall (WAF), Patch Server"
+bypassed_summary = "Ignores L3/L4 port filters; half damage from non-WAF"
+health_pips = 3
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")
+deploy_cost = 90
+group_size = 1
+spawn_interval = 0.3
+detection_weight = 1.2
+objective_value = 30.0
+target_zone = ""
+weak_to_controls = Array[String](["waf"])
+ability_hooks = Array[String](["pivot", "obfuscate"])
+role_summary = "Armored breaker"
+concept_tip = "Rides allowed HTTP ports because port rules inspect headers, not application queries."
+defender_counter_tip = "Defenders stop it with parameterized database queries, input validation, and a Layer-7 WAF."

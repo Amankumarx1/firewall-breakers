@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/ability_data.gd" id="1_abd"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/warning.png" id="2_ico"]
+
+[resource]
+script = ExtResource("1_abd")
+id = "obfuscate"
+display_name = "OBFUSCATE"
+ep_cost = 1
+cooldown = 30.0
+detection_cost = 0.0
+detection_per_sec = 0.0
+duration = 10.0
+radius_tiles = 0.0
+requires_unit_target = false
+requires_zone_target = false
+once_per_unit = false
+description = "Detection gain is halved for 10s, and units are hidden from IDS/IPS for 5s."
+defender_note = "Static signature sensors struggle with obfuscated traffic; defenders add behavioral EDR analytics."
+icon_texture = ExtResource("2_ico")

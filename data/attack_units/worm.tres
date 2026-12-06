@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackUnitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/attack_unit_data.gd" id="1_aud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/worm.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/worm_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_aud")
+id = "worm"
+display_name = "Worm"
+threat_class = "Lateral Malware"
+max_hp = 50.0
+speed_tiles_per_sec = 1.25
+reward = 8
+integrity_damage = 15
+armor_vs_non_counter = 0.15
+counter_tower_ids = Array[String](["patch_server", "antivirus", "network_segmentation"])
+immune_to_tower_ids = Array[String]([])
+recommended_counter_id = "patch_server"
+is_hidden = false
+splits_into = "mini_worm"
+split_count = 2
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Self-propagating spreader; splits into 2 Mini-Worms when destroyed unless remediated by a Patch Server."
+stopped_by_summary = "Patch Server (prevents split), Antivirus, Segmentation"
+bypassed_summary = "Splits on defeat unless patched or quarantined"
+health_pips = 3
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")
+deploy_cost = 80
+group_size = 1
+spawn_interval = 0.35
+detection_weight = 1.2
+objective_value = 25.0
+target_zone = ""
+weak_to_controls = Array[String](["patch_server"])
+ability_hooks = Array[String](["pivot"])
+role_summary = "Spreader"
+concept_tip = "Propagates across unpatched internal hosts without user clicks."
+defender_counter_tip = "Defenders block propagation via Patch Management, Network Segmentation, and Antivirus."

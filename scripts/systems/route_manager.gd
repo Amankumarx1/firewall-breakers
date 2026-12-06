@@ -327,6 +327,34 @@ func get_segment_at_pos(world_pos: Vector2) -> Dictionary:
 	return _active_segments[0] if not _active_segments.is_empty() else NETWORK_SEGMENTS[0]
 
 
+func get_next_zone_progress(route_id: String, current_progress: float) -> Dictionary:
+	var info: RouteInfo = get_route(route_id)
+	if info == null or info.path_2d == null or info.path_2d.curve == null:
+		return {"found": false}
+	var curve: Curve2D = info.path_2d.curve
+	var total_len: float = info.baked_length
+	if total_len <= 1.0:
+		return {"found": false}
+	var start_pos: Vector2 = curve.sample_baked(clampf(current_progress, 0.0, total_len))
+	var cur_seg_id: String = str(get_segment_at_pos(start_pos).get("id", ""))
+	var step: float = 16.0
+	var d: float = clampf(current_progress + step, 0.0, total_len)
+	while d <= total_len:
+		var p: Vector2 = curve.sample_baked(d)
+		var seg: Dictionary = get_segment_at_pos(p)
+		var sid: String = str(seg.get("id", ""))
+		if sid != cur_seg_id:
+			return {
+				"found": true,
+				"progress": d,
+				"zone_id": sid,
+				"zone_name": str(seg.get("name", sid.to_upper())),
+				"pos": p,
+			}
+		d += step
+	return {"found": false}
+
+
 func _draw() -> void:
 	for rid: String in _route_order:
 		if not _routes.has(rid):

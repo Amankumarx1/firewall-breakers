@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_m01.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "mission_01"
+title = "Op Perimeter Recon"
+chapter = 1
+map_id = "server_room"
+objective_type = "breach"
+target_zone = "core"
+seed = 10101
+starting_budget = 500
+starting_ep = 6
+wave_limit = 4
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized Server Room perimeter (4 simulated gateways and internal test core)."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "External networks, unapproved cloud tenants, and real production infrastructure are strictly out of bounds."
+briefing = "Use SCAN to locate hidden Email Filters and IDS sensors before committing your Budget across the 4 gateways."
+defender_lesson = "Defenders limit exposed metadata, rotate service banners, and monitor reconnaissance scans early."
+par_waves = 3
+par_detection = 40.0
