@@ -167,7 +167,12 @@ func _on_unit_spotted(unit: Node2D, detector_tower_id: String) -> void:
 		add_detection(HONEYPOT_SPIKE, "honeypot_triggered")
 		return
 	if detector_tower_id in ["ids_ips", "edr_sentinel"] and unit != null and is_instance_valid(unit):
-		_spotted_units[unit.get_instance_id()] = SPOT_WINDOW_SEC
+		var w: float = 1.0
+		if unit is AttackUnitBase and (unit as AttackUnitBase).unit_data != null:
+			w = clampf((unit as AttackUnitBase).unit_data.detection_weight, 0.25, 2.0)
+			if detector_tower_id == "edr_sentinel" and (unit as AttackUnitBase).unit_data.id == "insider_threat":
+				w = 1.25
+		_spotted_units[unit.get_instance_id()] = {"ttl": SPOT_WINDOW_SEC, "weight": w}
 		_quiet_timer = 0.0
 
 
@@ -189,18 +194,21 @@ func _process(delta: float) -> void:
 		obfuscation_timer = maxf(0.0, obfuscation_timer - delta)
 
 	var expired: Array = []
+	var weighted_sum: float = 0.0
 	for uid_key: Variant in _spotted_units.keys():
-		var rem: float = float(_spotted_units[uid_key]) - delta
+		var entry: Dictionary = _spotted_units[uid_key] as Dictionary
+		var rem: float = float(entry.get("ttl", 0.0)) - delta
 		if rem <= 0.0:
 			expired.append(uid_key)
 		else:
-			_spotted_units[uid_key] = rem
+			entry["ttl"] = rem
+			weighted_sum += float(entry.get("weight", 1.0))
 	for k: Variant in expired:
 		_spotted_units.erase(k)
 
 	var continuous_gain: float = 0.0
-	if not _spotted_units.is_empty():
-		var spot_rate: float = minf(DETECTOR_RATE_CAP, float(_spotted_units.size()) * DETECTOR_RATE_PER_UNIT)
+	if weighted_sum > 0.0:
+		var spot_rate: float = minf(DETECTOR_RATE_CAP, weighted_sum * DETECTOR_RATE_PER_UNIT)
 		continuous_gain += spot_rate * delta
 
 	if active_exfil_count > 0:

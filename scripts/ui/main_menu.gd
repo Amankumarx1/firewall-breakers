@@ -58,7 +58,7 @@ func _ready() -> void:
 
 	var breach_btn := Button.new()
 	breach_btn.name = "BreachOpsBtn"
-	breach_btn.text = "FIREWALL BREAKERS: RED TEAM OPS (CH 1-3)"
+	breach_btn.text = "FIREWALL BREAKERS: RED TEAM OPS (CH 1-7 + RANGE)"
 	breach_btn.custom_minimum_size = Vector2(0.0, 44.0)
 	breach_btn.add_theme_color_override("font_color", UITokens.THREAT_RED)
 	breach_btn.pressed.connect(func() -> void:

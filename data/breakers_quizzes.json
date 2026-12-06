@@ -82,5 +82,117 @@
     ],
     "ans": 0,
     "explain": "Rate Limiters cap request rates at the edge so backend inspection stays responsive for real users."
+  },
+  {
+    "chapter": 4,
+    "difficulty": "Intermediate",
+    "type": "Web Security",
+    "topic": "SQL Injection Defence",
+    "q": "Why does SQL Injection still bypass L3/L4 packet filters unless a WAF or secure code fix exists?",
+    "opts": [
+      "L3/L4 filters inspect IP/port rules rather than application query structure",
+      "Databases reject HTTPS traffic",
+      "Packet filters double all queries"
+    ],
+    "ans": 0,
+    "explain": "Application-layer attacks ride valid HTTP ports; prepared statements and L7 WAF inspect query intent."
+  },
+  {
+    "chapter": 4,
+    "difficulty": "Intermediate",
+    "type": "Containment",
+    "topic": "Worm Outbreaks",
+    "q": "Which two controls stop a self-replicating Worm from multiplying across hosts after initial entry?",
+    "opts": [
+      "Automated Patching (Patch Server) and Network Segmentation",
+      "Turning off DNS encryption",
+      "Sharing admin accounts globally"
+    ],
+    "ans": 0,
+    "explain": "Patching removes the propagation flaw while Segmentation blocks east-west spread between zones."
+  },
+  {
+    "chapter": 5,
+    "difficulty": "Intermediate",
+    "type": "Endpoint Visibility",
+    "topic": "Trojan Detection",
+    "q": "Which control pairs best against disguised Trojans attempting to stay quiet inside internal hosts?",
+    "opts": [
+      "Behavioral EDR Sentinel + IDS/IPS anomaly inspection",
+      "Removing antivirus agents",
+      "Disabling endpoint logs"
+    ],
+    "ans": 0,
+    "explain": "EDR watches runtime process behavior and lateral actions even when file metadata looks harmless."
+  },
+  {
+    "chapter": 5,
+    "difficulty": "Advanced",
+    "type": "Zero-Trust",
+    "topic": "Insider Threat",
+    "q": "Why does an Insider Threat generate minimal noise at perimeter gates while tripping EDR Sentinel?",
+    "opts": [
+      "It already operates inside trusted subnets, where behavioral endpoint telemetry monitors internal actions",
+      "Insider threats cannot traverse cables",
+      "Perimeter routers run backwards"
+    ],
+    "ans": 0,
+    "explain": "Perimeter-only defenses miss internal actors; Zero Trust monitors behavior across internal zones."
+  },
+  {
+    "chapter": 6,
+    "difficulty": "Intermediate",
+    "type": "Lateral Movement",
+    "topic": "Network Segmentation",
+    "q": "How does Network Segmentation disrupt red-team PIVOT attempts inside an enterprise topology?",
+    "opts": [
+      "Strict east-west zone policies prevent direct jumps across subnet boundaries",
+      "Segmentation deletes all user files",
+      "Segmentation boosts ping speed 5x"
+    ],
+    "ans": 0,
+    "explain": "Micro-segmentation requires explicit validation between subnets instead of flat reachability."
+  },
+  {
+    "chapter": 6,
+    "difficulty": "Intermediate",
+    "type": "Infrastructure",
+    "topic": "DNS & Credential Integrity",
+    "q": "Which controls mitigate Credential Thief and DNS Impersonator abuse cleanly?",
+    "opts": [
+      "Phishing-resistant MFA Gateways plus DNSSEC / encrypted DNS lookups",
+      "Reusing passwords across portals",
+      "Hardcoding plaintext credentials"
+    ],
+    "ans": 0,
+    "explain": "MFA blocks stolen credential replay and cryptographic DNS checks preserve lookup authenticity."
+  },
+  {
+    "chapter": 7,
+    "difficulty": "Advanced",
+    "type": "Recovery & Resilience",
+    "topic": "Ransomware Defence",
+    "q": "What ensures defenders restore disrupted controls and records reliably against Ransomware?",
+    "opts": [
+      "Immutable offline Backup Vaults paired with EDR containment and Segmentation",
+      "Increasing monitor brightness",
+      "Disabling backups before peak hours"
+    ],
+    "ans": 0,
+    "explain": "Offline/immutable snapshots cannot be altered by active ransomware on the network."
+  },
+  {
+    "chapter": 7,
+    "difficulty": "Advanced",
+    "type": "Data Protection",
+    "topic": "Exfiltration Countermeasures",
+    "q": "Why does an Encryption Gateway protect database confidentiality even if an attacker triggers an extraction?",
+    "opts": [
+      "Encrypted data at rest and DLP egress monitoring cut usable data yield without keys",
+      "Encryption disables monitor outputs",
+      "Encryption blocks valid SQL queries"
+    ],
+    "ans": 0,
+    "explain": "Encryption at rest and strict key governance ensure raw stolen storage remains protected."
   }
 ]

@@ -157,6 +157,12 @@ func _load_catalogs() -> void:
 		"res://data/attack_units/mini_worm.tres",
 		"res://data/attack_units/trojan.tres",
 		"res://data/attack_units/data_exfiltrator.tres",
+		"res://data/attack_units/credential_thief.tres",
+		"res://data/attack_units/zero_day.tres",
+		"res://data/attack_units/ransomware.tres",
+		"res://data/attack_units/insider_threat.tres",
+		"res://data/attack_units/dns_impersonator.tres",
+		"res://data/attack_units/supply_chain_intruder.tres",
 	]:
 		if ResourceLoader.exists(p):
 			var aud: AttackUnitData = load(p) as AttackUnitData
@@ -196,9 +202,12 @@ func get_attack_unit_data(id: String) -> AttackUnitData:
 	return _attack_unit_catalog.get(id, null) as AttackUnitData
 
 
-func get_attack_unit_catalog() -> Array[AttackUnitData]:
+func get_attack_unit_catalog(include_stretch: bool = true) -> Array[AttackUnitData]:
 	var out: Array[AttackUnitData] = []
-	for key: String in ["phishing_bait", "ddos_swarm", "sql_injection", "worm", "trojan", "data_exfiltrator"]:
+	var keys: Array[String] = ["phishing_bait", "ddos_swarm", "sql_injection", "worm", "trojan", "data_exfiltrator"]
+	if include_stretch:
+		keys.append_array(["credential_thief", "zero_day", "ransomware", "insider_threat", "dns_impersonator", "supply_chain_intruder"])
+	for key: String in keys:
 		var aud: AttackUnitData = get_attack_unit_data(key)
 		if aud != null:
 			out.append(aud)

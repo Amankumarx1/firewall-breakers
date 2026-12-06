@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AttackUnitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/attack_unit_data.gd" id="1_aud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/insider_threat.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/insider_threat_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_aud")
+id = "insider_threat"
+display_name = "Insider Threat"
+threat_class = "Privilege Misuse"
+max_hp = 85.0
+speed_tiles_per_sec = 1.85
+reward = 22
+integrity_damage = 22
+armor_vs_non_counter = 0.35
+counter_tower_ids = Array[String](["edr_sentinel", "mfa_gateway", "network_segmentation"])
+immune_to_tower_ids = Array[String](["packet_filter"])
+recommended_counter_id = "edr_sentinel"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Spawns mid-route inside EMPLOYEE NET with low Detection footprint; vulnerable to internal EDR Sentinel."
+stopped_by_summary = "EDR Sentinel, Network Segmentation, Least Privilege"
+bypassed_summary = "Outer perimeter gates"
+health_pips = 3
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")
+deploy_cost = 130
+group_size = 1
+spawn_interval = 0.3
+detection_weight = 0.4
+objective_value = 35.0
+target_zone = ""
+start_mid_route = true
+weak_to_controls = Array[String](["edr_sentinel"])
+ability_hooks = Array[String](["pivot", "obfuscate"])
+role_summary = "Internal stealth spawn"
+concept_tip = "Activity originating inside trusted zones bypasses outer boundary-only firewalls completely."
+defender_counter_tip = "Defenders catch insider misuse with Zero-Trust internal segmentation, Least Privilege, MFA, and EDR monitoring."

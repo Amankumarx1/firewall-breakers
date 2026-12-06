@@ -30,9 +30,10 @@ func _run_tests() -> void:
 	var hub: BreakersHubScreen = hub_scene.instantiate() as BreakersHubScreen
 	add_child(hub)
 	await get_tree().process_frame
-	_assert(hub._missions.size() == 6, "BreakersHub must load 6 MVP missions, got %d" % hub._missions.size())
+	_assert(hub._missions.size() == 14, "BreakersHub must load 14 Ch 1-7 missions, got %d" % hub._missions.size())
 	_assert(hub._encyclopedia.size() == 12, "BreakersHub must load 12 Encyclopedia entries, got %d" % hub._encyclopedia.size())
-	_assert(hub._quizzes.size() == 6, "BreakersHub must load 6 Ch 1-3 quizzes, got %d" % hub._quizzes.size())
+	_assert(hub._quizzes.size() == 14, "BreakersHub must load 14 Ch 1-7 quizzes, got %d" % hub._quizzes.size())
+	_assert(hub._challenges.size() == 8, "BreakersHub must load 8 challenges, got %d" % hub._challenges.size())
 	hub.queue_free()
 	await get_tree().process_frame
 

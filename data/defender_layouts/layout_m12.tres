@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_m12"
+map_id = "cyber_city"
+display_name = "Ch6 Relay Intercept (Cyber City)"
+placements = Array[Dictionary]([{
+"grid": Vector2i(15, 7),
+"level": 2,
+"starts_hidden": false,
+"tower_id": "encryption_gateway",
+"zone": "ring_w"
+}, {
+"grid": Vector2i(37, 9),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "ids_ips",
+"zone": "citadel"
+}, {
+"grid": Vector2i(10, 16),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "mfa_gateway",
+"zone": "ring_w"
+}, {
+"grid": Vector2i(21, 18),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "network_segmentation",
+"zone": "subway"
+}, {
+"grid": Vector2i(48, 9),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "edr_sentinel",
+"zone": "citadel"
+}, {
+"grid": Vector2i(43, 19),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "backup_vault",
+"zone": "subway"
+}])

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_m07"
+map_id = "data_center"
+display_name = "Ch4 Application Gate (Data Center)"
+placements = Array[Dictionary]([{
+"grid": Vector2i(14, 4),
+"level": 1,
+"starts_hidden": false,
+"tower_id": "packet_filter",
+"zone": "dmz"
+}, {
+"grid": Vector2i(48, 7),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "waf",
+"zone": "fabric"
+}, {
+"grid": Vector2i(42, 8),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "patch_server",
+"zone": "vault"
+}, {
+"grid": Vector2i(37, 10),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "ids_ips",
+"zone": "vault"
+}, {
+"grid": Vector2i(17, 17),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "rate_limiter",
+"zone": "identity"
+}])

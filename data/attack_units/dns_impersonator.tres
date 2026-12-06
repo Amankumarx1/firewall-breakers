@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackUnitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/attack_unit_data.gd" id="1_aud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/dns_impersonator.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/dns_impersonator_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_aud")
+id = "dns_impersonator"
+display_name = "DNS Impersonator"
+threat_class = "Infrastructure"
+max_hp = 68.0
+speed_tiles_per_sec = 2.1
+reward = 16
+integrity_damage = 18
+armor_vs_non_counter = 0.25
+counter_tower_ids = Array[String](["encryption_gateway", "ids_ips", "packet_filter"])
+immune_to_tower_ids = Array[String](["waf"])
+recommended_counter_id = "encryption_gateway"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Spoofs routing lookups for 8s, shielding adjacent units until countered by Encryption Gateway or IDS."
+stopped_by_summary = "Encryption Gateway, IDS/IPS"
+bypassed_summary = "Unencrypted name lookups"
+health_pips = 3
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")
+deploy_cost = 115
+group_size = 1
+spawn_interval = 0.3
+detection_weight = 1.0
+objective_value = 30.0
+target_zone = ""
+weak_to_controls = Array[String](["encryption_gateway", "ids_ips"])
+ability_hooks = Array[String](["spoof"])
+role_summary = "Route & lookup spoofer"
+concept_tip = "Unsigned name resolution lets an intermediary misdirect traffic without breaking raw IP transport."
+defender_counter_tip = "Defenders protect routing integrity with DNSSEC, encrypted DNS (DoH/DoT), and strict egress monitoring."

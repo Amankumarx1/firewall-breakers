@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackUnitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/attack_unit_data.gd" id="1_aud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/zero_day.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/zero_day_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_aud")
+id = "zero_day"
+display_name = "Zero-Day"
+threat_class = "Zero-Day"
+max_hp = 135.0
+speed_tiles_per_sec = 1.65
+reward = 25
+integrity_damage = 30
+armor_vs_non_counter = 0.35
+counter_tower_ids = Array[String](["edr_sentinel", "patch_server", "ids_ips"])
+immune_to_tower_ids = Array[String](["packet_filter", "waf", "email_filter"])
+recommended_counter_id = "edr_sentinel"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = false
+disable_radius_tiles = 0.0
+disable_duration = 0.0
+disable_cooldown = 0.0
+behavior_line = "Limit 1 per mission. Ignored by signature controls (AV/IDS/Filters) for 6s after spawn."
+stopped_by_summary = "Behavioral EDR Sentinel, Patch Server, Network Segmentation"
+bypassed_summary = "Signature filters for 6s"
+health_pips = 4
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")
+deploy_cost = 180
+group_size = 1
+spawn_interval = 0.3
+detection_weight = 1.4
+objective_value = 50.0
+target_zone = ""
+max_per_mission = 1
+signature_evasion_sec = 6.0
+weak_to_controls = Array[String](["edr_sentinel", "patch_server"])
+ability_hooks = Array[String](["pivot", "obfuscate"])
+role_summary = "One-shot signature bypass"
+concept_tip = "Previously unknown software flaws lack signatures initially, though behavioral monitoring still observes effects."
+defender_counter_tip = "Defenders counter unknown flaws with behavioral EDR, Zero-Trust segmentation, and rapid emergency patching."

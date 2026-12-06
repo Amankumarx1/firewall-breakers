@@ -18,6 +18,8 @@ var _unit_disabled_timer: float = 0.0
 var _exfil_timer: float = 0.0
 var _exfil_used: bool = false
 var _exfil_channel_registered: bool = false
+var _sig_evasion_timer: float = 0.0
+var _delayed_activation_timer: float = 0.0
 var _last_attacker_id: String = ""
 
 
@@ -36,6 +38,8 @@ func activate_from_pool(p_data: AttackUnitData, start_progress: float, p_route_i
 	_exfil_timer = 0.0
 	_exfil_used = false
 	_exfil_channel_registered = false
+	_sig_evasion_timer = p_data.signature_evasion_sec if p_data != null else 0.0
+	_delayed_activation_timer = p_data.delayed_activation_sec if p_data != null else 0.0
 	_last_attacker_id = ""
 	visible = true
 	set_process(true)
@@ -53,6 +57,8 @@ func reset_for_pool() -> void:
 	_unit_disabled_timer = 0.0
 	_exfil_timer = 0.0
 	_clear_exfil_channel()
+	_sig_evasion_timer = 0.0
+	_delayed_activation_timer = 0.0
 	_slow_amount = 0.0
 	_slow_timer = 0.0
 	for sig: Signal in [died, reached_server, exfil_completed]:
@@ -112,6 +118,10 @@ func _clear_exfil_channel() -> void:
 
 
 func is_immune_to_tower(tower_id: String) -> bool:
+	if _sig_evasion_timer > 0.0 and tower_id in ["antivirus", "ids_ips", "packet_filter", "email_filter"]:
+		return true
+	if _delayed_activation_timer > 0.0 and not (tower_id in ["honeypot", "patch_server"]):
+		return true
 	if is_spoofed() and tower_id in ["packet_filter", "email_filter"]:
 		return true
 	if is_obfuscated() and tower_id == "ids_ips":
@@ -150,6 +160,10 @@ func _process(delta: float) -> void:
 		_spoof_timer = maxf(0.0, _spoof_timer - delta)
 		if _spoof_timer <= 0.0:
 			queue_redraw()
+	if _sig_evasion_timer > 0.0:
+		_sig_evasion_timer = maxf(0.0, _sig_evasion_timer - delta)
+	if _delayed_activation_timer > 0.0:
+		_delayed_activation_timer = maxf(0.0, _delayed_activation_timer - delta)
 	if _obfuscate_timer > 0.0:
 		_obfuscate_timer = maxf(0.0, _obfuscate_timer - delta)
 		if _obfuscate_timer <= 0.0:

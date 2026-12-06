@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_m09"
+map_id = "cyber_city"
+display_name = "Ch5 Stealth Ring (Cyber City)"
+placements = Array[Dictionary]([{
+"grid": Vector2i(24, 3),
+"level": 2,
+"starts_hidden": false,
+"tower_id": "ids_ips",
+"zone": "exchange"
+}, {
+"grid": Vector2i(41, 8),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "edr_sentinel",
+"zone": "citadel"
+}, {
+"grid": Vector2i(18, 17),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "honeypot",
+"zone": "subway"
+}, {
+"grid": Vector2i(34, 20),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "packet_filter",
+"zone": "subway"
+}, {
+"grid": Vector2i(15, 7),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "mfa_gateway",
+"zone": "ring_w"
+}])

@@ -15,6 +15,14 @@ const MISSION_PATHS: Array[String] = [
 	"res://data/missions/mission_04.tres",
 	"res://data/missions/mission_05.tres",
 	"res://data/missions/mission_06.tres",
+	"res://data/missions/mission_07.tres",
+	"res://data/missions/mission_08.tres",
+	"res://data/missions/mission_09.tres",
+	"res://data/missions/mission_10.tres",
+	"res://data/missions/mission_11.tres",
+	"res://data/missions/mission_12.tres",
+	"res://data/missions/mission_13.tres",
+	"res://data/missions/mission_14.tres",
 ]
 
 const CORE_ENCYCLOPEDIA_IDS: Array[String] = [
@@ -35,14 +43,17 @@ const CORE_ENCYCLOPEDIA_IDS: Array[String] = [
 var _missions: Array[MissionData] = []
 var _encyclopedia: Array[Dictionary] = []
 var _quizzes: Array[Dictionary] = []
+var _challenges: Array[Dictionary] = []
 
 var _selected_mission_idx: int = 0
 var _selected_enc_idx: int = 0
 var _difficulty_mode: String = "standard"
 
 var _ops_panel: Control
+var _chal_panel: Control
 var _enc_panel: Control
 var _quiz_panel: Control
+var _chal_box: VBoxContainer
 
 var _rank_lbl: Label
 var _diff_btn: Button
@@ -61,9 +72,12 @@ var _quiz_feedback_lbl: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	AttackManager.sandbox_range_mode = false
+	AttackManager.active_challenge.clear()
 	_load_data()
 	_build_ui()
 	_refresh_missions()
+	_refresh_challenges()
 	_refresh_encyclopedia()
 	_refresh_quizzes()
 	_switch_tab(0)
@@ -95,6 +109,14 @@ func _load_data() -> void:
 		for qi: Variant in (q_parsed as Array):
 			if qi is Dictionary:
 				_quizzes.append(qi as Dictionary)
+
+	_challenges.clear()
+	var c_text: String = FileAccess.get_file_as_string("res://data/breakers_challenges.json")
+	var c_parsed: Variant = JSON.parse_string(c_text)
+	if c_parsed is Array:
+		for ci: Variant in (c_parsed as Array):
+			if ci is Dictionary:
+				_challenges.append(ci as Dictionary)
 
 
 func _make_style(border_col: Color = RED_ACCENT, bg: Color = PANEL_BG) -> StyleBoxFlat:
@@ -160,9 +182,14 @@ func _build_ui() -> void:
 	root_v.add_child(tab_row)
 
 	var tab_ops := Button.new()
-	tab_ops.text = "OPERATIONS (CH 1-3)"
+	tab_ops.text = "OPERATIONS (CH 1-7)"
 	tab_ops.pressed.connect(func() -> void: _switch_tab(0))
 	tab_row.add_child(tab_ops)
+
+	var tab_chal := Button.new()
+	tab_chal.text = "CHALLENGES (8)"
+	tab_chal.pressed.connect(func() -> void: _switch_tab(3))
+	tab_row.add_child(tab_chal)
 
 	var tab_enc := Button.new()
 	tab_enc.text = "ATTACK ENCYCLOPEDIA (12)"
@@ -170,9 +197,15 @@ func _build_ui() -> void:
 	tab_row.add_child(tab_enc)
 
 	var tab_quiz := Button.new()
-	tab_quiz.text = "CONCEPT QUIZZES (CH 1-3)"
+	tab_quiz.text = "CONCEPT QUIZZES (14)"
 	tab_quiz.pressed.connect(func() -> void: _switch_tab(2))
 	tab_row.add_child(tab_quiz)
+
+	var range_btn := Button.new()
+	range_btn.text = "ATTACK RANGE (SANDBOX)"
+	range_btn.add_theme_color_override("font_color", UITokens.NEON_CYAN)
+	range_btn.pressed.connect(_on_launch_attack_range)
+	tab_row.add_child(range_btn)
 
 	_diff_btn = Button.new()
 	_diff_btn.text = "DIFFICULTY: STANDARD"
@@ -282,12 +315,71 @@ func _build_ui() -> void:
 	_quiz_box.add_theme_constant_override("separation", 10)
 	q_scroll.add_child(_quiz_box)
 
+	# Tab 3: Challenge Mode (8 seeded scenarios)
+	_chal_panel = VBoxContainer.new()
+	_chal_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_chal_panel.add_theme_constant_override("separation", 10)
+	stack.add_child(_chal_panel)
+
+	var c_scroll := ScrollContainer.new()
+	c_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_chal_panel.add_child(c_scroll)
+
+	_chal_box = VBoxContainer.new()
+	_chal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_chal_box.add_theme_constant_override("separation", 8)
+	c_scroll.add_child(_chal_box)
+
 
 func _switch_tab(tab_idx: int) -> void:
 	_ops_panel.visible = (tab_idx == 0)
 	_enc_panel.visible = (tab_idx == 1)
 	_quiz_panel.visible = (tab_idx == 2)
+	_chal_panel.visible = (tab_idx == 3)
 	_refresh_header_stats()
+
+
+func _refresh_challenges() -> void:
+	if _chal_box == null:
+		return
+	for ch: Node in _chal_box.get_children():
+		ch.queue_free()
+	for c_dict: Dictionary in _challenges:
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _make_style(UITokens.WARNING_ORANGE, CARD_BG))
+		_chal_box.add_child(card)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		card.add_child(h)
+		var cleared: bool = bool(ProgressManager.challenge_records.get("breakers_%s" % str(c_dict.get("id", "")), false))
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.text = "%s%s — %s" % [str(c_dict.get("title", "")), " [CLEARED]" if cleared else "", str(c_dict.get("desc", ""))]
+		h.add_child(lbl)
+		var go_btn := Button.new()
+		go_btn.text = "START CHALLENGE"
+		go_btn.add_theme_color_override("font_color", RED_ACCENT)
+		var c_copy: Dictionary = c_dict.duplicate(true)
+		go_btn.pressed.connect(func() -> void:
+			AttackManager.sandbox_range_mode = false
+			AttackManager.active_challenge = c_copy
+			AttackManager.selected_mission_path = str(c_copy.get("mission_path", "res://data/missions/mission_01.tres"))
+			AttackManager.selected_difficulty_override = str(c_copy.get("difficulty", "standard"))
+			AudioManager.play_sfx("ui_click")
+			UIManager.change_scene("res://scenes/levels/breakers_mission.tscn")
+		)
+		h.add_child(go_btn)
+
+
+func _on_launch_attack_range() -> void:
+	var idx: int = clampi(_selected_mission_idx, 0, MISSION_PATHS.size() - 1)
+	AttackManager.active_challenge.clear()
+	AttackManager.sandbox_range_mode = true
+	AttackManager.selected_mission_path = MISSION_PATHS[idx]
+	AttackManager.selected_difficulty_override = "standard"
+	AudioManager.play_sfx("ui_click")
+	UIManager.change_scene("res://scenes/levels/breakers_mission.tscn")
 
 
 func _refresh_header_stats() -> void:

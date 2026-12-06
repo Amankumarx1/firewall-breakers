@@ -29,6 +29,10 @@ var _mode_hint_lbl: Label
 var _route_btns: Dictionary = {}
 var _unit_btns: Dictionary = {}
 var _ability_btns: Dictionary = {}
+var _core_unit_ids: Array[String] = ["phishing_bait", "ddos_swarm", "sql_injection", "worm", "trojan", "data_exfiltrator"]
+var _specialist_page: bool = false
+var _deck_page_btn: Button
+var _range_bar: HBoxContainer
 var _queue_lbl: Label
 var _undo_btn: Button
 var _launch_btn: Button
@@ -179,11 +183,21 @@ func refresh_view() -> void:
 	var can_loadout: bool = (controller != null and controller.stage == BreakersMissionController.MissionStage.RECON_LOADOUT)
 	_undo_btn.disabled = (not can_loadout or q.is_empty())
 	_launch_btn.disabled = (not can_loadout or q.is_empty())
-	for ub: Variant in _unit_btns.values():
-		(ub as Button).disabled = not can_loadout
+	for uid_k: Variant in _unit_btns.keys():
+		var uid_s: String = str(uid_k)
+		var ub: Button = _unit_btns[uid_k] as Button
+		var is_core: bool = _core_unit_ids.has(uid_s)
+		ub.visible = (is_core and not _specialist_page) or (not is_core and _specialist_page)
+		ub.disabled = not can_loadout
+	if _deck_page_btn != null:
+		_deck_page_btn.text = "SPECIALIST (6)" if _specialist_page else "CORE UNITS (6)"
+	if _range_bar != null:
+		_range_bar.visible = AttackManager.sandbox_range_mode
 
 	if controller != null:
-		if not AttackManager.selected_ability_id.is_empty():
+		if not controller.sandbox_place_tower_id.is_empty():
+			_mode_hint_lbl.text = "RANGE PLACEMENT [%s]: Click buildable tile on map (click CLEAR BRUSH to stop)" % controller.sandbox_place_tower_id.to_upper()
+		elif not AttackManager.selected_ability_id.is_empty():
 			_mode_hint_lbl.text = "ARMED [%s]: Click target on battlefield (Right-click cancels)" % AttackManager.selected_ability_id.to_upper()
 		elif controller.selected_unit != null and is_instance_valid(controller.selected_unit) and controller.selected_unit.data != null:
 			_mode_hint_lbl.text = "SELECTED UNIT: %s (%s) — click SPOOF / PIVOT / EXFIL" % [controller.selected_unit.data.display_name, controller.selected_unit.route_id.to_upper()]
@@ -279,9 +293,11 @@ func _build_ui() -> void:
 	top_h.add_child(_speed_btn)
 
 	_exit_btn = Button.new()
-	_exit_btn.text = "MENU"
+	_exit_btn.text = "HUB"
 	_exit_btn.pressed.connect(func() -> void:
-		UIManager.change_scene("res://scenes/ui/screens/main_menu.tscn")
+		AttackManager.sandbox_range_mode = false
+		AttackManager.active_challenge.clear()
+		UIManager.change_scene("res://scenes/ui/screens/breakers_hub.tscn")
 	)
 	top_h.add_child(_exit_btn)
 
@@ -353,12 +369,54 @@ func _build_ui() -> void:
 	)
 	ctrl_row.add_child(_launch_btn)
 
-	# Middle row: 6 Attack Unit cards + 5 Ability buttons
+	# Attack Range optional defender control placement bar
+	_range_bar = HBoxContainer.new()
+	_range_bar.add_theme_constant_override("separation", 4)
+	_range_bar.visible = false
+	dock_v.add_child(_range_bar)
+
+	var r_clr := Button.new()
+	r_clr.text = "CLEAR BRUSH"
+	r_clr.pressed.connect(func() -> void:
+		if controller != null:
+			controller.sandbox_place_tower_id = ""
+		refresh_view()
+	)
+	_range_bar.add_child(r_clr)
+	for td: TowerData in GameState.get_tower_catalog():
+		var tid: String = td.id
+		var tb_btn := Button.new()
+		tb_btn.text = td.short_name
+		tb_btn.add_theme_font_size_override("font_size", 10)
+		tb_btn.pressed.connect(func() -> void:
+			if controller != null:
+				controller.sandbox_place_tower_id = tid
+			refresh_view()
+		)
+		_range_bar.add_child(tb_btn)
+	var r_rst := Button.new()
+	r_rst.text = "RESET STEALTH"
+	r_rst.pressed.connect(func() -> void:
+		DetectionManager.reset_mission(false, true)
+		refresh_view()
+	)
+	_range_bar.add_child(r_rst)
+
+	# Middle row: 6/6 Unit Deck + Page Toggle + 5 Ability buttons
 	var deck_row := HBoxContainer.new()
 	deck_row.add_theme_constant_override("separation", 6)
 	dock_v.add_child(deck_row)
 
-	for ud: AttackUnitData in GameState.get_attack_unit_catalog():
+	_deck_page_btn = Button.new()
+	_deck_page_btn.text = "CORE UNITS (6)"
+	_deck_page_btn.add_theme_color_override("font_color", UITokens.NEON_CYAN)
+	_deck_page_btn.pressed.connect(func() -> void:
+		_specialist_page = not _specialist_page
+		refresh_view()
+	)
+	deck_row.add_child(_deck_page_btn)
+
+	for ud: AttackUnitData in GameState.get_attack_unit_catalog(true):
 		var uid: String = ud.id
 		var ub := Button.new()
 		ub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -497,8 +555,10 @@ func _build_ui() -> void:
 	_next_btn = Button.new()
 	_next_btn.text = "NEXT MISSION"
 	_next_btn.pressed.connect(func() -> void:
-		if mission != null and mission.id.begins_with("mission_0"):
-			var num: int = clampi(int(mission.id.right(2)) + 1, 1, 6)
+		AttackManager.sandbox_range_mode = false
+		AttackManager.active_challenge.clear()
+		if mission != null and mission.id.begins_with("mission_"):
+			var num: int = clampi(int(mission.id.right(2)) + 1, 1, 14)
 			AttackManager.selected_mission_path = "res://data/missions/mission_%02d.tres" % num
 		else:
 			AttackManager.selected_mission_path = "res://data/missions/mission_02.tres"
@@ -507,9 +567,11 @@ func _build_ui() -> void:
 	btn_row.add_child(_next_btn)
 
 	_menu_btn = Button.new()
-	_menu_btn.text = "MAIN MENU"
+	_menu_btn.text = "HUB / MENU"
 	_menu_btn.pressed.connect(func() -> void:
-		UIManager.change_scene("res://scenes/ui/screens/main_menu.tscn")
+		AttackManager.sandbox_range_mode = false
+		AttackManager.active_challenge.clear()
+		UIManager.change_scene("res://scenes/ui/screens/breakers_hub.tscn")
 	)
 	btn_row.add_child(_menu_btn)
 
@@ -525,10 +587,10 @@ func _populate_debrief(stats: Dictionary) -> void:
 		int(stats.get("xp", 0)),
 	]
 	_debrief_lesson.text = "DEFENDER TAKEAWAY: %s" % str(stats.get("defender_lesson", ""))
-	var has_next: bool = (mission != null and mission.id != "mission_06")
+	var has_next: bool = (mission != null and mission.id != "mission_14" and AttackManager.active_challenge.is_empty() and not AttackManager.sandbox_range_mode)
 	_next_btn.visible = has_next
 	if has_next and mission != null:
-		var next_num: int = clampi(int(mission.id.right(2)) + 1, 2, 6)
+		var next_num: int = clampi(int(mission.id.right(2)) + 1, 2, 14)
 		_next_btn.text = "NEXT MISSION (M%02d)" % next_num
 
 	for ch: Node in _playbook_box.get_children():

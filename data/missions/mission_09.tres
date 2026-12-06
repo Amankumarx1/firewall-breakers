@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_m09.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "mission_09"
+title = "Op Silent Trojan"
+chapter = 5
+map_id = "cyber_city"
+objective_type = "breach"
+target_zone = "core"
+seed = 50101
+starting_budget = 550
+starting_ep = 7
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized Cyber City persistence testbed monitored by IDS/IPS, EDR Sentinel, and Honeypots."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Production civic telemetry servers are strictly out of bounds."
+briefing = "Pair disguised Trojans with OBFUSCATE to halve noise gain and stay masked from IDS sensors."
+defender_lesson = "Behavioral EDR and out-of-band IDS catch disguised activity that static signatures overlook."
+par_waves = 4
+par_detection = 45.0

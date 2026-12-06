@@ -36,6 +36,8 @@ var _sparks: Array[Dictionary] = []
 var _spark_drawer: Node2D = null
 var _scan_circle_pos: Vector2 = Vector2.ZERO
 var _scan_circle_timer: float = 0.0
+var sandbox_place_tower_id: String = ""
+var _challenge_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -51,19 +53,27 @@ func _ready() -> void:
 		mission = mission.duplicate() as MissionData
 		mission.difficulty = AttackManager.selected_difficulty_override
 
-	GameState.sandbox_mode = false
-	GameState.hardened_mode = (mission.difficulty == "hardened")
+	GameState.sandbox_mode = AttackManager.sandbox_range_mode
+	GameState.hardened_mode = (mission.difficulty == "hardened") or bool(AttackManager.active_challenge.get("hardened", false))
 	GameState.level_finished = false
 	GameState.current_wave = 0
 	GameState.wave_active = false
 	GameState.set_phase(GameState.Phase.PREPARATION)
 
 	LevelController.setup_battlefield_nodes(mission.map_id, map_root, tile_layer, route_manager, build_manager, server_sprite)
-	route_manager.set_active_routes(["north", "east", "south", "west"])
+	var forced_gw: String = str(AttackManager.active_challenge.get("single_gateway", ""))
+	if not forced_gw.is_empty():
+		route_manager.set_active_routes([forced_gw])
+		AttackManager.selected_route_id = forced_gw
+	else:
+		route_manager.set_active_routes(["north", "east", "south", "west"])
 
 	AttackManager.reset_mission(mission, true)
-	DetectionManager.reset_mission(mission.difficulty == "hardened", true)
+	DetectionManager.reset_mission(GameState.hardened_mode, true)
 	defender_ai.setup(mission, build_manager, route_manager)
+	if AttackManager.sandbox_range_mode:
+		for t: TowerBase in defender_ai.get_placed_controls():
+			t.set_revealed_to_attacker(true, 0.0)
 	pool.prewarm(40)
 
 	if effects_container != null:
@@ -92,6 +102,7 @@ func _exit_tree() -> void:
 
 func _connect_signals() -> void:
 	Events.objective_changed.connect(_on_objective_changed)
+	Events.detection_changed.connect(_on_detection_changed)
 	Events.detection_threshold_crossed.connect(_on_detection_threshold_crossed)
 	Events.impact_spark_requested.connect(_on_impact_spark)
 	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_layout_changed):
@@ -101,6 +112,8 @@ func _connect_signals() -> void:
 func _disconnect_signals() -> void:
 	if Events.objective_changed.is_connected(_on_objective_changed):
 		Events.objective_changed.disconnect(_on_objective_changed)
+	if Events.detection_changed.is_connected(_on_detection_changed):
+		Events.detection_changed.disconnect(_on_detection_changed)
 	if Events.detection_threshold_crossed.is_connected(_on_detection_threshold_crossed):
 		Events.detection_threshold_crossed.disconnect(_on_detection_threshold_crossed)
 	if Events.impact_spark_requested.is_connected(_on_impact_spark):
@@ -200,6 +213,20 @@ func _handle_battlefield_click(world_pos: Vector2) -> void:
 		_refresh_hud()
 		return
 
+	if not sandbox_place_tower_id.is_empty() and AttackManager.sandbox_range_mode and build_manager != null:
+		var local_bm: Vector2 = build_manager.to_local(world_pos)
+		var gx: int = clampi(int(round(local_bm.x / float(BuildManager.TILE_SIZE))) - 1, 0, BuildManager.MAP_COLS - 2)
+		var gy: int = clampi(int(round(local_bm.y / float(BuildManager.TILE_SIZE))) - 1, 0, BuildManager.MAP_ROWS - 2)
+		var cell := Vector2i(gx, gy)
+		var placed: TowerBase = build_manager.place_defender_control(cell, sandbox_place_tower_id, 1, false)
+		if placed != null:
+			AudioManager.play_sfx("tower_placed" if AudioManager.has_sfx("tower_placed") else "ui_click")
+			Events.soc_log_emitted.emit("RANGE", "Placed %s at (%d,%d)" % [sandbox_place_tower_id.to_upper(), gx, gy], "good")
+		else:
+			Events.toast_requested.emit("Cannot place control on blocked/path tile", true)
+		_refresh_hud()
+		return
+
 	var near_u: AttackUnitBase = _find_nearest_attack_unit(world_pos, 26.0)
 	if near_u != null:
 		selected_unit = near_u
@@ -286,6 +313,18 @@ func _process(delta: float) -> void:
 	if stage != MissionStage.EXECUTING or AttackManager.mission_finished:
 		return
 
+	if not AttackManager.active_challenge.is_empty():
+		var max_det: float = float(AttackManager.active_challenge.get("max_detection", 0.0))
+		if max_det > 0.0 and DetectionManager.detection > max_det:
+			_trigger_mission_end(false, "challenge_detection_exceeded")
+			return
+		var t_limit: float = float(AttackManager.active_challenge.get("time_limit_sec", 0.0))
+		if t_limit > 0.0:
+			_challenge_elapsed += delta
+			if _challenge_elapsed > t_limit:
+				_trigger_mission_end(false, "challenge_time_expired")
+				return
+
 	if not _spawn_queue.is_empty():
 		_spawn_timer -= delta
 		while _spawn_timer <= 0.0 and not _spawn_queue.is_empty():
@@ -306,7 +345,10 @@ func _spawn_attack_unit(unit_id: String, route_id: String, custom_progress: floa
 	var rinfo: RouteManager.RouteInfo = route_manager.get_route(route_id)
 	if ud == null or rinfo == null or rinfo.path_2d == null:
 		return null
-	var u: AttackUnitBase = pool.spawn_unit(rinfo.path_2d, ud, custom_progress, route_id, mission.target_zone if mission != null else "")
+	var start_prog: float = custom_progress
+	if start_prog <= 0.0 and ud.start_mid_route:
+		start_prog = rinfo.baked_length * 0.42
+	var u: AttackUnitBase = pool.spawn_unit(rinfo.path_2d, ud, start_prog, route_id, mission.target_zone if mission != null else "")
 	if u == null:
 		return null
 	_last_wave_launched_total += 1
@@ -343,11 +385,11 @@ func _finish_current_wave() -> void:
 	if defender_ai != null:
 		defender_ai.on_wave_ended()
 
-	if mission != null and AttackManager.waves_launched >= mission.wave_limit:
+	if not AttackManager.sandbox_range_mode and mission != null and AttackManager.waves_launched >= mission.wave_limit:
 		_trigger_mission_end(false, "wave_limit_reached")
 		return
 
-	if not AttackManager.can_ever_send_any_unit():
+	if not AttackManager.sandbox_range_mode and not AttackManager.can_ever_send_any_unit():
 		_trigger_mission_end(false, "out_of_budget")
 		return
 
@@ -360,6 +402,14 @@ func _on_objective_changed(new_progress: float, max_progress: float) -> void:
 		return
 	if new_progress >= max_progress:
 		_trigger_mission_end(true, "objective_complete")
+
+
+func _on_detection_changed(new_value: float, _max_value: float, _delta: float) -> void:
+	if stage == MissionStage.DEBRIEF or AttackManager.mission_finished or AttackManager.active_challenge.is_empty():
+		return
+	var max_det: float = float(AttackManager.active_challenge.get("max_detection", 0.0))
+	if max_det > 0.0 and new_value > max_det:
+		_trigger_mission_end(false, "challenge_detection_exceeded")
 
 
 func _on_detection_threshold_crossed(threshold_pct: int, _state_name: String) -> void:
@@ -404,6 +454,10 @@ func _trigger_mission_end(won: bool, reason: String) -> void:
 					"best_detection": DetectionManager.detection,
 					"waves_used": AttackManager.waves_launched,
 				}
+			if not AttackManager.active_challenge.is_empty():
+				var cid: String = str(AttackManager.active_challenge.get("id", ""))
+				if not cid.is_empty():
+					ProgressManager.challenge_records["breakers_%s" % cid] = true
 			ProgressManager.save_profile()
 
 	var stats: Dictionary = {

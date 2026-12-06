@@ -14,6 +14,8 @@ const SCAN_RADIUS_TILES: float = 6.0 # In 32px control-tile units -> 192px tacti
 var is_active: bool = false
 var selected_mission_path: String = "res://data/missions/mission_01.tres"
 var selected_difficulty_override: String = "" # "" = mission default, or "standard"/"hardened"
+var active_challenge: Dictionary = {} # {} = campaign/normal, else seeded challenge rules
+var sandbox_range_mode: bool = false
 var active_mission: MissionData = null
 
 var budget: int = DEFAULT_BUDGET
@@ -51,8 +53,15 @@ func _exit_tree() -> void:
 func reset_mission(p_mission: MissionData, p_active: bool = true) -> void:
 	active_mission = p_mission
 	is_active = p_active
-	budget = p_mission.starting_budget if p_mission != null else DEFAULT_BUDGET
-	exploit_points = p_mission.starting_ep if p_mission != null else DEFAULT_EP
+	if sandbox_range_mode:
+		budget = 99999
+		exploit_points = 99
+	elif not active_challenge.is_empty():
+		budget = int(active_challenge.get("starting_budget", p_mission.starting_budget if p_mission != null else DEFAULT_BUDGET))
+		exploit_points = int(active_challenge.get("starting_ep", p_mission.starting_ep if p_mission != null else DEFAULT_EP))
+	else:
+		budget = p_mission.starting_budget if p_mission != null else DEFAULT_BUDGET
+		exploit_points = p_mission.starting_ep if p_mission != null else DEFAULT_EP
 	objective_progress = 0.0
 	waves_launched = 0
 	mission_finished = false
@@ -83,18 +92,24 @@ func get_cooldown_remaining(ability_id: String) -> float:
 func can_use_ability(ability_id: String) -> Dictionary:
 	if not is_active or mission_finished:
 		return {"ok": false, "msg": "Mission inactive."}
+	if not active_challenge.is_empty():
+		var banned: Array = active_challenge.get("banned_abilities", []) as Array
+		if banned.has(ability_id):
+			return {"ok": false, "msg": "%s disabled in this Challenge." % ability_id.to_upper()}
 	var ab: AbilityData = GameState.get_ability_data(ability_id)
 	if ab == null:
 		return {"ok": false, "msg": "Unknown ability."}
 	var cd: float = get_cooldown_remaining(ability_id)
-	if cd > 0.0:
+	if cd > 0.0 and not sandbox_range_mode:
 		return {"ok": false, "msg": "%s cooling down (%.1fs)." % [ab.display_name, cd]}
-	if exploit_points < ab.ep_cost:
+	if exploit_points < ab.ep_cost and not sandbox_range_mode:
 		return {"ok": false, "msg": "Need %d EP for %s." % [ab.ep_cost, ab.display_name]}
 	return {"ok": true, "ability": ab}
 
 
 func spend_ep(amount: int) -> bool:
+	if sandbox_range_mode:
+		return true
 	if exploit_points < amount:
 		return false
 	exploit_points -= amount
@@ -117,16 +132,32 @@ func queue_unit_for_wave(unit_id: String, route_id: String) -> Dictionary:
 	var ud: AttackUnitData = GameState.get_attack_unit_data(unit_id)
 	if ud == null or ud.deploy_cost <= 0:
 		return {"ok": false, "msg": "Invalid attack unit."}
-	if budget < ud.deploy_cost:
+	var target_route: String = route_id
+	if not ud.required_gateway.is_empty() and target_route != ud.required_gateway:
+		target_route = ud.required_gateway
+	if not active_challenge.is_empty():
+		var forced_gw: String = str(active_challenge.get("single_gateway", ""))
+		if not forced_gw.is_empty() and target_route != forced_gw:
+			return {"ok": false, "msg": "Challenge locks gateway to %s only." % forced_gw.to_upper()}
+	if ud.max_per_mission > 0 and not sandbox_range_mode:
+		var prev_launched: int = int((_unit_stats.get(unit_id, {}) as Dictionary).get("launched", 0))
+		var queued_cnt: int = 0
+		for qe: Dictionary in _queued_entries:
+			if str(qe.get("unit_id", "")) == unit_id:
+				queued_cnt += 1
+		if prev_launched + queued_cnt >= ud.max_per_mission:
+			return {"ok": false, "msg": "%s limited to %d per mission." % [ud.display_name, ud.max_per_mission]}
+	if budget < ud.deploy_cost and not sandbox_range_mode:
 		return {"ok": false, "msg": "Need $%d for %s." % [ud.deploy_cost, ud.display_name]}
-	budget -= ud.deploy_cost
-	Events.budget_changed.emit(budget, -ud.deploy_cost)
+	if not sandbox_range_mode:
+		budget -= ud.deploy_cost
+		Events.budget_changed.emit(budget, -ud.deploy_cost)
 	_queued_entries.append({
 		"unit_id": unit_id,
-		"route_id": route_id,
-		"deploy_cost": ud.deploy_cost,
+		"route_id": target_route,
+		"deploy_cost": 0 if sandbox_range_mode else ud.deploy_cost,
 	})
-	return {"ok": true, "queue_size": _queued_entries.size(), "budget": budget}
+	return {"ok": true, "queue_size": _queued_entries.size(), "budget": budget, "route_id": target_route}
 
 
 func remove_last_queued_unit() -> Dictionary:

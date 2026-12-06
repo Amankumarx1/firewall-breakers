@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackUnitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/attack/attack_unit_data.gd" id="1_aud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/ransomware.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/ransomware_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_aud")
+id = "ransomware"
+display_name = "Ransomware"
+threat_class = "Boss"
+max_hp = 650.0
+speed_tiles_per_sec = 0.9
+reward = 80
+integrity_damage = 45
+armor_vs_non_counter = 0.45
+counter_tower_ids = Array[String](["backup_vault", "waf", "edr_sentinel"])
+immune_to_tower_ids = Array[String](["email_filter"])
+recommended_counter_id = "backup_vault"
+is_hidden = false
+splits_into = ""
+split_count = 0
+is_boss = true
+disable_radius_tiles = 3.0
+disable_duration = 4.0
+disable_cooldown = 5.5
+behavior_line = "Heavy boss unit that temporarily disables controls within a 3-tile radius; Backup Vault restores them in 2s."
+stopped_by_summary = "Backup Vault + EDR Sentinel / WAF"
+bypassed_summary = "Unbacked defense clusters"
+health_pips = 5
+sprite_sheet = ExtResource("2_sheet")
+icon_texture = ExtResource("3_icon")
+deploy_cost = 240
+group_size = 1
+spawn_interval = 0.4
+detection_weight = 2.0
+objective_value = 75.0
+target_zone = ""
+weak_to_controls = Array[String](["backup_vault"])
+ability_hooks = Array[String](["obfuscate"])
+role_summary = "Disabling boss unit"
+concept_tip = "High impact disrupts operations visibly, driving rapid Detection escalation unless tightly timed."
+defender_counter_tip = "Defenders recover from ransomware disruption using immutable offline 3-2-1 Backups, EDR, and Segmentation."

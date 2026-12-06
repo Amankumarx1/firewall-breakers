@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_m11.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "mission_11"
+title = "Op Zone Jump"
+chapter = 6
+map_id = "cyber_city"
+objective_type = "breach"
+target_zone = "core"
+seed = 60101
+starting_budget = 600
+starting_ep = 7
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized Cyber City segmented architecture testing east-west boundaries and MFA checkpoints."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Real municipal transit nodes are out of bounds."
+briefing = "Network Segmentation blocks PIVOT inside its aura. Scout lanes with SCAN and route through uncovered segments."
+defender_lesson = "Micro-segmentation and MFA stop attackers from pivoting freely across internal zone perimeters."
+par_waves = 4
+par_detection = 50.0

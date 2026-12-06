@@ -6,7 +6,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REQUIRED_UNITS = {"phishing_bait", "ddos_swarm", "sql_injection", "worm", "mini_worm", "trojan", "data_exfiltrator"}
+REQUIRED_UNITS = {
+    "phishing_bait", "ddos_swarm", "sql_injection", "worm", "mini_worm", "trojan", "data_exfiltrator",
+    "credential_thief", "zero_day", "ransomware", "insider_threat", "dns_impersonator", "supply_chain_intruder",
+}
 REQUIRED_ABILITIES = {"scan", "spoof", "pivot", "obfuscate", "exfil"}
 UNSAFE_PATTERNS = [
     r"\bnmap\b",
@@ -68,7 +71,7 @@ for lf in layout_files:
     for tid in re.findall(r'"tower_id":\s*"([^"]+)"', txt):
         check(tid in tower_ids, f"Invalid tower_id '{tid}' in {lf.name}")
 
-check(len(mission_files) >= 6, f"Expected >= 6 missions (Ch 1-3 MVP), found {len(mission_files)}")
+check(len(mission_files) >= 14, f"Expected >= 14 missions (Ch 1-7), found {len(mission_files)}")
 for mf in mission_files:
     txt = mf.read_text(encoding="utf-8")
     check('roe_scope = "' in txt and 'roe_authorization = "' in txt, f"Missing Rules of Engagement fields in {mf.name}")
@@ -95,14 +98,19 @@ for cid in CORE_ENC_IDS:
 quiz_json = ROOT / "data/breakers_quizzes.json"
 check(quiz_json.exists(), "Missing data/breakers_quizzes.json")
 quizzes = json.loads(quiz_json.read_text(encoding="utf-8")) if quiz_json.exists() else []
-check(len(quizzes) >= 6, f"Expected >= 6 Ch 1-3 quiz questions, found {len(quizzes)}")
-for ch in (1, 2, 3):
+check(len(quizzes) >= 14, f"Expected >= 14 Ch 1-7 quiz questions, found {len(quizzes)}")
+for ch in range(1, 8):
     ch_cnt = sum(1 for q in quizzes if q.get("chapter") == ch)
     check(ch_cnt >= 2, f"Expected >= 2 questions for Chapter {ch}, found {ch_cnt}")
 
-# Verify res:// references & safety scan across new MP-2..MP-7 files
+chal_json = ROOT / "data/breakers_challenges.json"
+check(chal_json.exists(), "Missing data/breakers_challenges.json")
+chals = json.loads(chal_json.read_text(encoding="utf-8")) if chal_json.exists() else []
+check(len(chals) >= 8, f"Expected >= 8 Challenge scenarios, found {len(chals)}")
+
+# Verify res:// references & safety scan across new MP-2..Phase 2 files
 res_re = re.compile(r"res://[A-Za-z0-9_./\-]+")
-for p in unit_files + ability_files + layout_files + mission_files + [enc_json, quiz_json]:
+for p in unit_files + ability_files + layout_files + mission_files + [enc_json, quiz_json, chal_json]:
     txt = p.read_text(encoding="utf-8")
     for ref in res_re.findall(txt):
         disk = ROOT / ref.replace("res://", "")
@@ -110,7 +118,7 @@ for p in unit_files + ability_files + layout_files + mission_files + [enc_json, 
     for pat in UNSAFE_PATTERNS:
         check(re.search(pat, txt, re.I) is None, f"Unsafe pattern '{pat}' detected in {p.name}")
 
-print(f"Units={len(unit_files)} Abilities={len(ability_files)} Layouts={len(layout_files)} Missions={len(mission_files)} EncyclopediaMVP={len(CORE_ENC_IDS)} Quizzes={len(quizzes)} Errors={len(errors)}")
+print(f"Units={len(unit_files)} Abilities={len(ability_files)} Layouts={len(layout_files)} Missions={len(mission_files)} EncyclopediaMVP={len(CORE_ENC_IDS)} Quizzes={len(quizzes)} Challenges={len(chals)} Errors={len(errors)}")
 for e in errors:
     print("ERROR:", e)
 if errors:

@@ -1,0 +1,69 @@
+[
+  {
+    "id": "low_and_slow",
+    "title": "Low & Slow",
+    "mission_path": "res://data/missions/mission_04.tres",
+    "desc": "Complete Op Deep Vault while keeping Detection strictly under 30%.",
+    "max_detection": 30.0,
+    "difficulty": "standard"
+  },
+  {
+    "id": "ghost_run",
+    "title": "Ghost Run",
+    "mission_path": "res://data/missions/mission_09.tres",
+    "desc": "Silent Trojan infiltration in Cyber City: Detection must stay below 25%.",
+    "max_detection": 25.0,
+    "difficulty": "standard"
+  },
+  {
+    "id": "budget_run",
+    "title": "Budget Run",
+    "mission_path": "res://data/missions/mission_03.tres",
+    "desc": "Win Op Mixed Loadout starting with only $350 Budget.",
+    "starting_budget": 350,
+    "difficulty": "standard"
+  },
+  {
+    "id": "no_pivot",
+    "title": "No Pivot",
+    "mission_path": "res://data/missions/mission_11.tres",
+    "desc": "Clear Op Zone Jump with PIVOT disabled across all zones.",
+    "banned_abilities": [
+      "pivot"
+    ],
+    "difficulty": "standard"
+  },
+  {
+    "id": "single_gateway",
+    "title": "Single Gateway",
+    "mission_path": "res://data/missions/mission_05.tres",
+    "desc": "Only East Web Gateway is open — break Op Phish Relay through one lane.",
+    "single_gateway": "east",
+    "difficulty": "standard"
+  },
+  {
+    "id": "speed_run",
+    "title": "Speed Run",
+    "mission_path": "res://data/missions/mission_01.tres",
+    "desc": "Breach Op Perimeter Recon within 90 seconds total mission clock.",
+    "time_limit_sec": 90.0,
+    "difficulty": "standard"
+  },
+  {
+    "id": "zero_day_strike",
+    "title": "Zero-Day Trial",
+    "mission_path": "res://data/missions/mission_10.tres",
+    "desc": "Crack Op Ghost Persistence on Hardened rules with 5 EP starting pool.",
+    "starting_ep": 5,
+    "difficulty": "hardened",
+    "hardened": true
+  },
+  {
+    "id": "hardened_gauntlet",
+    "title": "Hardened Gauntlet",
+    "mission_path": "res://data/missions/mission_14.tres",
+    "desc": "Full Citadel Zero finale under Hardened AI (+2 starting controls, +25% noise).",
+    "difficulty": "hardened",
+    "hardened": true
+  }
+]
