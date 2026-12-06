@@ -192,19 +192,21 @@ func _setup_four_route_battlefield() -> void:
 		for sy: int in range(13, 17):
 			server_cells[Vector2i(sx, sy)] = true
 
-	# Perimeter network infrastructure decorations away from paths & core pockets
+	# Perimeter cyber-city buildings & lush cyber trees away from paths & core pockets
 	var deco_cells: Dictionary = {
-		Vector2i(2, 1): TILE_RACK, Vector2i(3, 1): TILE_RACK, Vector2i(4, 1): TILE_TERMINAL, Vector2i(5, 1): TILE_TREE,
-		Vector2i(2, 2): TILE_POWER, Vector2i(3, 2): TILE_TERMINAL,
-		Vector2i(54, 1): TILE_TREE, Vector2i(55, 1): TILE_TERMINAL, Vector2i(56, 1): TILE_RACK, Vector2i(57, 1): TILE_RACK,
-		Vector2i(56, 2): TILE_POWER, Vector2i(57, 2): TILE_TERMINAL,
-		Vector2i(2, 26): TILE_POWER, Vector2i(3, 26): TILE_RACK, Vector2i(4, 26): TILE_RACK, Vector2i(5, 26): TILE_TREE,
-		Vector2i(2, 27): TILE_TERMINAL, Vector2i(3, 27): TILE_TREE,
-		Vector2i(54, 26): TILE_TREE, Vector2i(55, 26): TILE_POWER, Vector2i(56, 26): TILE_RACK, Vector2i(57, 26): TILE_RACK,
-		Vector2i(56, 27): TILE_TERMINAL, Vector2i(57, 27): TILE_TREE,
-		Vector2i(23, 1): TILE_RACK, Vector2i(24, 1): TILE_TERMINAL,
-		Vector2i(35, 1): TILE_TERMINAL, Vector2i(36, 1): TILE_POWER,
-		Vector2i(23, 27): TILE_POWER, Vector2i(36, 27): TILE_RACK,
+		Vector2i(1, 1): TILE_TREE, Vector2i(2, 1): TILE_RACK, Vector2i(3, 1): TILE_RACK, Vector2i(4, 1): TILE_TERMINAL, Vector2i(5, 1): TILE_TREE,
+		Vector2i(2, 2): TILE_POWER, Vector2i(3, 2): TILE_TERMINAL, Vector2i(4, 2): TILE_RACK,
+		Vector2i(1, 4): TILE_TREE, Vector2i(2, 5): TILE_RACK, Vector2i(5, 6): TILE_TREE,
+		Vector2i(53, 2): TILE_TREE, Vector2i(54, 1): TILE_TREE, Vector2i(55, 1): TILE_TERMINAL, Vector2i(56, 1): TILE_RACK, Vector2i(57, 1): TILE_RACK, Vector2i(58, 1): TILE_TREE,
+		Vector2i(56, 2): TILE_POWER, Vector2i(57, 2): TILE_TERMINAL, Vector2i(55, 5): TILE_RACK, Vector2i(57, 6): TILE_TREE,
+		Vector2i(1, 26): TILE_TREE, Vector2i(2, 26): TILE_POWER, Vector2i(3, 26): TILE_RACK, Vector2i(4, 26): TILE_RACK, Vector2i(5, 26): TILE_TREE,
+		Vector2i(2, 27): TILE_TERMINAL, Vector2i(3, 27): TILE_TREE, Vector2i(5, 24): TILE_TREE, Vector2i(2, 24): TILE_TERMINAL,
+		Vector2i(54, 26): TILE_TREE, Vector2i(55, 26): TILE_POWER, Vector2i(56, 26): TILE_RACK, Vector2i(57, 26): TILE_RACK, Vector2i(58, 26): TILE_TREE,
+		Vector2i(56, 27): TILE_TERMINAL, Vector2i(57, 27): TILE_TREE, Vector2i(55, 23): TILE_RACK, Vector2i(53, 25): TILE_TREE,
+		Vector2i(22, 1): TILE_TREE, Vector2i(23, 1): TILE_RACK, Vector2i(24, 1): TILE_TERMINAL,
+		Vector2i(35, 1): TILE_TERMINAL, Vector2i(36, 1): TILE_POWER, Vector2i(37, 1): TILE_TREE,
+		Vector2i(22, 27): TILE_TREE, Vector2i(23, 27): TILE_POWER, Vector2i(36, 27): TILE_RACK, Vector2i(37, 27): TILE_TREE,
+		Vector2i(10, 12): TILE_TREE, Vector2i(48, 21): TILE_TREE, Vector2i(18, 5): TILE_TERMINAL, Vector2i(41, 9): TILE_RACK,
 	}
 
 	var buildable_list: Array[Vector2i] = []
@@ -239,13 +241,20 @@ func _draw_server_shield() -> void:
 		return
 	var pulse: float = 0.65 + 0.35 * sin(_shield_pulse * 3.0)
 	var col: Color = UITokens.THREAT_RED if _damage_flash_timer > 0.0 else UITokens.NEON_CYAN
-	server_shield.draw_arc(Vector2.ZERO, 36.0, 0.0, TAU, 36, Color(col.r, col.g, col.b, 0.65 * pulse), 2.0)
-	server_shield.draw_circle(Vector2.ZERO, 36.0, Color(col.r, col.g, col.b, 0.08 * pulse))
+	# Outer holographic aura + double concentric pulse rings
+	server_shield.draw_circle(Vector2.ZERO, 44.0, Color(col.r, col.g, col.b, 0.06 * pulse))
+	server_shield.draw_circle(Vector2.ZERO, 36.0, Color(col.r, col.g, col.b, 0.12 * pulse))
+	server_shield.draw_arc(Vector2.ZERO, 42.0, 0.0, TAU, 48, Color(col.r, col.g, col.b, 0.25 * pulse), 2.5)
+	server_shield.draw_arc(Vector2.ZERO, 36.0, 0.0, TAU, 48, Color(col.r, col.g, col.b, 0.85 * pulse), 2.5)
+	var rot_off: float = _shield_pulse * 0.7
+	for k: int in range(4):
+		var a0: float = rot_off + float(k) * (PI * 0.5)
+		server_shield.draw_arc(Vector2.ZERO, 29.0, a0, a0 + 0.9, 12, Color(0.55, 0.96, 1.0, 0.65 * pulse), 1.5)
 	# 4 dedicated gateway connector ports on Server Core perimeter
-	server_shield.draw_rect(Rect2(-4, -36, 8, 6), UITokens.THREAT_RED)     # North
-	server_shield.draw_rect(Rect2(30, -4, 6, 8), UITokens.NEON_PURPLE)     # East
-	server_shield.draw_rect(Rect2(-4, 30, 8, 6), UITokens.BRIGHT_TEAL)     # South
-	server_shield.draw_rect(Rect2(-36, -4, 6, 8), UITokens.WARNING_ORANGE) # West
+	server_shield.draw_rect(Rect2(-5, -39, 10, 7), UITokens.THREAT_RED)     # North
+	server_shield.draw_rect(Rect2(32, -5, 7, 10), UITokens.NEON_PURPLE)     # East
+	server_shield.draw_rect(Rect2(-5, 32, 10, 7), UITokens.BRIGHT_TEAL)     # South
+	server_shield.draw_rect(Rect2(-39, -5, 7, 10), UITokens.WARNING_ORANGE) # West
 
 
 func _update_server_core_label(val: int, _max_val: int) -> void:

@@ -43,15 +43,28 @@ func setup(td: TowerData, index_1_based: int) -> void:
 	if icon_rect != null:
 		icon_rect.texture = td.icon_texture
 	if name_label != null:
-		name_label.text = td.short_name
+		name_label.text = td.short_name.to_upper()
 	if cost_label != null:
 		cost_label.text = "$%d" % td.cost
 	if hotkey_label != null:
 		hotkey_label.text = str(index_1_based)
 	if accent_bar != null:
 		accent_bar.color = td.accent_color
+	_apply_neon_card_style(td.accent_color)
 	_refresh_tooltip()
 	refresh_affordability()
+
+
+func _apply_neon_card_style(accent: Color) -> void:
+	var norm: StyleBoxFlat = UITokens.make_panel_box(Color("#071426"), Color(accent.r, accent.g, accent.b, 0.78), 2, 5, 4.0, 4.0)
+	var hov: StyleBoxFlat = UITokens.make_panel_box(Color("#0D2340"), accent.lerp(Color.WHITE, 0.2), 2, 5, 4.0, 4.0)
+	var prs: StyleBoxFlat = UITokens.make_panel_box(Color("#05101F"), accent, 2, 5, 4.0, 4.0)
+	var dis: StyleBoxFlat = UITokens.make_panel_box(Color("#050D1A"), Color(accent.r, accent.g, accent.b, 0.25), 1, 5, 4.0, 4.0)
+	add_theme_stylebox_override("normal", norm)
+	add_theme_stylebox_override("hover", hov)
+	add_theme_stylebox_override("focus", hov)
+	add_theme_stylebox_override("pressed", prs)
+	add_theme_stylebox_override("disabled", dis)
 
 
 func _refresh_tooltip() -> void:

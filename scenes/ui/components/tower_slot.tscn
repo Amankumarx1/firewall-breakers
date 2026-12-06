@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://scripts/ui/tower_slot.gd" id="1_slot"]
 
 [node name="TowerSlot" type="Button"]
-custom_minimum_size = Vector2(110, 100)
-offset_right = 110.0
-offset_bottom = 100.0
+custom_minimum_size = Vector2(114, 102)
+offset_right = 114.0
+offset_bottom = 102.0
 script = ExtResource("1_slot")
 
 [node name="AccentBar" type="ColorRect" parent="."]
@@ -37,7 +37,7 @@ theme_override_constants/separation = 3
 alignment = 1
 
 [node name="IconRect" type="TextureRect" parent="Margin/VBox"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -46,9 +46,9 @@ stretch_mode = 5
 
 [node name="NameLabel" type="Label" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.917647, 0.956863, 1, 1)
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 10
-text = "Filter"
+text = "FILTER"
 horizontal_alignment = 1
 clip_text = true
 

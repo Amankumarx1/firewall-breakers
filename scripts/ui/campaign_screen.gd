@@ -836,7 +836,7 @@ func _render_quiz_question(ch: Dictionary) -> void:
 	_quiz_feedback_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_quiz_feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quiz_feedback_lbl.text = "Select the strongest answer above."
-	_quiz_feedback_lbl.add_theme_color_override("font_color", UITokens.BLUE_TEXT_MUTED)
+	_quiz_feedback_lbl.add_theme_color_override("font_color", UITokens.BLUE_TEXT_SEC)
 	_quiz_feedback_lbl.add_theme_font_size_override("font_size", 12)
 	fb_card.add_child(_quiz_feedback_lbl)
 	modal_body.add_child(fb_card)

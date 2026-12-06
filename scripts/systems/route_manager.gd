@@ -138,15 +138,19 @@ func _create_gate_badge(info: RouteInfo) -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.z_index = 22
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.03, 0.07, 0.15, 0.90)
-	style.set_border_width_all(1)
-	style.border_color = Color(info.color.r, info.color.g, info.color.b, 0.45)
-	style.set_content_margin_all(3)
+	style.bg_color = Color(0.024, 0.058, 0.125, 0.94)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	style.border_color = Color(info.color.r, info.color.g, info.color.b, 0.55)
+	style.content_margin_left = 7.0
+	style.content_margin_right = 7.0
+	style.content_margin_top = 3.0
+	style.content_margin_bottom = 3.0
 	panel.add_theme_stylebox_override("panel", style)
 
 	var lbl: Label = Label.new()
 	lbl.text = "%s · IDLE" % info.short_label
-	lbl.add_theme_font_size_override("font_size", 9)
+	lbl.add_theme_font_size_override("font_size", 10)
 	lbl.add_theme_color_override("font_color", UITokens.MUTED_TEXT)
 	panel.add_child(lbl)
 
@@ -189,14 +193,15 @@ func _refresh_badge(info: RouteInfo) -> void:
 	var lbl: Label = b["label"] as Label
 	var style: StyleBoxFlat = b["style"] as StyleBoxFlat
 	if info.is_active:
-		var cnt_txt: String = " (%d)" % info.active_enemy_count if info.active_enemy_count > 0 else " ACTIVE"
-		lbl.text = "%s%s" % [info.short_label, cnt_txt]
-		lbl.add_theme_color_override("font_color", info.color)
+		var cnt_txt: String = " (%d)" % info.active_enemy_count if info.active_enemy_count > 0 else ""
+		lbl.text = "%s%s" % [info.gateway_name.to_upper(), cnt_txt]
+		lbl.add_theme_color_override("font_color", info.color.lerp(Color.WHITE, 0.35))
 		style.border_color = info.color
+		style.bg_color = Color(0.03, 0.07, 0.15, 0.96)
 	else:
 		lbl.text = "%s · STANDBY" % info.short_label
 		lbl.add_theme_color_override("font_color", UITokens.MUTED_TEXT)
-		style.border_color = Color(info.color.r, info.color.g, info.color.b, 0.35)
+		style.border_color = Color(info.color.r, info.color.g, info.color.b, 0.40)
 
 
 func get_route(route_id: String) -> RouteInfo:
@@ -241,11 +246,29 @@ func get_segment_at_pos(world_pos: Vector2) -> Dictionary:
 
 
 func _draw() -> void:
+	# Subtle cyber-hologram schematic grid across the 60x29 (960x464) battlefield
+	for gx: int in range(0, 961, 16):
+		var major_x: bool = (gx % 64 == 0)
+		draw_line(
+			Vector2(gx, 0),
+			Vector2(gx, 464),
+			Color(0.08, 0.55, 0.98, 0.14 if major_x else 0.05),
+			1.0
+		)
+	for gy: int in range(0, 465, 16):
+		var major_y: bool = (gy % 64 == 0)
+		draw_line(
+			Vector2(0, gy),
+			Vector2(960, gy),
+			Color(0.08, 0.55, 0.98, 0.14 if major_y else 0.05),
+			1.0
+		)
+
 	for seg: Dictionary in NETWORK_SEGMENTS:
 		var sr: Rect2 = seg["rect"] as Rect2
 		var sc: Color = seg["color"] as Color
-		draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.05), true)
-		draw_rect(sr, sc, false, 1.0)
+		draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.045), true)
+		draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.45), false, 1.0)
 	for rid: String in _route_order:
 		if not _routes.has(rid):
 			continue
@@ -257,25 +280,34 @@ func _draw() -> void:
 		if total_len <= 1.0:
 			continue
 
-		var line_col: Color = info.color if info.is_active else Color(info.color.r, info.color.g, info.color.b, 0.25)
+		var line_col: Color = info.color if info.is_active else Color(info.color.r, info.color.g, info.color.b, 0.32)
 		var pts: PackedVector2Array = info.baked_points
 		if pts.size() >= 2:
-			draw_polyline(pts, Color(line_col.r, line_col.g, line_col.b, 0.55 if info.is_active else 0.20), 3.0 if info.is_active else 2.0)
+			if info.is_active:
+				# Multi-pass neon conduit bloom (outer halo -> mid glow -> white-hot plasma core)
+				draw_polyline(pts, Color(line_col.r, line_col.g, line_col.b, 0.12), 18.0)
+				draw_polyline(pts, Color(line_col.r, line_col.g, line_col.b, 0.32), 9.0)
+				draw_polyline(pts, line_col.lerp(Color.WHITE, 0.42), 3.5)
+			else:
+				draw_polyline(pts, Color(line_col.r, line_col.g, line_col.b, 0.08), 10.0)
+				draw_polyline(pts, Color(line_col.r, line_col.g, line_col.b, 0.30), 2.5)
 
 		# Spawn gate pulse ring
-		var gate_r: float = 18.0
+		var gate_r: float = 20.0
 		if info.is_isolated:
-			draw_circle(info.spawn_gate_pos, gate_r + 3.0, Color(UITokens.WARNING_ORANGE.r, UITokens.WARNING_ORANGE.g, UITokens.WARNING_ORANGE.b, 0.25))
-			draw_arc(info.spawn_gate_pos, gate_r + 3.0, 0.0, TAU, 24, UITokens.WARNING_ORANGE, 2.5)
+			draw_circle(info.spawn_gate_pos, gate_r + 6.0, Color(UITokens.WARNING_ORANGE.r, UITokens.WARNING_ORANGE.g, UITokens.WARNING_ORANGE.b, 0.22))
+			draw_arc(info.spawn_gate_pos, gate_r + 3.0, 0.0, TAU, 28, UITokens.WARNING_ORANGE, 2.5)
 		elif info.is_active:
-			draw_circle(info.spawn_gate_pos, gate_r, Color(info.color.r, info.color.g, info.color.b, 0.20))
-			draw_arc(info.spawn_gate_pos, gate_r, 0.0, TAU, 24, info.color, 2.0)
+			draw_circle(info.spawn_gate_pos, gate_r + 6.0, Color(info.color.r, info.color.g, info.color.b, 0.14))
+			draw_circle(info.spawn_gate_pos, gate_r, Color(info.color.r, info.color.g, info.color.b, 0.24))
+			draw_arc(info.spawn_gate_pos, gate_r, 0.0, TAU, 28, info.color.lerp(Color.WHITE, 0.25), 2.5)
 		else:
-			draw_arc(info.spawn_gate_pos, gate_r - 2.0, 0.0, TAU, 20, Color(info.color.r, info.color.g, info.color.b, 0.30), 1.0)
+			draw_arc(info.spawn_gate_pos, gate_r - 2.0, 0.0, TAU, 24, Color(info.color.r, info.color.g, info.color.b, 0.35), 1.5)
 
-		# Animated directional arrows along active routes
+		# Animated glowing directional chevrons along active routes
 		if info.is_active:
-			var arrow_count: int = 5
+			var arrow_count: int = 8
+			var core_arrow_col: Color = info.color.lerp(Color.WHITE, 0.55)
 			for a: int in range(arrow_count):
 				var t: float = fmod(_arrow_phase + float(a) / float(arrow_count), 1.0)
 				var d0: float = t * total_len
@@ -286,7 +318,9 @@ func _draw() -> void:
 				if dir.length_squared() < 0.01:
 					continue
 				var perp: Vector2 = Vector2(-dir.y, dir.x)
-				var tip: Vector2 = p0 + dir * 5.0
-				var left: Vector2 = p0 - dir * 3.0 + perp * 4.0
-				var right: Vector2 = p0 - dir * 3.0 - perp * 4.0
-				draw_polyline(PackedVector2Array([left, tip, right]), info.color, 2.0)
+				var tip: Vector2 = p0 + dir * 6.0
+				var left: Vector2 = p0 - dir * 3.5 + perp * 4.5
+				var right: Vector2 = p0 - dir * 3.5 - perp * 4.5
+				var chevron := PackedVector2Array([left, tip, right])
+				draw_polyline(chevron, Color(info.color.r, info.color.g, info.color.b, 0.45), 4.5)
+				draw_polyline(chevron, core_arrow_col, 2.0)

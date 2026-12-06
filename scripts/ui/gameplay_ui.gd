@@ -352,12 +352,35 @@ func _connect_signals() -> void:
 
 
 func _apply_blue_team_theme() -> void:
-	var blue_panel: StyleBoxFlat = UITokens.make_panel_box(UITokens.BLUE_SURFACE, UITokens.BLUE_BORDER, 2, 4, 8.0, 6.0)
-	var blue_elev: StyleBoxFlat = UITokens.make_panel_box(UITokens.BLUE_ELEVATED, UITokens.BLUE_PRIMARY, 2, 4, 8.0, 6.0)
+	var blue_panel: StyleBoxFlat = UITokens.make_panel_box(Color("#071528"), Color("#166CE0"), 2, 5, 8.0, 6.0)
+	var blue_elev: StyleBoxFlat = UITokens.make_panel_box(Color("#0A1D38"), Color("#00D4FF"), 2, 5, 8.0, 6.0)
 	for pnl: PanelContainer in [inspector_section, emergency_bar, sandbox_bar, next_wave_panel, soc_panel, wave_banner]:
 		if pnl != null:
 			pnl.add_theme_stylebox_override("panel", blue_elev if pnl in [emergency_bar, wave_banner] else blue_panel)
+	if top_hud != null:
+		var hud_box: StyleBoxFlat = StyleBoxFlat.new()
+		hud_box.bg_color = Color("#061325")
+		hud_box.border_width_bottom = 2
+		hud_box.border_color = Color("#00BFFF")
+		top_hud.add_theme_stylebox_override("panel", hud_box)
+	if tower_dock != null:
+		var dock_box: StyleBoxFlat = StyleBoxFlat.new()
+		dock_box.bg_color = Color("#061325")
+		dock_box.border_width_top = 2
+		dock_box.border_color = Color("#00BFFF")
+		tower_dock.add_theme_stylebox_override("panel", dock_box)
+	if integrity_bar != null:
+		var bar_bg: StyleBoxFlat = UITokens.make_panel_box(Color("#040D1B"), Color("#1A4B7C"), 1, 3, 0.0, 0.0)
+		var bar_fill: StyleBoxFlat = UITokens.make_panel_box(Color("#2EE67A"), Color("#80FFB0"), 1, 2, 0.0, 0.0)
+		integrity_bar.add_theme_stylebox_override("background", bar_bg)
+		integrity_bar.add_theme_stylebox_override("fill", bar_fill)
 	UITokens.apply_blue_button(start_wave_btn, true)
+	if start_wave_btn != null:
+		var cta_norm: StyleBoxFlat = UITokens.make_panel_box(Color("#0984E3"), Color("#00E5FF"), 2, 5, 10.0, 6.0)
+		var cta_hov: StyleBoxFlat = UITokens.make_panel_box(Color("#1BA1FF"), Color("#80F3FF"), 2, 5, 10.0, 6.0)
+		start_wave_btn.add_theme_stylebox_override("normal", cta_norm)
+		start_wave_btn.add_theme_stylebox_override("hover", cta_hov)
+		start_wave_btn.add_theme_color_override("font_color", Color.WHITE)
 	UITokens.apply_blue_button(forecast_btn, false)
 	UITokens.apply_blue_button(more_btn, false)
 	UITokens.apply_blue_button(enemies_info_btn, false)
