@@ -93,13 +93,43 @@ func setup(data: Dictionary) -> void:
 func _ready() -> void:
 	var pnl: PanelContainer = get_node_or_null("Center/Panel") as PanelContainer
 	if pnl != null:
-		pnl.add_theme_stylebox_override("panel", UITokens.make_panel_box(UITokens.BLUE_SURFACE, UITokens.BLUE_PRIMARY, 2, 6, 14.0, 12.0))
+		pnl.add_theme_stylebox_override("panel", UITokens.make_panel_box(UITokens.BLUE_SURFACE, UITokens.BLUE_PRIMARY, 2, 6, 12.0, 10.0))
+		pnl.custom_minimum_size.x = 640.0
 	var hdr: Label = get_node_or_null("Center/Panel/VBox/Header") as Label
 	if hdr != null:
 		hdr.add_theme_color_override("font_color", UITokens.BLUE_LIGHT)
+	var vb: VBoxContainer = get_node_or_null("Center/Panel/VBox") as VBoxContainer
+	if vb != null:
+		vb.add_theme_constant_override("separation", 6)
+		_wrap_middle_in_scroll(vb)
 	UITokens.apply_blue_button(continue_btn, true)
 	continue_btn.pressed.connect(on_cancel_pressed)
 	continue_btn.grab_focus()
+
+
+func _wrap_middle_in_scroll(vb: VBoxContainer) -> void:
+	var middle_nodes: Array[Node] = []
+	for child: Node in vb.get_children():
+		if child.name in ["Header", "IncidentLabel", "ContinueBtn"]:
+			continue
+		middle_nodes.append(child)
+	if middle_nodes.is_empty():
+		return
+	var scr: ScrollContainer = ScrollContainer.new()
+	scr.name = "BodyScroll"
+	scr.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scr.custom_minimum_size = Vector2(0, 320)
+	scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var inner_v: VBoxContainer = VBoxContainer.new()
+	inner_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner_v.add_theme_constant_override("separation", 6)
+	scr.add_child(inner_v)
+	var c_idx: int = continue_btn.get_index() if continue_btn != null else vb.get_child_count()
+	vb.add_child(scr)
+	vb.move_child(scr, c_idx)
+	for mn: Node in middle_nodes:
+		vb.remove_child(mn)
+		inner_v.add_child(mn)
 
 
 func _build_micro_question(qdata: Dictionary) -> void:
@@ -108,8 +138,10 @@ func _build_micro_question(qdata: Dictionary) -> void:
 		_micro_box = null
 	if qdata.is_empty():
 		return
-	var vb: VBoxContainer = get_node_or_null("Center/Panel/VBox") as VBoxContainer
-	if vb == null or continue_btn == null:
+	var vb: VBoxContainer = get_node_or_null("Center/Panel/VBox/BodyScroll/VBoxContainer") as VBoxContainer
+	if vb == null:
+		vb = get_node_or_null("Center/Panel/VBox") as VBoxContainer
+	if vb == null:
 		return
 	_micro_answered = false
 	_micro_box = PanelContainer.new()
@@ -148,7 +180,7 @@ func _build_micro_question(qdata: Dictionary) -> void:
 			ProgressManager.record_concept_decision(cid, "defence", ok)
 			fb.visible = true
 			if ok:
-				AudioManager.play_sfx("wave_clear")
+				AudioManager.play_sfx("quiz_correct" if AudioManager.has_sfx("quiz_correct") else "wave_clear")
 				fb.text = "CORRECT: %s" % str(qdata.get("explain", ""))
 				fb.add_theme_color_override("font_color", UITokens.SUCCESS_GREEN)
 			else:
@@ -159,9 +191,12 @@ func _build_micro_question(qdata: Dictionary) -> void:
 		qv.add_child(btn)
 	qv.add_child(fb)
 
-	var c_idx: int = continue_btn.get_index()
-	vb.add_child(_micro_box)
-	vb.move_child(_micro_box, c_idx)
+	if vb.name == "VBox" and continue_btn != null:
+		var c_idx: int = continue_btn.get_index()
+		vb.add_child(_micro_box)
+		vb.move_child(_micro_box, c_idx)
+	else:
+		vb.add_child(_micro_box)
 
 
 func _join_items(arr: Array, sep: String) -> String:

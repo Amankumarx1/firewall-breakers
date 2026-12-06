@@ -275,7 +275,7 @@ func _refresh_badge(info: RouteInfo) -> void:
 	if info.is_active:
 		var cnt_txt: String = " (%d)" % info.active_enemy_count if info.active_enemy_count > 0 else ""
 		var iso_txt: String = " [ISO]" if info.is_isolated else ""
-		lbl.text = "%s%s%s" % [info.gateway_name.to_upper(), cnt_txt, iso_txt]
+		lbl.text = "%s%s%s" % [info.short_label, cnt_txt, iso_txt]
 		lbl.add_theme_color_override("font_color", info.color.lerp(Color.WHITE, 0.45))
 		style.border_color = UITokens.NEON_CYAN if _selected_route_id == info.id else info.color
 		style.bg_color = Color(0.05, 0.12, 0.24, 0.96) if _selected_route_id == info.id else Color(0.03, 0.07, 0.15, 0.96)

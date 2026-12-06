@@ -113,7 +113,7 @@ func _fit_battlefield_to_viewport() -> void:
 		prof = int(rmgr.get("current_profile"))
 	var show_rails: bool = (prof <= 1) and vp_sz.x >= 1000.0
 	var rail_left_w: float = 196.0 if show_rails else 0.0
-	var rail_right_w: float = 216.0 if show_rails else 0.0
+	var rail_right_w: float = 224.0 if show_rails else 0.0
 	var top_hud_h: float = 48.0 if prof == 3 else (58.0 if GameState.sandbox_mode else 88.0)
 	var dock_h: float = 68.0 if prof == 3 else (96.0 if prof == 2 else 120.0)
 	var avail_w: float = maxf(300.0, vp_sz.x - float(safe.get("left", 0)) - float(safe.get("right", 0)) - rail_left_w - rail_right_w - 16.0)
@@ -148,7 +148,7 @@ func _get_battlefield_layout(level_id: String) -> Dictionary:
 				{
 					"id": "east", "gateway_name": "East — Public Web Gateway", "short_label": "E: WEB GW",
 					"color": UITokens.NEON_PURPLE, "gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
-					"badge_offset": Vector2(-94, -34), "ip_addr": "192.168.10.20", "services": "HTTPS · Web Cluster", "risk_level": "HIGH",
+					"badge_offset": Vector2(-128, -32), "ip_addr": "192.168.10.20", "services": "HTTPS · Web Cluster", "risk_level": "HIGH",
 					"waypoints": PackedVector2Array([
 						Vector2(58, 14), Vector2(52, 14), Vector2(52, 4), Vector2(40, 4),
 						Vector2(40, 11), Vector2(46, 11), Vector2(46, 17), Vector2(35, 17),
@@ -209,7 +209,7 @@ func _get_battlefield_layout(level_id: String) -> Dictionary:
 				{
 					"id": "east", "gateway_name": "East — Public Web Gateway", "short_label": "E: WEB GW",
 					"color": UITokens.NEON_PURPLE, "gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
-					"badge_offset": Vector2(-94, -34), "ip_addr": "203.0.113.44", "services": "HTTP/3 · Transit Portal", "risk_level": "HIGH",
+					"badge_offset": Vector2(-128, -32), "ip_addr": "203.0.113.44", "services": "HTTP/3 · Transit Portal", "risk_level": "HIGH",
 					"waypoints": PackedVector2Array([
 						Vector2(58, 13), Vector2(45, 13), Vector2(45, 6), Vector2(35, 6),
 						Vector2(35, 13), Vector2(32, 13)
@@ -268,7 +268,7 @@ func _get_battlefield_layout(level_id: String) -> Dictionary:
 			{
 				"id": "east", "gateway_name": "East — Public Web Gateway", "short_label": "E: WEB GW",
 				"color": UITokens.NEON_PURPLE, "gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
-				"badge_offset": Vector2(-94, -34), "ip_addr": "192.168.10.20", "services": "HTTP/HTTPS · Web App", "risk_level": "HIGH",
+				"badge_offset": Vector2(-128, -32), "ip_addr": "192.168.10.20", "services": "HTTP/HTTPS · Web App", "risk_level": "HIGH",
 				"waypoints": PackedVector2Array([
 					Vector2(58, 13), Vector2(50, 13), Vector2(50, 4),
 					Vector2(38, 4), Vector2(38, 13), Vector2(32, 13)

@@ -175,6 +175,7 @@ func _ready() -> void:
 	call_deferred("_refresh_next_wave_preview")
 	call_deferred("_refresh_target_intel")
 	call_deferred("_refresh_forecast_rail")
+	call_deferred("_sync_initial_wave_hud")
 
 
 func _setup_emergency_bar() -> void:
@@ -744,6 +745,10 @@ func _update_patch_points(pts: int, _delta: int) -> void:
 	_refresh_target_intel()
 
 
+func _sync_initial_wave_hud() -> void:
+	_update_wave(GameState.current_wave, GameState.total_waves)
+
+
 func _update_wave(cur: int, total: int) -> void:
 	wave_num_label.text = "%02d" % cur
 	wave_total_label.text = "/%02d" % total
@@ -974,8 +979,11 @@ func _apply_responsive_profile(prof: int, safe: Dictionary) -> void:
 		_left_rail.size = Vector2(184.0, maxf(240.0, vp_cur.y - _left_rail.position.y - (dock_h_cur(prof) + float(sb) + 8.0)))
 	if _right_rail != null:
 		_right_rail.visible = show_rails
-		_right_rail.position = Vector2(vp_cur.x - float(sr) - 210.0, (62.0 if not GameState.sandbox_mode else 60.0) + float(st))
-		_right_rail.size = Vector2(202.0, maxf(240.0, vp_cur.y - _right_rail.position.y - (dock_h_cur(prof) + float(sb) + (48.0 if not GameState.sandbox_mode else 8.0))))
+		var rr_top: float = (62.0 if not GameState.sandbox_mode else 60.0) + float(st)
+		var rr_h: float = maxf(220.0, vp_cur.y - rr_top - (dock_h_cur(prof) + float(sb) + (50.0 if not GameState.sandbox_mode else 8.0)))
+		_right_rail.position = Vector2(vp_cur.x - float(sr) - 210.0, rr_top)
+		_right_rail.custom_minimum_size = Vector2(202.0, rr_h)
+		_right_rail.size = Vector2(202.0, rr_h)
 
 	if start_wave_btn != null:
 		var dock_off: float = 78.0 if is_mob else (96.0 if is_tab else 120.0)
@@ -1208,16 +1216,17 @@ func _setup_command_rails() -> void:
 	# RIGHT COMMAND RAIL
 	_right_rail = VBoxContainer.new()
 	_right_rail.name = "RightCommandRail"
+	_right_rail.clip_contents = true
 	_right_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_right_rail.add_theme_constant_override("separation", 8)
+	_right_rail.add_theme_constant_override("separation", 6)
 	add_child(_right_rail)
 
 	# 3. TARGET INTELLIGENCE CARD
 	var intel_panel: PanelContainer = PanelContainer.new()
-	intel_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#061428EE"), UITokens.NEON_CYAN, 2, 6, 8.0, 8.0))
+	intel_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#061428EE"), UITokens.NEON_CYAN, 2, 6, 7.0, 6.0))
 	_right_rail.add_child(intel_panel)
 	var intel_v: VBoxContainer = VBoxContainer.new()
-	intel_v.add_theme_constant_override("separation", 5)
+	intel_v.add_theme_constant_override("separation", 3)
 	intel_panel.add_child(intel_v)
 
 	var intel_hdr: Label = Label.new()
@@ -1253,7 +1262,7 @@ func _setup_command_rails() -> void:
 	intel_v.add_child(id_row)
 
 	_intel_icon = TextureRect.new()
-	_intel_icon.custom_minimum_size = Vector2(36, 36)
+	_intel_icon.custom_minimum_size = Vector2(30, 30)
 	_intel_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_intel_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	id_row.add_child(_intel_icon)
@@ -1319,10 +1328,12 @@ func _setup_command_rails() -> void:
 	# 4. MISSION LOG CARD
 	var log_panel: PanelContainer = PanelContainer.new()
 	log_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	log_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#051020EB"), Color("#1E4B7A"), 2, 6, 8.0, 8.0))
+	log_panel.clip_contents = true
+	log_panel.custom_minimum_size = Vector2(0, 60)
+	log_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#051020EB"), Color("#1E4B7A"), 2, 6, 7.0, 6.0))
 	_right_rail.add_child(log_panel)
 	var log_outer: VBoxContainer = VBoxContainer.new()
-	log_outer.add_theme_constant_override("separation", 4)
+	log_outer.add_theme_constant_override("separation", 3)
 	log_panel.add_child(log_outer)
 
 	var log_hdr: Label = Label.new()
@@ -1331,9 +1342,15 @@ func _setup_command_rails() -> void:
 	log_hdr.add_theme_color_override("font_color", UITokens.BLUE_LIGHT)
 	log_outer.add_child(log_hdr)
 
+	var log_scroll: ScrollContainer = ScrollContainer.new()
+	log_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	log_outer.add_child(log_scroll)
+
 	_mission_log_vbox = VBoxContainer.new()
-	_mission_log_vbox.add_theme_constant_override("separation", 3)
-	log_outer.add_child(_mission_log_vbox)
+	_mission_log_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mission_log_vbox.add_theme_constant_override("separation", 2)
+	log_scroll.add_child(_mission_log_vbox)
 
 	_append_mission_log("INIT", "Network map initialized", "good")
 	_append_mission_log("INTEL", "Click N/E/S/W gateways to inspect", "info")
