@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_adv04"
+map_id = "data_center"
+display_name = "AdvOp 4: Application Security"
+placements = Array[Dictionary]([{
+"grid": Vector2i(14, 4),
+"level": 2,
+"starts_hidden": false,
+"tower_id": "waf",
+"zone": "dmz"
+}, {
+"grid": Vector2i(48, 7),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "patch_server",
+"zone": "fabric"
+}, {
+"grid": Vector2i(42, 8),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "waf",
+"zone": "vault"
+}, {
+"grid": Vector2i(17, 17),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "ids_ips",
+"zone": "identity"
+}])

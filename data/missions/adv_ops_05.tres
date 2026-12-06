@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_adv05.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "adv_ops_05"
+title = "AdvOp 5: DNS Investigation"
+chapter = 7
+map_id = "server_room"
+objective_type = "breach"
+target_zone = "core"
+seed = 80505
+starting_budget = 580
+starting_ep = 6
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized DNS resolver sandbox testing name spoofing vs encrypted lookup controls."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Public recursive resolvers and ISP infrastructure remain out of bounds."
+briefing = "Deploy DNS Impersonator along unencrypted paths while avoiding IDS and Encryption Gateway inspection."
+defender_lesson = "Defender's Investigation: Network engineers purged poisoned cache records, enabled DNSSEC validation, and migrated clients to encrypted DoH resolvers."
+par_waves = 4
+par_detection = 50.0

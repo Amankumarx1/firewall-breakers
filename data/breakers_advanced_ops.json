@@ -1,0 +1,74 @@
+[
+  {
+    "id": "adv_ops_01",
+    "title": "AdvOp 1: Authentication Crisis",
+    "map_id": "server_room",
+    "objective": "breach",
+    "mission_path": "res://data/missions/adv_ops_01.tres",
+    "briefing": "Test how Credential Thief and Phishing Bait probe password-only endpoints while MFA blocks replay.",
+    "defender_investigation": "Defender's Investigation: SOC correlated multi-account failures, revoked leaked session tokens, and enforced FIDO2 MFA across all portals."
+  },
+  {
+    "id": "adv_ops_02",
+    "title": "AdvOp 2: Phishing Investigation",
+    "map_id": "server_room",
+    "objective": "breach",
+    "mission_path": "res://data/missions/adv_ops_02.tres",
+    "briefing": "Observe how SPOOF attempts against Email Filter compare against DMARC verification and staff awareness.",
+    "defender_investigation": "Defender's Investigation: Incident team traced relay headers, quarantined the lookalike domain via DMARC reject, and audited mailbox rules."
+  },
+  {
+    "id": "adv_ops_03",
+    "title": "AdvOp 3: Traffic Analysis",
+    "map_id": "data_center",
+    "objective": "exfiltrate",
+    "mission_path": "res://data/missions/adv_ops_03.tres",
+    "briefing": "Attempt stealthy EXFIL from DB VAULT while keeping Detection under IDS beacon and NetFlow thresholds.",
+    "defender_investigation": "Defender's Investigation: Analysts spotted anomalous outbound spikes in SIEM flow logs, blocked egress ports, and confirmed Encryption Gateway intact."
+  },
+  {
+    "id": "adv_ops_04",
+    "title": "AdvOp 4: Application Security",
+    "map_id": "data_center",
+    "objective": "breach",
+    "mission_path": "res://data/missions/adv_ops_04.tres",
+    "briefing": "Compare SQL Injection armor against non-WAF controls vs strict L7 WAF filtering.",
+    "defender_investigation": "Defender's Investigation: AppSec team converted raw concatenated queries to Prepared Statements, enforced CSP headers, and patched template encoding."
+  },
+  {
+    "id": "adv_ops_05",
+    "title": "AdvOp 5: DNS Investigation",
+    "map_id": "server_room",
+    "objective": "breach",
+    "mission_path": "res://data/missions/adv_ops_05.tres",
+    "briefing": "Deploy DNS Impersonator along unencrypted paths while avoiding IDS and Encryption Gateway inspection.",
+    "defender_investigation": "Defender's Investigation: Network engineers purged poisoned cache records, enabled DNSSEC validation, and migrated clients to encrypted DoH resolvers."
+  },
+  {
+    "id": "adv_ops_06",
+    "title": "AdvOp 6: Endpoint Incident",
+    "map_id": "data_center",
+    "objective": "breach",
+    "mission_path": "res://data/missions/adv_ops_06.tres",
+    "briefing": "Run Insider Threat and Trojan under OBFUSCATE to see which internal behaviors still trigger EDR.",
+    "defender_investigation": "Defender's Investigation: IR analysts isolated the host via EDR, terminated persistence scheduled tasks, and verified clean offline Backup Vault snapshots."
+  },
+  {
+    "id": "adv_ops_07",
+    "title": "AdvOp 7: Supply Chain Crisis",
+    "map_id": "data_center",
+    "objective": "exfiltrate",
+    "mission_path": "res://data/missions/adv_ops_07.tres",
+    "briefing": "Send Supply Chain Intruder through the West API Gateway and watch how Honeypots and Patch Servers catch delayed payloads.",
+    "defender_investigation": "Defender's Investigation: Security team verified artifact checksums against SBOM manifests, rotated third-party API keys, and tightened webhook scopes."
+  },
+  {
+    "id": "adv_ops_08",
+    "title": "AdvOp 8: Zero-Day Response",
+    "map_id": "cyber_city",
+    "objective": "exfiltrate",
+    "mission_path": "res://data/missions/adv_ops_08.tres",
+    "briefing": "Deploy the single Zero-Day alongside Ransomware disruption in Cyber City and compare signature bypass vs behavioral containment.",
+    "defender_investigation": "Defender's Investigation: SOC pivoted from signature rules to behavioral EDR triage, isolated segmented zones, patched the flaw, and recovered via immutable backups."
+  }
+]

@@ -11,18 +11,25 @@ const CARD_BG: Color = Color(0.055, 0.085, 0.165, 0.96)
 const MISSION_PATHS: Array[String] = [
 	"res://data/missions/mission_01.tres",
 	"res://data/missions/mission_02.tres",
+	"res://data/missions/mission_15.tres",
 	"res://data/missions/mission_03.tres",
 	"res://data/missions/mission_04.tres",
+	"res://data/missions/mission_16.tres",
 	"res://data/missions/mission_05.tres",
 	"res://data/missions/mission_06.tres",
+	"res://data/missions/mission_17.tres",
 	"res://data/missions/mission_07.tres",
 	"res://data/missions/mission_08.tres",
+	"res://data/missions/mission_18.tres",
 	"res://data/missions/mission_09.tres",
 	"res://data/missions/mission_10.tres",
+	"res://data/missions/mission_19.tres",
 	"res://data/missions/mission_11.tres",
 	"res://data/missions/mission_12.tres",
+	"res://data/missions/mission_20.tres",
 	"res://data/missions/mission_13.tres",
 	"res://data/missions/mission_14.tres",
+	"res://data/missions/mission_21.tres",
 ]
 
 const CORE_ENCYCLOPEDIA_IDS: Array[String] = [
@@ -44,6 +51,7 @@ var _missions: Array[MissionData] = []
 var _encyclopedia: Array[Dictionary] = []
 var _quizzes: Array[Dictionary] = []
 var _challenges: Array[Dictionary] = []
+var _advanced_ops: Array[Dictionary] = []
 
 var _selected_mission_idx: int = 0
 var _selected_enc_idx: int = 0
@@ -51,9 +59,11 @@ var _difficulty_mode: String = "standard"
 
 var _ops_panel: Control
 var _chal_panel: Control
+var _adv_panel: Control
 var _enc_panel: Control
 var _quiz_panel: Control
 var _chal_box: VBoxContainer
+var _adv_box: VBoxContainer
 
 var _rank_lbl: Label
 var _diff_btn: Button
@@ -78,6 +88,7 @@ func _ready() -> void:
 	_build_ui()
 	_refresh_missions()
 	_refresh_challenges()
+	_refresh_advanced_ops()
 	_refresh_encyclopedia()
 	_refresh_quizzes()
 	_switch_tab(0)
@@ -117,6 +128,14 @@ func _load_data() -> void:
 		for ci: Variant in (c_parsed as Array):
 			if ci is Dictionary:
 				_challenges.append(ci as Dictionary)
+
+	_advanced_ops.clear()
+	var a_text: String = FileAccess.get_file_as_string("res://data/breakers_advanced_ops.json")
+	var a_parsed: Variant = JSON.parse_string(a_text)
+	if a_parsed is Array:
+		for ai: Variant in (a_parsed as Array):
+			if ai is Dictionary:
+				_advanced_ops.append(ai as Dictionary)
 
 
 func _make_style(border_col: Color = RED_ACCENT, bg: Color = PANEL_BG) -> StyleBoxFlat:
@@ -182,9 +201,14 @@ func _build_ui() -> void:
 	root_v.add_child(tab_row)
 
 	var tab_ops := Button.new()
-	tab_ops.text = "OPERATIONS (CH 1-7)"
+	tab_ops.text = "CAMPAIGN (21)"
 	tab_ops.pressed.connect(func() -> void: _switch_tab(0))
 	tab_row.add_child(tab_ops)
+
+	var tab_adv := Button.new()
+	tab_adv.text = "ADV OPS (8)"
+	tab_adv.pressed.connect(func() -> void: _switch_tab(4))
+	tab_row.add_child(tab_adv)
 
 	var tab_chal := Button.new()
 	tab_chal.text = "CHALLENGES (8)"
@@ -192,12 +216,12 @@ func _build_ui() -> void:
 	tab_row.add_child(tab_chal)
 
 	var tab_enc := Button.new()
-	tab_enc.text = "ATTACK ENCYCLOPEDIA (12)"
+	tab_enc.text = "ENCYCLOPEDIA (12)"
 	tab_enc.pressed.connect(func() -> void: _switch_tab(1))
 	tab_row.add_child(tab_enc)
 
 	var tab_quiz := Button.new()
-	tab_quiz.text = "CONCEPT QUIZZES (14)"
+	tab_quiz.text = "QUIZZES (14)"
 	tab_quiz.pressed.connect(func() -> void: _switch_tab(2))
 	tab_row.add_child(tab_quiz)
 
@@ -330,13 +354,72 @@ func _build_ui() -> void:
 	_chal_box.add_theme_constant_override("separation", 8)
 	c_scroll.add_child(_chal_box)
 
+	# Tab 4: Advanced Operations (8 Defender-scenario replays from attacker perspective)
+	_adv_panel = VBoxContainer.new()
+	_adv_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_adv_panel.add_theme_constant_override("separation", 10)
+	stack.add_child(_adv_panel)
+
+	var a_scroll := ScrollContainer.new()
+	a_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_adv_panel.add_child(a_scroll)
+
+	_adv_box = VBoxContainer.new()
+	_adv_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_adv_box.add_theme_constant_override("separation", 8)
+	a_scroll.add_child(_adv_box)
+
 
 func _switch_tab(tab_idx: int) -> void:
 	_ops_panel.visible = (tab_idx == 0)
 	_enc_panel.visible = (tab_idx == 1)
 	_quiz_panel.visible = (tab_idx == 2)
 	_chal_panel.visible = (tab_idx == 3)
+	_adv_panel.visible = (tab_idx == 4)
 	_refresh_header_stats()
+
+
+func _refresh_advanced_ops() -> void:
+	if _adv_box == null:
+		return
+	for ch: Node in _adv_box.get_children():
+		ch.queue_free()
+	for a_dict: Dictionary in _advanced_ops:
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _make_style(UITokens.NEON_PURPLE, CARD_BG))
+		_adv_box.add_child(card)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		card.add_child(h)
+		var aid: String = str(a_dict.get("id", ""))
+		var rec: Dictionary = ProgressManager.completed_missions.get("breakers_%s" % aid, {}) as Dictionary
+		var st: int = int(rec.get("stars", 0))
+		var star_str: String = " [%d★]" % st if st > 0 else ""
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.text = "%s%s (%s · %s)\n%s\n↳ %s" % [
+			str(a_dict.get("title", "")),
+			star_str,
+			str(a_dict.get("map_id", "")).replace("_", " ").capitalize(),
+			str(a_dict.get("objective", "")).to_upper(),
+			str(a_dict.get("briefing", "")),
+			str(a_dict.get("defender_investigation", "")),
+		]
+		h.add_child(lbl)
+		var go_btn := Button.new()
+		go_btn.text = "LAUNCH ADV OP"
+		go_btn.add_theme_color_override("font_color", UITokens.NEON_PURPLE)
+		var mpath: String = str(a_dict.get("mission_path", ""))
+		go_btn.pressed.connect(func() -> void:
+			AttackManager.sandbox_range_mode = false
+			AttackManager.active_challenge.clear()
+			AttackManager.selected_mission_path = mpath
+			AttackManager.selected_difficulty_override = _difficulty_mode
+			AudioManager.play_sfx("ui_click")
+			UIManager.change_scene("res://scenes/levels/breakers_mission.tscn")
+		)
+		h.add_child(go_btn)
 
 
 func _refresh_challenges() -> void:

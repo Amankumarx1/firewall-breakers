@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_adv08"
+map_id = "cyber_city"
+display_name = "AdvOp 8: Zero-Day Response"
+placements = Array[Dictionary]([{
+"grid": Vector2i(24, 3),
+"level": 3,
+"starts_hidden": false,
+"tower_id": "edr_sentinel",
+"zone": "exchange"
+}, {
+"grid": Vector2i(41, 8),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "network_segmentation",
+"zone": "citadel"
+}, {
+"grid": Vector2i(37, 9),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "backup_vault",
+"zone": "citadel"
+}, {
+"grid": Vector2i(18, 17),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "patch_server",
+"zone": "subway"
+}, {
+"grid": Vector2i(34, 20),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "ids_ips",
+"zone": "subway"
+}])

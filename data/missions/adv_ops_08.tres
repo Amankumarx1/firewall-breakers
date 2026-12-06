@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_adv08.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "adv_ops_08"
+title = "AdvOp 8: Zero-Day Response"
+chapter = 7
+map_id = "cyber_city"
+objective_type = "exfiltrate"
+target_zone = "database"
+seed = 80808
+starting_budget = 700
+starting_ep = 8
+wave_limit = 6
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized Cyber City capstone response lab modeling unknown flaws and ransomware resilience."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Real municipal systems remain strictly out of bounds."
+briefing = "Deploy the single Zero-Day alongside Ransomware disruption in Cyber City and compare signature bypass vs behavioral containment."
+defender_lesson = "Defender's Investigation: SOC pivoted from signature rules to behavioral EDR triage, isolated segmented zones, patched the flaw, and recovered via immutable backups."
+par_waves = 5
+par_detection = 55.0

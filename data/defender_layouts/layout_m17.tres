@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_m17"
+map_id = "server_room"
+display_name = "Ch3 Multi-Vector Relay (Server Room)"
+placements = Array[Dictionary]([{
+"grid": Vector2i(25, 5),
+"level": 2,
+"starts_hidden": false,
+"tower_id": "email_filter",
+"zone": "app"
+}, {
+"grid": Vector2i(41, 7),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "rate_limiter",
+"zone": "app"
+}, {
+"grid": Vector2i(12, 16),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "packet_filter",
+"zone": "public"
+}, {
+"grid": Vector2i(36, 21),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "mfa_gateway",
+"zone": "employee"
+}, {
+"grid": Vector2i(35, 6),
+"level": 1,
+"starts_hidden": true,
+"tower_id": "waf",
+"zone": "database"
+}])

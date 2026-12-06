@@ -557,9 +557,15 @@ func _build_ui() -> void:
 	_next_btn.pressed.connect(func() -> void:
 		AttackManager.sandbox_range_mode = false
 		AttackManager.active_challenge.clear()
-		if mission != null and mission.id.begins_with("mission_"):
-			var num: int = clampi(int(mission.id.right(2)) + 1, 1, 14)
-			AttackManager.selected_mission_path = "res://data/missions/mission_%02d.tres" % num
+		if mission != null and mission.id.begins_with("adv_ops_"):
+			var anum: int = clampi(int(mission.id.right(2)) + 1, 1, 8)
+			AttackManager.selected_mission_path = "res://data/missions/adv_ops_%02d.tres" % anum
+		elif mission != null and mission.id.begins_with("mission_"):
+			var idx_in_order: int = BreakersHubScreen.MISSION_PATHS.find(AttackManager.selected_mission_path)
+			if idx_in_order >= 0 and idx_in_order + 1 < BreakersHubScreen.MISSION_PATHS.size():
+				AttackManager.selected_mission_path = BreakersHubScreen.MISSION_PATHS[idx_in_order + 1]
+			else:
+				AttackManager.selected_mission_path = "res://data/missions/mission_02.tres"
 		else:
 			AttackManager.selected_mission_path = "res://data/missions/mission_02.tres"
 		UIManager.change_scene("res://scenes/levels/breakers_mission.tscn")
@@ -586,12 +592,17 @@ func _populate_debrief(stats: Dictionary) -> void:
 		int(stats.get("waves_used", 0)),
 		int(stats.get("xp", 0)),
 	]
-	_debrief_lesson.text = "DEFENDER TAKEAWAY: %s" % str(stats.get("defender_lesson", ""))
-	var has_next: bool = (mission != null and mission.id != "mission_14" and AttackManager.active_challenge.is_empty() and not AttackManager.sandbox_range_mode)
+	var is_adv: bool = (mission != null and mission.id.begins_with("adv_ops_"))
+	_debrief_lesson.text = "%s%s" % ["" if is_adv else "DEFENDER TAKEAWAY: ", str(stats.get("defender_lesson", ""))]
+	var has_next: bool = (mission != null and mission.id != "mission_21" and mission.id != "adv_ops_08" and AttackManager.active_challenge.is_empty() and not AttackManager.sandbox_range_mode)
 	_next_btn.visible = has_next
 	if has_next and mission != null:
-		var next_num: int = clampi(int(mission.id.right(2)) + 1, 2, 14)
-		_next_btn.text = "NEXT MISSION (M%02d)" % next_num
+		if is_adv:
+			var next_a: int = clampi(int(mission.id.right(2)) + 1, 2, 8)
+			_next_btn.text = "NEXT ADV OP (%02d)" % next_a
+		else:
+			var idx_next: int = BreakersHubScreen.MISSION_PATHS.find(AttackManager.selected_mission_path)
+			_next_btn.text = "NEXT CAMPAIGN MISSION" if idx_next >= 0 else "NEXT MISSION"
 
 	for ch: Node in _playbook_box.get_children():
 		ch.queue_free()

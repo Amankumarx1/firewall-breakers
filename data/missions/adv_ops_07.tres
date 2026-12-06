@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_adv07.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "adv_ops_07"
+title = "AdvOp 7: Supply Chain Crisis"
+chapter = 7
+map_id = "data_center"
+objective_type = "exfiltrate"
+target_zone = "database"
+seed = 80707
+starting_budget = 650
+starting_ep = 7
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized partner API integration lab with delayed activation detection and honeypots."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Third-party production build servers remain strictly out of bounds."
+briefing = "Send Supply Chain Intruder through the West API Gateway and watch how Honeypots and Patch Servers catch delayed payloads."
+defender_lesson = "Defender's Investigation: Security team verified artifact checksums against SBOM manifests, rotated third-party API keys, and tightened webhook scopes."
+par_waves = 4
+par_detection = 52.0

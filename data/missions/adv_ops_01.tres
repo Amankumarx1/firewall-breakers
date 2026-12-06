@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_adv01.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "adv_ops_01"
+title = "AdvOp 1: Authentication Crisis"
+chapter = 7
+map_id = "server_room"
+objective_type = "breach"
+target_zone = "core"
+seed = 80101
+starting_budget = 550
+starting_ep = 6
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized NovaAuth identity perimeter simulation with MFA Gateways and login rate limits."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Real IAM directories and employee credentials remain out of bounds."
+briefing = "Test how Credential Thief and Phishing Bait probe password-only endpoints while MFA blocks replay."
+defender_lesson = "Defender's Investigation: SOC correlated multi-account failures, revoked leaked session tokens, and enforced FIDO2 MFA across all portals."
+par_waves = 4
+par_detection = 48.0

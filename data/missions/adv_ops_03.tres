@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_adv03.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "adv_ops_03"
+title = "AdvOp 3: Traffic Analysis"
+chapter = 7
+map_id = "data_center"
+objective_type = "exfiltrate"
+target_zone = "database"
+seed = 80303
+starting_budget = 600
+starting_ep = 7
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized egress monitoring lab featuring IDS/IPS and Encryption Gateways."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Production packet captures and external collectors are out of bounds."
+briefing = "Attempt stealthy EXFIL from DB VAULT while keeping Detection under IDS beacon and NetFlow thresholds."
+defender_lesson = "Defender's Investigation: Analysts spotted anomalous outbound spikes in SIEM flow logs, blocked egress ports, and confirmed Encryption Gateway intact."
+par_waves = 4
+par_detection = 45.0

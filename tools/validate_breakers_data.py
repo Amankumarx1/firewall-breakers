@@ -71,7 +71,7 @@ for lf in layout_files:
     for tid in re.findall(r'"tower_id":\s*"([^"]+)"', txt):
         check(tid in tower_ids, f"Invalid tower_id '{tid}' in {lf.name}")
 
-check(len(mission_files) >= 14, f"Expected >= 14 missions (Ch 1-7), found {len(mission_files)}")
+check(len(mission_files) >= 29, f"Expected >= 29 missions (21 Campaign + 8 Adv Ops), found {len(mission_files)}")
 for mf in mission_files:
     txt = mf.read_text(encoding="utf-8")
     check('roe_scope = "' in txt and 'roe_authorization = "' in txt, f"Missing Rules of Engagement fields in {mf.name}")
@@ -108,9 +108,14 @@ check(chal_json.exists(), "Missing data/breakers_challenges.json")
 chals = json.loads(chal_json.read_text(encoding="utf-8")) if chal_json.exists() else []
 check(len(chals) >= 8, f"Expected >= 8 Challenge scenarios, found {len(chals)}")
 
-# Verify res:// references & safety scan across new MP-2..Phase 2 files
+adv_json = ROOT / "data/breakers_advanced_ops.json"
+check(adv_json.exists(), "Missing data/breakers_advanced_ops.json")
+advs = json.loads(adv_json.read_text(encoding="utf-8")) if adv_json.exists() else []
+check(len(advs) >= 8, f"Expected >= 8 Advanced Operations, found {len(advs)}")
+
+# Verify res:// references & safety scan across all Phase 1-3 files
 res_re = re.compile(r"res://[A-Za-z0-9_./\-]+")
-for p in unit_files + ability_files + layout_files + mission_files + [enc_json, quiz_json, chal_json]:
+for p in unit_files + ability_files + layout_files + mission_files + [enc_json, quiz_json, chal_json, adv_json]:
     txt = p.read_text(encoding="utf-8")
     for ref in res_re.findall(txt):
         disk = ROOT / ref.replace("res://", "")
@@ -118,7 +123,7 @@ for p in unit_files + ability_files + layout_files + mission_files + [enc_json, 
     for pat in UNSAFE_PATTERNS:
         check(re.search(pat, txt, re.I) is None, f"Unsafe pattern '{pat}' detected in {p.name}")
 
-print(f"Units={len(unit_files)} Abilities={len(ability_files)} Layouts={len(layout_files)} Missions={len(mission_files)} EncyclopediaMVP={len(CORE_ENC_IDS)} Quizzes={len(quizzes)} Challenges={len(chals)} Errors={len(errors)}")
+print(f"Units={len(unit_files)} Abilities={len(ability_files)} Layouts={len(layout_files)} Missions={len(mission_files)} AdvOps={len(advs)} EncyclopediaMVP={len(CORE_ENC_IDS)} Quizzes={len(quizzes)} Challenges={len(chals)} Errors={len(errors)}")
 for e in errors:
     print("ERROR:", e)
 if errors:

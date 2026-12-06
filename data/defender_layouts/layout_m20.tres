@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DefenderLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/defender_layout_data.gd" id="1_dld"]
+
+[resource]
+script = ExtResource("1_dld")
+id = "layout_m20"
+map_id = "cyber_city"
+display_name = "Ch6 Segmentation Mesh (Cyber City)"
+placements = Array[Dictionary]([{
+"grid": Vector2i(21, 7),
+"level": 2,
+"starts_hidden": false,
+"tower_id": "network_segmentation",
+"zone": "exchange"
+}, {
+"grid": Vector2i(37, 9),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "encryption_gateway",
+"zone": "citadel"
+}, {
+"grid": Vector2i(10, 16),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "mfa_gateway",
+"zone": "ring_w"
+}, {
+"grid": Vector2i(48, 9),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "network_segmentation",
+"zone": "citadel"
+}, {
+"grid": Vector2i(43, 19),
+"level": 2,
+"starts_hidden": true,
+"tower_id": "edr_sentinel",
+"zone": "subway"
+}])

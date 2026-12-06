@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mission_data.gd" id="1_md"]
+[ext_resource type="Resource" path="res://data/defender_layouts/layout_adv02.tres" id="2_lay"]
+
+[resource]
+script = ExtResource("1_md")
+id = "adv_ops_02"
+title = "AdvOp 2: Phishing Investigation"
+chapter = 7
+map_id = "server_room"
+objective_type = "breach"
+target_zone = "core"
+seed = 80202
+starting_budget = 550
+starting_ep = 6
+wave_limit = 5
+difficulty = "standard"
+defender_layout = ExtResource("2_lay")
+roe_scope = "Authorized email gateway simulation modeling spoofed sender detection."
+roe_authorization = "Written simulation scope approved. Test only in this authorized sandbox; real systems require explicit permission."
+roe_out_of_bounds = "Live corporate mail servers remain out of bounds."
+briefing = "Observe how SPOOF attempts against Email Filter compare against DMARC verification and staff awareness."
+defender_lesson = "Defender's Investigation: Incident team traced relay headers, quarantined the lookalike domain via DMARC reject, and audited mailbox rules."
+par_waves = 4
+par_detection = 48.0
