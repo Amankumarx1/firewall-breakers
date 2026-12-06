@@ -20,6 +20,13 @@ const ACH_CARD_SCENE: PackedScene = preload("res://scenes/ui/components/achievem
 @onready var activity_list: VBoxContainer = $Center/Panel/VBox/BottomRow/ActivityCol/ActivityScroll/ActivityVBox
 @onready var close_btn: Button = $Center/Panel/VBox/CloseBtn
 
+var _backup_overlay: ColorRect = null
+var _backup_title: Label = null
+var _backup_input: LineEdit = null
+var _backup_status: Label = null
+var _backup_apply_btn: Button = null
+var _backup_is_import: bool = false
+
 
 func _ready() -> void:
 	name_edit.text = ProgressManager.player_username
@@ -30,6 +37,7 @@ func _ready() -> void:
 	skin_cos_btn.pressed.connect(_cycle_cosmetic.bind("tower_skin"))
 	core_cos_btn.pressed.connect(_cycle_cosmetic.bind("core_style"))
 	theme_cos_btn.pressed.connect(_cycle_cosmetic.bind("ui_theme"))
+	_setup_save_portability_ui()
 	close_btn.pressed.connect(on_cancel_pressed)
 	close_btn.grab_focus()
 
@@ -145,4 +153,146 @@ func _on_save_name() -> void:
 
 func on_cancel_pressed() -> void:
 	AudioManager.play_sfx("ui_click")
+	if _backup_overlay != null and _backup_overlay.visible:
+		_backup_overlay.visible = false
+		return
 	UIManager.pop_modal()
+
+
+func _setup_save_portability_ui() -> void:
+	if close_btn == null or close_btn.get_parent() == null:
+		return
+	var parent_vbox: Node = close_btn.get_parent()
+	var backup_row: HBoxContainer = HBoxContainer.new()
+	backup_row.add_theme_constant_override("separation", 8)
+	parent_vbox.add_child(backup_row)
+	parent_vbox.move_child(backup_row, close_btn.get_index())
+
+	var exp_btn: Button = Button.new()
+	exp_btn.text = "EXPORT SAVE CODE"
+	exp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	exp_btn.custom_minimum_size = Vector2(0, 30)
+	exp_btn.add_theme_font_size_override("font_size", 10)
+	exp_btn.pressed.connect(_open_save_export)
+	backup_row.add_child(exp_btn)
+	UITokens.apply_blue_button(exp_btn, false)
+
+	var imp_btn: Button = Button.new()
+	imp_btn.text = "IMPORT SAVE CODE"
+	imp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	imp_btn.custom_minimum_size = Vector2(0, 30)
+	imp_btn.add_theme_font_size_override("font_size", 10)
+	imp_btn.pressed.connect(_open_save_import)
+	backup_row.add_child(imp_btn)
+	UITokens.apply_blue_button(imp_btn, false)
+
+	_backup_overlay = ColorRect.new()
+	_backup_overlay.visible = false
+	_backup_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backup_overlay.color = Color(0.02, 0.04, 0.09, 0.82)
+	add_child(_backup_overlay)
+
+	var cc: CenterContainer = CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backup_overlay.add_child(cc)
+
+	var pnl: PanelContainer = PanelContainer.new()
+	pnl.custom_minimum_size = Vector2(520, 190)
+	pnl.add_theme_stylebox_override("panel", UITokens.make_panel_box(UITokens.BLUE_SURFACE, UITokens.NEON_CYAN, 2, 6, 14.0, 12.0))
+	cc.add_child(pnl)
+
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	pnl.add_child(v)
+
+	_backup_title = Label.new()
+	_backup_title.add_theme_font_size_override("font_size", 12)
+	_backup_title.add_theme_color_override("font_color", UITokens.BLUE_LIGHT)
+	v.add_child(_backup_title)
+
+	_backup_input = LineEdit.new()
+	_backup_input.custom_minimum_size = Vector2(0, 36)
+	_backup_input.placeholder_text = "FD1:..."
+	v.add_child(_backup_input)
+
+	_backup_status = Label.new()
+	_backup_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_backup_status.add_theme_font_size_override("font_size", 10)
+	_backup_status.add_theme_color_override("font_color", UITokens.BLUE_TEXT_SEC)
+	v.add_child(_backup_status)
+
+	var btn_row: HBoxContainer = HBoxContainer.new()
+	btn_row.add_theme_constant_override("separation", 8)
+	v.add_child(btn_row)
+
+	_backup_apply_btn = Button.new()
+	_backup_apply_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_backup_apply_btn.custom_minimum_size = Vector2(0, 32)
+	_backup_apply_btn.pressed.connect(_on_backup_action_pressed)
+	btn_row.add_child(_backup_apply_btn)
+	UITokens.apply_blue_button(_backup_apply_btn, true)
+
+	var close_dlg_btn: Button = Button.new()
+	close_dlg_btn.text = "CLOSE"
+	close_dlg_btn.custom_minimum_size = Vector2(100, 32)
+	close_dlg_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click")
+		_backup_overlay.visible = false
+	)
+	btn_row.add_child(close_dlg_btn)
+	UITokens.apply_blue_button(close_dlg_btn, false)
+
+
+func _open_save_export() -> void:
+	AudioManager.play_sfx("ui_click")
+	ProgressManager.flush_save_now()
+	GameState.save_progress()
+	GameState.save_codex_unlocks()
+	var code: String = SaveManager.export_save_code()
+	DisplayServer.clipboard_set(code)
+	_backup_is_import = false
+	_backup_title.text = "PORTABLE SAVE BACKUP CODE"
+	_backup_input.editable = true
+	_backup_input.text = code
+	_backup_input.select_all()
+	_backup_status.text = "Copied to clipboard! Store this code safely to restore progress on Web or Desktop."
+	_backup_status.add_theme_color_override("font_color", UITokens.SUCCESS_GREEN)
+	_backup_apply_btn.text = "COPY AGAIN"
+	_backup_overlay.visible = true
+	_backup_input.grab_focus()
+
+
+func _open_save_import() -> void:
+	AudioManager.play_sfx("ui_click")
+	_backup_is_import = true
+	_backup_title.text = "IMPORT SAVE BACKUP CODE"
+	_backup_input.editable = true
+	_backup_input.text = ""
+	_backup_status.text = "Paste an FD1:... save code below and click APPLY to restore profile & progress."
+	_backup_status.add_theme_color_override("font_color", UITokens.BLUE_TEXT_SEC)
+	_backup_apply_btn.text = "APPLY CODE"
+	_backup_overlay.visible = true
+	_backup_input.grab_focus()
+
+
+func _on_backup_action_pressed() -> void:
+	if not _backup_is_import:
+		AudioManager.play_sfx("ui_click")
+		DisplayServer.clipboard_set(_backup_input.text)
+		_backup_status.text = "Code copied to clipboard!"
+		return
+	var res: Dictionary = SaveManager.import_save_code(_backup_input.text)
+	if not bool(res.get("ok", false)):
+		AudioManager.play_sfx("error")
+		_backup_status.text = str(res.get("msg", "Invalid code."))
+		_backup_status.add_theme_color_override("font_color", UITokens.THREAT_RED)
+		return
+	AudioManager.play_sfx("quiz_correct" if AudioManager.has_sfx("quiz_correct") else "upgrade")
+	ProgressManager.load_profile()
+	GameState.load_progress()
+	GameState.load_codex_unlocks()
+	ProgressManager.profile_updated.emit()
+	name_edit.text = ProgressManager.player_username
+	_refresh_view()
+	_backup_status.text = str(res.get("msg", "Restored!"))
+	_backup_status.add_theme_color_override("font_color", UITokens.SUCCESS_GREEN)

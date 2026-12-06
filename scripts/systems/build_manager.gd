@@ -280,16 +280,36 @@ func _handle_left_click_at(local_pos: Vector2) -> void:
 
 	if _hovered_tower != null:
 		AudioManager.play_sfx("ui_click")
+		_clear_gateway_selection()
 		select_tower(_hovered_tower)
 	else:
 		var clicked_enemy: EnemyBase = _find_enemy_near(local_pos)
 		if clicked_enemy != null:
 			AudioManager.play_sfx("ui_click")
+			_clear_gateway_selection()
 			select_enemy(clicked_enemy)
 		else:
-			deselect_tower()
-			_selected_enemy = null
-			Events.enemy_deselected.emit()
+			var rm: RouteManager = get_tree().get_first_node_in_group("route_manager_group") as RouteManager
+			var clicked_rid: String = rm.get_route_at_pos(local_pos) if rm != null else ""
+			if not clicked_rid.is_empty():
+				AudioManager.play_sfx("ui_click")
+				deselect_tower()
+				_selected_enemy = null
+				Events.enemy_deselected.emit()
+				rm.set_selected_route(clicked_rid)
+				Events.gateway_selected.emit(clicked_rid)
+			else:
+				deselect_tower()
+				_selected_enemy = null
+				Events.enemy_deselected.emit()
+				_clear_gateway_selection()
+
+
+func _clear_gateway_selection() -> void:
+	var rm: RouteManager = get_tree().get_first_node_in_group("route_manager_group") as RouteManager
+	if rm != null and not rm.get_selected_route_id().is_empty():
+		rm.set_selected_route("")
+		Events.gateway_deselected.emit()
 
 
 func _handle_right_click() -> void:
@@ -376,3 +396,31 @@ func _draw() -> void:
 	var ring_col: Color = UITokens.NEON_CYAN if valid else UITokens.THREAT_RED
 	draw_circle(center, range_px, Color(ring_col.r, ring_col.g, ring_col.b, 0.10))
 	draw_arc(center, range_px, 0.0, TAU, 48, Color(ring_col.r, ring_col.g, ring_col.b, 0.70), 1.5)
+
+	if valid and get_tree() != null:
+		var same_id_cnt: int = 0
+		for n: Node in get_tree().get_nodes_in_group("towers"):
+			if not (n is TowerBase) or not is_instance_valid(n):
+				continue
+			var tb: TowerBase = n as TowerBase
+			if tb.data == null or tb.is_queued_for_deletion():
+				continue
+			if tb.data.id == _pending_tower.id:
+				same_id_cnt += 1
+			var tb_pos: Vector2 = to_local(tb.global_position)
+			var tb_r_px: float = tb.get_effective_range_tiles() * 32.0
+			var has_edr_link: bool = (_pending_tower.id == "edr_sentinel" and tb.data.id != "edr_sentinel" and center.distance_to(tb_pos) <= range_px) \
+				or (tb.data.id == "edr_sentinel" and _pending_tower.id != "edr_sentinel" and center.distance_to(tb_pos) <= tb_r_px)
+			var has_support_link: bool = (_pending_tower.restores_disabled and center.distance_to(tb_pos) <= range_px) \
+				or (tb.data.restores_disabled and center.distance_to(tb_pos) <= tb_r_px) \
+				or (_pending_tower.strips_armor and center.distance_to(tb_pos) <= range_px + tb_r_px * 0.45)
+			if has_edr_link:
+				draw_dashed_line(center, tb_pos, Color(0.29, 0.87, 0.50, 0.88), 2.0, 5.0)
+				draw_circle(tb_pos, 5.0, Color(0.29, 0.87, 0.50, 0.45))
+			elif has_support_link:
+				draw_dashed_line(center, tb_pos, Color(0.39, 0.78, 1.0, 0.72), 1.5, 4.0)
+
+		if _pending_tower.id in ["packet_filter", "email_filter"] and same_id_cnt >= 3:
+			draw_rect(foot_rect.grow(2.0), UITokens.WARNING_ORANGE, false, 2.0)
+			if ThemeDB.fallback_font != null:
+				draw_string(ThemeDB.fallback_font, center + Vector2(-28.0, -20.0), "BLOAT RISK", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UITokens.WARNING_ORANGE)

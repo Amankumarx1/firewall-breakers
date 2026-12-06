@@ -160,3 +160,42 @@ static func save_settings_dict(s: Dictionary) -> bool:
 	cfg.set_value("gameplay", "show_damage_indicators", bool(s.get("show_damage_indicators", true)))
 	cfg.set_value("gameplay", "show_learning_explanations", bool(s.get("show_learning_explanations", true)))
 	return cfg.save(SETTINGS_PATH) == OK
+
+
+static func export_save_code() -> String:
+	var payload: Dictionary = {
+		"v": 1,
+		"profile": load_json_dict(PROFILE_PATH, {}),
+		"progress": load_json_dict(PROGRESS_PATH, {}),
+		"codex": load_json_dict("user://codex_save.json", {}),
+	}
+	var raw_json: String = JSON.stringify(payload)
+	return "FD1:" + Marshalls.utf8_to_base64(raw_json)
+
+
+static func import_save_code(raw_code: String) -> Dictionary:
+	var trimmed: String = raw_code.strip_edges()
+	if not trimmed.begins_with("FD1:"):
+		return {"ok": false, "msg": "Invalid code format — expected FD1:..."}
+	var b64: String = trimmed.substr(4).strip_edges()
+	if b64.is_empty():
+		return {"ok": false, "msg": "Save code is empty."}
+	var decoded: String = Marshalls.base64_to_utf8(b64)
+	if decoded.is_empty():
+		return {"ok": false, "msg": "Failed to decode save code."}
+	var json: JSON = JSON.new()
+	if json.parse(decoded) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return {"ok": false, "msg": "Corrupted save code JSON."}
+	var data: Dictionary = json.data as Dictionary
+	if int(data.get("v", 0)) != 1:
+		return {"ok": false, "msg": "Unsupported save code version."}
+	var prof_d: Variant = data.get("profile", {})
+	var prog_d: Variant = data.get("progress", {})
+	var codex_d: Variant = data.get("codex", {})
+	if typeof(prof_d) != TYPE_DICTIONARY or typeof(prog_d) != TYPE_DICTIONARY:
+		return {"ok": false, "msg": "Save code missing profile/progress records."}
+	save_json_dict(PROFILE_PATH, prof_d as Dictionary)
+	save_json_dict(PROGRESS_PATH, prog_d as Dictionary)
+	if typeof(codex_d) == TYPE_DICTIONARY and not (codex_d as Dictionary).is_empty():
+		save_json_dict("user://codex_save.json", codex_d as Dictionary)
+	return {"ok": true, "msg": "Save code imported! Progress restored."}

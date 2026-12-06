@@ -111,18 +111,205 @@ func _fit_battlefield_to_viewport() -> void:
 		vp_sz = rmgr.get("logical_size") as Vector2
 		safe = rmgr.get("safe_margins") as Dictionary
 		prof = int(rmgr.get("current_profile"))
-	var top_hud_h: float = 48.0 if prof == 3 else 58.0
-	var dock_h: float = 68.0 if prof == 3 else (96.0 if prof == 2 else 118.0)
-	var avail_w: float = maxf(300.0, vp_sz.x - float(safe.get("left", 0)) - float(safe.get("right", 0)) - 12.0)
-	var avail_h: float = maxf(200.0, vp_sz.y - top_hud_h - dock_h - float(safe.get("top", 0)) - float(safe.get("bottom", 0)) - 8.0)
+	var show_rails: bool = (prof <= 1) and vp_sz.x >= 1000.0
+	var rail_left_w: float = 196.0 if show_rails else 0.0
+	var rail_right_w: float = 216.0 if show_rails else 0.0
+	var top_hud_h: float = 48.0 if prof == 3 else (58.0 if GameState.sandbox_mode else 88.0)
+	var dock_h: float = 68.0 if prof == 3 else (96.0 if prof == 2 else 120.0)
+	var avail_w: float = maxf(300.0, vp_sz.x - float(safe.get("left", 0)) - float(safe.get("right", 0)) - rail_left_w - rail_right_w - 16.0)
+	var avail_h: float = maxf(200.0, vp_sz.y - top_hud_h - dock_h - float(safe.get("top", 0)) - float(safe.get("bottom", 0)) - 12.0)
 
 	var world_w: float = float(MAP_COLS * TILE_SIZE)
 	var world_h: float = float(MAP_ROWS * TILE_SIZE)
 	var z: float = clampf(minf(avail_w / world_w, avail_h / world_h), 0.45, 2.0)
 	camera.zoom = Vector2(z, z)
-	# Frame entire 4-gateway battlefield (0..960, y=56..520) cleanly between TopHud and BottomDock
+	# Frame entire 4-gateway battlefield (0..960, y=56..520) cleanly between TopHud, BottomDock, and Command Rails
+	var offset_x: float = ((float(safe.get("left", 0)) + rail_left_w) - (float(safe.get("right", 0)) + rail_right_w)) * 0.5 / z
 	var offset_y: float = (top_hud_h + float(safe.get("top", 0)) - dock_h - float(safe.get("bottom", 0))) * 0.5 / z
-	camera.position = Vector2(world_w * 0.5, 56.0 + world_h * 0.5 - offset_y)
+	camera.position = Vector2(world_w * 0.5 - offset_x, 56.0 + world_h * 0.5 - offset_y)
+
+
+func _get_battlefield_layout(level_id: String) -> Dictionary:
+	var lid: String = level_id.to_lower()
+	if lid == "data_center":
+		return {
+			"modulate": Color(0.84, 0.94, 1.15, 1.0),
+			"routes": [
+				{
+					"id": "north", "gateway_name": "North — Email Gateway", "short_label": "N: EMAIL GW",
+					"color": UITokens.THREAT_RED, "gate_icon": "res://assets/sprites/tiles/gate_north_mail.png",
+					"badge_offset": Vector2(-46, 18), "ip_addr": "192.168.10.11", "services": "SMTP · MX Relay", "risk_level": "HIGH",
+					"waypoints": PackedVector2Array([
+						Vector2(29, 0), Vector2(29, 2), Vector2(7, 2), Vector2(7, 9),
+						Vector2(23, 9), Vector2(23, 5), Vector2(32, 5), Vector2(32, 10),
+						Vector2(29, 10), Vector2(29, 13)
+					]),
+				},
+				{
+					"id": "east", "gateway_name": "East — Public Web Gateway", "short_label": "E: WEB GW",
+					"color": UITokens.NEON_PURPLE, "gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
+					"badge_offset": Vector2(-94, -34), "ip_addr": "192.168.10.20", "services": "HTTPS · Web Cluster", "risk_level": "HIGH",
+					"waypoints": PackedVector2Array([
+						Vector2(58, 14), Vector2(52, 14), Vector2(52, 4), Vector2(40, 4),
+						Vector2(40, 11), Vector2(46, 11), Vector2(46, 17), Vector2(35, 17),
+						Vector2(35, 13), Vector2(32, 13)
+					]),
+				},
+				{
+					"id": "south", "gateway_name": "South — Remote Access VPN", "short_label": "S: VPN GW",
+					"color": UITokens.BRIGHT_TEAL, "gate_icon": "res://assets/sprites/tiles/gate_south_vpn.png",
+					"badge_offset": Vector2(-42, -36), "ip_addr": "10.20.4.5", "services": "IPSec · Zero-Trust", "risk_level": "MEDIUM",
+					"waypoints": PackedVector2Array([
+						Vector2(29, 27), Vector2(29, 25), Vector2(51, 25), Vector2(51, 21),
+						Vector2(32, 21), Vector2(32, 18), Vector2(29, 18), Vector2(29, 16)
+					]),
+				},
+				{
+					"id": "west", "gateway_name": "West — Third-Party API Gateway", "short_label": "W: API GW",
+					"color": UITokens.WARNING_ORANGE, "gate_icon": "res://assets/sprites/tiles/gate_west_api.png",
+					"badge_offset": Vector2(18, -34), "ip_addr": "172.16.40.8", "services": "REST · Partner Webhook", "risk_level": "MEDIUM",
+					"waypoints": PackedVector2Array([
+						Vector2(0, 14), Vector2(5, 14), Vector2(5, 25), Vector2(23, 25),
+						Vector2(23, 20), Vector2(12, 20), Vector2(12, 14), Vector2(28, 14)
+					]),
+				},
+			],
+			"segments": [
+				{"id": "dmz", "name": "INGRESS DMZ", "rect": Rect2(16, 16, 172, 432), "color": Color(1.0, 0.26, 0.43, 0.22)},
+				{"id": "fabric", "name": "CORE FABRIC", "rect": Rect2(192, 16, 268, 224), "color": Color(0.10, 0.72, 1.0, 0.22)},
+				{"id": "identity", "name": "IDENTITY BUS", "rect": Rect2(192, 244, 240, 204), "color": Color(1.0, 0.62, 0.26, 0.20)},
+				{"id": "vault", "name": "DB VAULT", "rect": Rect2(464, 16, 240, 224), "color": Color(0.71, 0.42, 1.0, 0.22)},
+				{"id": "san", "name": "STORAGE SAN", "rect": Rect2(708, 16, 236, 432), "color": Color(0.29, 0.87, 0.50, 0.20)},
+			],
+			"decos": {
+				Vector2i(1, 1): TILE_RACK, Vector2i(2, 1): TILE_POWER, Vector2i(3, 1): TILE_RACK, Vector2i(4, 1): TILE_TERMINAL,
+				Vector2i(1, 2): TILE_TERMINAL, Vector2i(2, 2): TILE_RACK, Vector2i(4, 2): TILE_POWER,
+				Vector2i(1, 7): TILE_POWER, Vector2i(2, 7): TILE_RACK, Vector2i(1, 10): TILE_RACK, Vector2i(2, 11): TILE_TERMINAL,
+				Vector2i(55, 1): TILE_RACK, Vector2i(56, 1): TILE_POWER, Vector2i(57, 1): TILE_RACK, Vector2i(58, 1): TILE_TERMINAL,
+				Vector2i(56, 2): TILE_TERMINAL, Vector2i(57, 2): TILE_RACK, Vector2i(58, 6): TILE_POWER, Vector2i(56, 8): TILE_RACK,
+				Vector2i(1, 26): TILE_RACK, Vector2i(2, 26): TILE_TERMINAL, Vector2i(1, 27): TILE_POWER, Vector2i(3, 27): TILE_RACK,
+				Vector2i(55, 26): TILE_POWER, Vector2i(56, 26): TILE_RACK, Vector2i(57, 26): TILE_RACK, Vector2i(58, 26): TILE_TERMINAL,
+				Vector2i(15, 6): TILE_TERMINAL, Vector2i(16, 6): TILE_RACK, Vector2i(43, 7): TILE_RACK, Vector2i(43, 8): TILE_POWER,
+				Vector2i(16, 17): TILE_RACK, Vector2i(17, 17): TILE_TERMINAL, Vector2i(39, 14): TILE_POWER, Vector2i(39, 15): TILE_RACK,
+			},
+		}
+	elif lid == "cyber_city":
+		return {
+			"modulate": Color(0.95, 0.85, 1.15, 1.0),
+			"routes": [
+				{
+					"id": "north", "gateway_name": "North — Email Gateway", "short_label": "N: EMAIL GW",
+					"color": UITokens.THREAT_RED, "gate_icon": "res://assets/sprites/tiles/gate_north_mail.png",
+					"badge_offset": Vector2(-46, 18), "ip_addr": "203.0.113.10", "services": "SMTP · Civic Mail", "risk_level": "CRITICAL",
+					"waypoints": PackedVector2Array([
+						Vector2(29, 0), Vector2(29, 5), Vector2(19, 5), Vector2(19, 10),
+						Vector2(29, 10), Vector2(29, 13)
+					]),
+				},
+				{
+					"id": "east", "gateway_name": "East — Public Web Gateway", "short_label": "E: WEB GW",
+					"color": UITokens.NEON_PURPLE, "gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
+					"badge_offset": Vector2(-94, -34), "ip_addr": "203.0.113.44", "services": "HTTP/3 · Transit Portal", "risk_level": "HIGH",
+					"waypoints": PackedVector2Array([
+						Vector2(58, 13), Vector2(45, 13), Vector2(45, 6), Vector2(35, 6),
+						Vector2(35, 13), Vector2(32, 13)
+					]),
+				},
+				{
+					"id": "south", "gateway_name": "South — Remote Access VPN", "short_label": "S: VPN GW",
+					"color": UITokens.BRIGHT_TEAL, "gate_icon": "res://assets/sprites/tiles/gate_south_vpn.png",
+					"badge_offset": Vector2(-42, -36), "ip_addr": "198.51.100.7", "services": "WireGuard · Grid OPS", "risk_level": "HIGH",
+					"waypoints": PackedVector2Array([
+						Vector2(29, 27), Vector2(29, 22), Vector2(40, 22), Vector2(40, 17),
+						Vector2(29, 17), Vector2(29, 16)
+					]),
+				},
+				{
+					"id": "west", "gateway_name": "West — Third-Party API Gateway", "short_label": "W: API GW",
+					"color": UITokens.WARNING_ORANGE, "gate_icon": "res://assets/sprites/tiles/gate_west_api.png",
+					"badge_offset": Vector2(18, -34), "ip_addr": "198.51.100.92", "services": "GraphQL · Smart Grid", "risk_level": "HIGH",
+					"waypoints": PackedVector2Array([
+						Vector2(0, 14), Vector2(14, 14), Vector2(14, 21), Vector2(24, 21),
+						Vector2(24, 15), Vector2(28, 15)
+					]),
+				},
+			],
+			"segments": [
+				{"id": "ring_w", "name": "METRO WEST", "rect": Rect2(16, 16, 196, 432), "color": Color(1.0, 0.62, 0.26, 0.22)},
+				{"id": "exchange", "name": "METRO EXCHANGE", "rect": Rect2(216, 16, 260, 184), "color": Color(1.0, 0.26, 0.43, 0.22)},
+				{"id": "subway", "name": "FIBER SUBWAY", "rect": Rect2(216, 204, 260, 244), "color": Color(0.0, 0.85, 1.0, 0.20)},
+				{"id": "citadel", "name": "CITADEL EDGE", "rect": Rect2(480, 16, 224, 432), "color": Color(0.71, 0.42, 1.0, 0.22)},
+				{"id": "cloud", "name": "BACKUP CLOUD", "rect": Rect2(708, 16, 236, 432), "color": Color(0.29, 0.87, 0.50, 0.20)},
+			],
+			"decos": {
+				Vector2i(2, 2): TILE_TREE, Vector2i(3, 2): TILE_RACK, Vector2i(4, 2): TILE_RACK, Vector2i(5, 2): TILE_TREE,
+				Vector2i(3, 3): TILE_POWER, Vector2i(4, 3): TILE_TERMINAL, Vector2i(8, 3): TILE_TREE, Vector2i(9, 3): TILE_RACK,
+				Vector2i(52, 2): TILE_TREE, Vector2i(53, 2): TILE_RACK, Vector2i(54, 2): TILE_POWER, Vector2i(55, 2): TILE_TREE,
+				Vector2i(53, 3): TILE_TERMINAL, Vector2i(54, 3): TILE_RACK, Vector2i(56, 6): TILE_TREE, Vector2i(51, 8): TILE_TERMINAL,
+				Vector2i(2, 25): TILE_TREE, Vector2i(3, 25): TILE_POWER, Vector2i(4, 25): TILE_RACK, Vector2i(5, 25): TILE_TREE,
+				Vector2i(6, 23): TILE_TERMINAL, Vector2i(9, 25): TILE_RACK, Vector2i(10, 25): TILE_TREE,
+				Vector2i(53, 25): TILE_TREE, Vector2i(54, 25): TILE_RACK, Vector2i(55, 25): TILE_POWER, Vector2i(56, 25): TILE_TREE,
+				Vector2i(51, 22): TILE_TERMINAL, Vector2i(49, 19): TILE_TREE, Vector2i(8, 10): TILE_TREE, Vector2i(10, 8): TILE_RACK,
+			},
+		}
+	# Default: server_room
+	return {
+		"modulate": Color.WHITE,
+		"routes": [
+			{
+				"id": "north", "gateway_name": "North — Email Gateway", "short_label": "N: EMAIL GW",
+				"color": UITokens.THREAT_RED, "gate_icon": "res://assets/sprites/tiles/gate_north_mail.png",
+				"badge_offset": Vector2(-46, 18), "ip_addr": "192.168.1.10", "services": "SMTP · Phish Filter", "risk_level": "MEDIUM",
+				"waypoints": PackedVector2Array([
+					Vector2(29, 0), Vector2(29, 3), Vector2(15, 3),
+					Vector2(15, 8), Vector2(29, 8), Vector2(29, 13)
+				]),
+			},
+			{
+				"id": "east", "gateway_name": "East — Public Web Gateway", "short_label": "E: WEB GW",
+				"color": UITokens.NEON_PURPLE, "gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
+				"badge_offset": Vector2(-94, -34), "ip_addr": "192.168.10.20", "services": "HTTP/HTTPS · Web App", "risk_level": "HIGH",
+				"waypoints": PackedVector2Array([
+					Vector2(58, 13), Vector2(50, 13), Vector2(50, 4),
+					Vector2(38, 4), Vector2(38, 13), Vector2(32, 13)
+				]),
+			},
+			{
+				"id": "south", "gateway_name": "South — Remote Access VPN", "short_label": "S: VPN GW",
+				"color": UITokens.BRIGHT_TEAL, "gate_icon": "res://assets/sprites/tiles/gate_south_vpn.png",
+				"badge_offset": Vector2(-42, -36), "ip_addr": "10.0.8.4", "services": "VPN · Remote Auth", "risk_level": "MEDIUM",
+				"waypoints": PackedVector2Array([
+					Vector2(29, 27), Vector2(29, 24), Vector2(44, 24),
+					Vector2(44, 18), Vector2(29, 18), Vector2(29, 16)
+				]),
+			},
+			{
+				"id": "west", "gateway_name": "West — Third-Party API Gateway", "short_label": "W: API GW",
+				"color": UITokens.WARNING_ORANGE, "gate_icon": "res://assets/sprites/tiles/gate_west_api.png",
+				"badge_offset": Vector2(18, -34), "ip_addr": "172.16.0.15", "services": "API · Partner JSON", "risk_level": "LOW",
+				"waypoints": PackedVector2Array([
+					Vector2(0, 14), Vector2(8, 14), Vector2(8, 22),
+					Vector2(21, 22), Vector2(21, 15), Vector2(28, 15)
+				]),
+			},
+		],
+		"segments": [],
+		"decos": {
+			Vector2i(1, 1): TILE_TREE, Vector2i(2, 1): TILE_RACK, Vector2i(3, 1): TILE_RACK, Vector2i(4, 1): TILE_TERMINAL, Vector2i(5, 1): TILE_TREE,
+			Vector2i(2, 2): TILE_POWER, Vector2i(3, 2): TILE_TERMINAL, Vector2i(4, 2): TILE_RACK,
+			Vector2i(1, 4): TILE_TREE, Vector2i(2, 5): TILE_RACK, Vector2i(5, 6): TILE_TREE,
+			Vector2i(53, 2): TILE_TREE, Vector2i(54, 1): TILE_TREE, Vector2i(55, 1): TILE_TERMINAL, Vector2i(56, 1): TILE_RACK, Vector2i(57, 1): TILE_RACK, Vector2i(58, 1): TILE_TREE,
+			Vector2i(56, 2): TILE_POWER, Vector2i(57, 2): TILE_TERMINAL, Vector2i(55, 5): TILE_RACK, Vector2i(57, 6): TILE_TREE,
+			Vector2i(1, 26): TILE_TREE, Vector2i(2, 26): TILE_POWER, Vector2i(3, 26): TILE_RACK, Vector2i(4, 26): TILE_RACK, Vector2i(5, 26): TILE_TREE,
+			Vector2i(2, 27): TILE_TERMINAL, Vector2i(3, 27): TILE_TREE, Vector2i(5, 24): TILE_TREE, Vector2i(2, 24): TILE_TERMINAL,
+			Vector2i(54, 26): TILE_TREE, Vector2i(55, 26): TILE_POWER, Vector2i(56, 26): TILE_RACK, Vector2i(57, 26): TILE_RACK, Vector2i(58, 26): TILE_TREE,
+			Vector2i(56, 27): TILE_TERMINAL, Vector2i(57, 27): TILE_TREE, Vector2i(55, 23): TILE_RACK, Vector2i(53, 25): TILE_TREE,
+			Vector2i(22, 1): TILE_TREE, Vector2i(23, 1): TILE_RACK, Vector2i(24, 1): TILE_TERMINAL,
+			Vector2i(35, 1): TILE_TERMINAL, Vector2i(36, 1): TILE_POWER, Vector2i(37, 1): TILE_TREE,
+			Vector2i(22, 27): TILE_TREE, Vector2i(23, 27): TILE_POWER, Vector2i(36, 27): TILE_RACK, Vector2i(37, 27): TILE_TREE,
+			Vector2i(10, 12): TILE_TREE, Vector2i(48, 21): TILE_TREE, Vector2i(18, 5): TILE_TERMINAL, Vector2i(41, 9): TILE_RACK,
+		},
+	}
 
 
 func _setup_four_route_battlefield() -> void:
@@ -136,59 +323,16 @@ func _setup_four_route_battlefield() -> void:
 	ts.add_source(src, 0)
 	tile_layer.tile_set = ts
 
-	# Four independent, non-intersecting routes converging on Central Server Core (28..31, 13..16)
-	var route_defs: Array[Dictionary] = [
-		{
-			"id": "north",
-			"gateway_name": "North — Email Gateway",
-			"short_label": "N: EMAIL GW",
-			"color": UITokens.THREAT_RED,
-			"gate_icon": "res://assets/sprites/tiles/gate_north_mail.png",
-			"badge_offset": Vector2(-46, 18),
-			"waypoints": PackedVector2Array([
-				Vector2(29, 0), Vector2(29, 3), Vector2(15, 3),
-				Vector2(15, 8), Vector2(29, 8), Vector2(29, 13)
-			]),
-		},
-		{
-			"id": "east",
-			"gateway_name": "East — Public Web Gateway",
-			"short_label": "E: WEB GW",
-			"color": UITokens.NEON_PURPLE,
-			"gate_icon": "res://assets/sprites/tiles/gate_east_web.png",
-			"badge_offset": Vector2(-94, -34),
-			"waypoints": PackedVector2Array([
-				Vector2(58, 13), Vector2(50, 13), Vector2(50, 4),
-				Vector2(38, 4), Vector2(38, 13), Vector2(32, 13)
-			]),
-		},
-		{
-			"id": "south",
-			"gateway_name": "South — Remote Access VPN",
-			"short_label": "S: VPN GW",
-			"color": UITokens.BRIGHT_TEAL,
-			"gate_icon": "res://assets/sprites/tiles/gate_south_vpn.png",
-			"badge_offset": Vector2(-42, -36),
-			"waypoints": PackedVector2Array([
-				Vector2(29, 27), Vector2(29, 24), Vector2(44, 24),
-				Vector2(44, 18), Vector2(29, 18), Vector2(29, 16)
-			]),
-		},
-		{
-			"id": "west",
-			"gateway_name": "West — Third-Party API Gateway",
-			"short_label": "W: API GW",
-			"color": UITokens.WARNING_ORANGE,
-			"gate_icon": "res://assets/sprites/tiles/gate_west_api.png",
-			"badge_offset": Vector2(18, -34),
-			"waypoints": PackedVector2Array([
-				Vector2(0, 14), Vector2(8, 14), Vector2(8, 22),
-				Vector2(21, 22), Vector2(21, 15), Vector2(28, 15)
-			]),
-		},
-	]
+	var layout: Dictionary = _get_battlefield_layout(GameState.selected_level_id)
+	tile_layer.modulate = layout.get("modulate", Color.WHITE) as Color
+	var route_defs: Array[Dictionary] = []
+	for item: Variant in (layout.get("routes", []) as Array):
+		route_defs.append(item as Dictionary)
+	var seg_defs: Array[Dictionary] = []
+	for seg_item: Variant in (layout.get("segments", []) as Array):
+		seg_defs.append(seg_item as Dictionary)
 
-	var route_info_map: Dictionary = route_manager.setup_four_routes(map_root, route_defs)
+	var route_info_map: Dictionary = route_manager.setup_four_routes(map_root, route_defs, seg_defs)
 	var path_cells: Dictionary = route_info_map["path_cells"] as Dictionary
 	var gate_cells: Dictionary = route_info_map["gate_cells"] as Dictionary
 
@@ -198,22 +342,7 @@ func _setup_four_route_battlefield() -> void:
 		for sy: int in range(13, 17):
 			server_cells[Vector2i(sx, sy)] = true
 
-	# Perimeter cyber-city buildings & lush cyber trees away from paths & core pockets
-	var deco_cells: Dictionary = {
-		Vector2i(1, 1): TILE_TREE, Vector2i(2, 1): TILE_RACK, Vector2i(3, 1): TILE_RACK, Vector2i(4, 1): TILE_TERMINAL, Vector2i(5, 1): TILE_TREE,
-		Vector2i(2, 2): TILE_POWER, Vector2i(3, 2): TILE_TERMINAL, Vector2i(4, 2): TILE_RACK,
-		Vector2i(1, 4): TILE_TREE, Vector2i(2, 5): TILE_RACK, Vector2i(5, 6): TILE_TREE,
-		Vector2i(53, 2): TILE_TREE, Vector2i(54, 1): TILE_TREE, Vector2i(55, 1): TILE_TERMINAL, Vector2i(56, 1): TILE_RACK, Vector2i(57, 1): TILE_RACK, Vector2i(58, 1): TILE_TREE,
-		Vector2i(56, 2): TILE_POWER, Vector2i(57, 2): TILE_TERMINAL, Vector2i(55, 5): TILE_RACK, Vector2i(57, 6): TILE_TREE,
-		Vector2i(1, 26): TILE_TREE, Vector2i(2, 26): TILE_POWER, Vector2i(3, 26): TILE_RACK, Vector2i(4, 26): TILE_RACK, Vector2i(5, 26): TILE_TREE,
-		Vector2i(2, 27): TILE_TERMINAL, Vector2i(3, 27): TILE_TREE, Vector2i(5, 24): TILE_TREE, Vector2i(2, 24): TILE_TERMINAL,
-		Vector2i(54, 26): TILE_TREE, Vector2i(55, 26): TILE_POWER, Vector2i(56, 26): TILE_RACK, Vector2i(57, 26): TILE_RACK, Vector2i(58, 26): TILE_TREE,
-		Vector2i(56, 27): TILE_TERMINAL, Vector2i(57, 27): TILE_TREE, Vector2i(55, 23): TILE_RACK, Vector2i(53, 25): TILE_TREE,
-		Vector2i(22, 1): TILE_TREE, Vector2i(23, 1): TILE_RACK, Vector2i(24, 1): TILE_TERMINAL,
-		Vector2i(35, 1): TILE_TERMINAL, Vector2i(36, 1): TILE_POWER, Vector2i(37, 1): TILE_TREE,
-		Vector2i(22, 27): TILE_TREE, Vector2i(23, 27): TILE_POWER, Vector2i(36, 27): TILE_RACK, Vector2i(37, 27): TILE_TREE,
-		Vector2i(10, 12): TILE_TREE, Vector2i(48, 21): TILE_TREE, Vector2i(18, 5): TILE_TERMINAL, Vector2i(41, 9): TILE_RACK,
-	}
+	var deco_cells: Dictionary = layout.get("decos", {}) as Dictionary
 
 	var buildable_list: Array[Vector2i] = []
 	for y: int in range(MAP_ROWS):

@@ -375,41 +375,64 @@ func _on_emergency_patch() -> void:
 func _on_isolate_gateway() -> void:
 	if route_manager == null or not GameState.spend_patch_points(4):
 		return
-	var target_rid: String = "north"
-	var best_cnt: int = -1
-	for rid: String in route_manager.get_all_route_ids():
-		var info: RouteManager.RouteInfo = route_manager.get_route(rid)
-		if info != null and info.is_active and info.active_enemy_count > best_cnt:
-			best_cnt = info.active_enemy_count
-			target_rid = rid
-	route_manager.isolate_route(target_rid, 6.0)
+	var target_rid: String = _pick_target_gateway_id()
+	isolate_specific_gateway(target_rid, true)
+
+
+func _pick_target_gateway_id() -> String:
+	if route_manager != null:
+		var sel_rid: String = route_manager.get_selected_route_id()
+		if not sel_rid.is_empty():
+			return sel_rid
+		var target_rid: String = "north"
+		var best_cnt: int = -1
+		for rid: String in route_manager.get_all_route_ids():
+			var info: RouteManager.RouteInfo = route_manager.get_route(rid)
+			if info != null and info.is_active and info.active_enemy_count > best_cnt:
+				best_cnt = info.active_enemy_count
+				target_rid = rid
+		return target_rid
+	return "north"
+
+
+func isolate_specific_gateway(target_rid: String, show_pp_cost: bool = false) -> Dictionary:
+	if route_manager == null or target_rid.is_empty():
+		return {"ok": false, "msg": "No route active."}
+	var dur: float = 6.0 if show_pp_cost else 4.5
+	var slow_amt: float = 0.60 if show_pp_cost else 0.55
+	route_manager.isolate_route(target_rid, dur)
+	var affected: int = 0
 	for e: EnemyBase in _active_enemies:
 		if is_instance_valid(e) and e.is_alive() and e.route_id == target_rid:
-			e.apply_slow(0.60, 6.0)
-	AudioManager.play_sfx("wave_start")
-	Events.soc_log_emitted.emit("IR", "Isolated %s Gateway (60%% throttle for 6s)!" % target_rid.to_upper(), "good")
-	Events.toast_requested.emit("Gateway %s Isolated! (-4 PP)" % target_rid.to_upper(), false)
+			e.apply_slow(slow_amt, dur)
+			affected += 1
+	AudioManager.play_sfx("isolate_gate" if AudioManager.has_sfx("isolate_gate") else "wave_start")
+	var cost_suffix: String = " (-4 PP)" if show_pp_cost else ""
+	Events.soc_log_emitted.emit("IR", "Isolated %s Gateway (%.0f%% throttle, %d target(s))." % [target_rid.to_upper(), slow_amt * 100.0, affected], "good")
+	Events.toast_requested.emit("Gateway %s Isolated!%s" % [target_rid.to_upper(), cost_suffix], false)
+	return {"ok": true, "msg": "Isolated %s Gateway (%.1fs)" % [target_rid.to_upper(), dur]}
+
+
+func filter_specific_gateway(target_rid: String) -> Dictionary:
+	if route_manager == null or target_rid.is_empty():
+		return {"ok": false, "msg": "No gateway selected."}
+	if not GameState.spend_patch_points(2):
+		return {"ok": false, "msg": "Need 2 Patch Points!"}
+	var hits: int = 0
+	for e: EnemyBase in _active_enemies:
+		if is_instance_valid(e) and e.is_alive() and e.route_id == target_rid:
+			e.apply_slow(0.45, 4.0)
+			e.take_damage(10.0, "rate_limiter", false)
+			hits += 1
+	AudioManager.play_sfx("waf_shot")
+	Events.soc_log_emitted.emit("FILTER", "Scoped Ingress Filter scrubbed %d threat(s) on %s Gateway (-2 PP)." % [hits, target_rid.to_upper()], "good")
+	return {"ok": true, "msg": "Scoped Filter on %s (%d hits)" % [target_rid.to_upper(), hits]}
 
 
 func trigger_emergency_action(action_id: String) -> Dictionary:
 	match action_id:
 		"isolate":
-			if route_manager == null:
-				return {"ok": false, "msg": "No route active."}
-			var target_rid: String = "north"
-			var best_cnt: int = -1
-			for rid: String in route_manager.get_all_route_ids():
-				var info: RouteManager.RouteInfo = route_manager.get_route(rid)
-				if info != null and info.is_active and info.active_enemy_count > best_cnt:
-					best_cnt = info.active_enemy_count
-					target_rid = rid
-			route_manager.isolate_route(target_rid, 4.5)
-			for e: EnemyBase in _active_enemies:
-				if is_instance_valid(e) and e.is_alive() and e.route_id == target_rid:
-					e.apply_slow(0.55, 4.5)
-			AudioManager.play_sfx("wave_start")
-			Events.soc_log_emitted.emit("ACTION", "Emergency Isolation throttled %s Gateway!" % target_rid.to_upper(), "good")
-			return {"ok": true, "msg": "Isolated %s Gateway (4.5s)" % target_rid.to_upper()}
+			return isolate_specific_gateway(_pick_target_gateway_id(), false)
 		"traffic_filter":
 			var hits: int = 0
 			for t_node: Node in get_tree().get_nodes_in_group("towers"):
@@ -450,7 +473,7 @@ func trigger_emergency_action(action_id: String) -> Dictionary:
 					if e.reveal_temporary(6.5):
 						found += 1
 					e.take_damage(4.0, "edr_sentinel", false)
-			AudioManager.play_sfx("wave_clear")
+			AudioManager.play_sfx("scan_ping" if AudioManager.has_sfx("scan_ping") else "wave_clear")
 			Events.soc_log_emitted.emit("ACTION", "Security Sweep flagged %d cloaked threat(s) for 6.5s!" % found, "good")
 			return {"ok": true, "msg": "Temp Sweep exposed %d (6.5s)" % found}
 	return {"ok": false, "msg": "Unknown action"}

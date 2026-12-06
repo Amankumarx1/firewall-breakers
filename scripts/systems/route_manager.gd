@@ -22,6 +22,9 @@ class RouteInfo:
 	var badge_offset: Vector2 = Vector2.ZERO
 	var baked_points: PackedVector2Array = PackedVector2Array()
 	var baked_length: float = 0.0
+	var ip_addr: String = ""
+	var services: String = ""
+	var risk_level: String = "LOW"
 	var is_active: bool = false
 	var is_isolated: bool = false
 	var isolated_timer: float = 0.0
@@ -29,17 +32,25 @@ class RouteInfo:
 
 var _routes: Dictionary = {} # route_id -> RouteInfo
 var _route_order: Array[String] = ["north", "east", "south", "west"]
+var _active_segments: Array[Dictionary] = []
+var _selected_route_id: String = ""
 var _arrow_phase: float = 0.0
 var _draw_accum: float = 0.0
 var _badge_nodes: Dictionary = {}
 
 
-func setup_four_routes(parent_map: Node2D, route_defs: Array[Dictionary]) -> Dictionary:
+func _ready() -> void:
+	add_to_group("route_manager_group")
+
+
+func setup_four_routes(parent_map: Node2D, route_defs: Array[Dictionary], segments: Array[Dictionary] = []) -> Dictionary:
 	# Clear old paths/badges if re-initializing
 	for child: Node in get_children():
 		child.queue_free()
 	_routes.clear()
 	_badge_nodes.clear()
+	_selected_route_id = ""
+	_active_segments = segments.duplicate(true) if not segments.is_empty() else NETWORK_SEGMENTS.duplicate(true)
 
 	var all_path_cells: Dictionary = {} # Vector2i -> int (tile_id 8..11)
 	var spawn_gate_cells: Dictionary = {} # Vector2i -> int
@@ -52,6 +63,9 @@ func setup_four_routes(parent_map: Node2D, route_defs: Array[Dictionary]) -> Dic
 		info.gateway_name = str(def["gateway_name"])
 		info.short_label = str(def["short_label"])
 		info.color = def["color"] as Color
+		info.ip_addr = str(def.get("ip_addr", "10.0.%d.1" % (idx + 1)))
+		info.services = str(def.get("services", "TCP/UDP Gateway"))
+		info.risk_level = str(def.get("risk_level", "MODERATE"))
 		info.waypoints = def["waypoints"] as PackedVector2Array
 		info.badge_offset = def.get("badge_offset", Vector2.ZERO) as Vector2
 
@@ -121,7 +135,7 @@ func _create_static_grid_layer() -> void:
 				Color(0.08, 0.55, 0.98, 0.14 if major_y else 0.05),
 				1.0
 			)
-		for seg: Dictionary in NETWORK_SEGMENTS:
+		for seg: Dictionary in _active_segments:
 			var sr: Rect2 = seg["rect"] as Rect2
 			var sc: Color = seg["color"] as Color
 			grid_node.draw_rect(sr, Color(sc.r, sc.g, sc.b, 0.045), true)
@@ -132,7 +146,7 @@ func _create_static_grid_layer() -> void:
 
 
 func _create_segment_labels() -> void:
-	for seg: Dictionary in NETWORK_SEGMENTS:
+	for seg: Dictionary in _active_segments:
 		var sr: Rect2 = seg["rect"] as Rect2
 		var sc: Color = seg["color"] as Color
 		var lbl: Label = Label.new()
@@ -162,7 +176,41 @@ func isolate_route(route_id: String, duration: float) -> void:
 	info.is_isolated = true
 	info.isolated_timer = maxf(info.isolated_timer, duration)
 	_refresh_badge(info)
+	Events.route_status_changed.emit(route_id, info.is_active, info.active_enemy_count)
 	queue_redraw()
+
+
+func set_selected_route(route_id: String) -> void:
+	if _selected_route_id == route_id:
+		return
+	_selected_route_id = route_id
+	for rid: String in _route_order:
+		if _routes.has(rid):
+			_refresh_badge(_routes[rid] as RouteInfo)
+	queue_redraw()
+
+
+func get_selected_route_id() -> String:
+	return _selected_route_id
+
+
+func get_route_at_pos(world_pos: Vector2) -> String:
+	var best_rid: String = ""
+	var best_d2: float = 34.0 * 34.0
+	for rid: String in _route_order:
+		if not _routes.has(rid):
+			continue
+		var info: RouteInfo = _routes[rid] as RouteInfo
+		var d2: float = info.spawn_gate_pos.distance_squared_to(world_pos)
+		if d2 <= best_d2:
+			best_d2 = d2
+			best_rid = rid
+		var b: Dictionary = _badge_nodes.get(rid, {})
+		if not b.is_empty():
+			var pnl: PanelContainer = b["panel"] as PanelContainer
+			if pnl != null and Rect2(pnl.position, pnl.size).has_point(world_pos):
+				return rid
+	return best_rid
 
 
 func _create_gate_badge(info: RouteInfo) -> void:
@@ -226,14 +274,16 @@ func _refresh_badge(info: RouteInfo) -> void:
 	var style: StyleBoxFlat = b["style"] as StyleBoxFlat
 	if info.is_active:
 		var cnt_txt: String = " (%d)" % info.active_enemy_count if info.active_enemy_count > 0 else ""
-		lbl.text = "%s%s" % [info.gateway_name.to_upper(), cnt_txt]
-		lbl.add_theme_color_override("font_color", info.color.lerp(Color.WHITE, 0.35))
-		style.border_color = info.color
-		style.bg_color = Color(0.03, 0.07, 0.15, 0.96)
+		var iso_txt: String = " [ISO]" if info.is_isolated else ""
+		lbl.text = "%s%s%s" % [info.gateway_name.to_upper(), cnt_txt, iso_txt]
+		lbl.add_theme_color_override("font_color", info.color.lerp(Color.WHITE, 0.45))
+		style.border_color = UITokens.NEON_CYAN if _selected_route_id == info.id else info.color
+		style.bg_color = Color(0.05, 0.12, 0.24, 0.96) if _selected_route_id == info.id else Color(0.03, 0.07, 0.15, 0.96)
 	else:
 		lbl.text = "%s · STANDBY" % info.short_label
-		lbl.add_theme_color_override("font_color", UITokens.MUTED_TEXT)
-		style.border_color = Color(info.color.r, info.color.g, info.color.b, 0.40)
+		lbl.add_theme_color_override("font_color", UITokens.BLUE_LIGHT if _selected_route_id == info.id else UITokens.MUTED_TEXT)
+		style.border_color = UITokens.NEON_CYAN if _selected_route_id == info.id else Color(info.color.r, info.color.g, info.color.b, 0.40)
+		style.bg_color = Color(0.05, 0.11, 0.22, 0.94) if _selected_route_id == info.id else Color(0.024, 0.058, 0.125, 0.94)
 
 
 func get_route(route_id: String) -> RouteInfo:
@@ -271,10 +321,10 @@ func _process(delta: float) -> void:
 
 
 func get_segment_at_pos(world_pos: Vector2) -> Dictionary:
-	for seg: Dictionary in NETWORK_SEGMENTS:
+	for seg: Dictionary in _active_segments:
 		if (seg["rect"] as Rect2).has_point(world_pos):
 			return seg
-	return NETWORK_SEGMENTS[0]
+	return _active_segments[0] if not _active_segments.is_empty() else NETWORK_SEGMENTS[0]
 
 
 func _draw() -> void:
@@ -312,6 +362,8 @@ func _draw() -> void:
 			draw_arc(info.spawn_gate_pos, gate_r, 0.0, TAU, 28, info.color.lerp(Color.WHITE, 0.25), 2.5)
 		else:
 			draw_arc(info.spawn_gate_pos, gate_r - 2.0, 0.0, TAU, 24, Color(info.color.r, info.color.g, info.color.b, 0.35), 1.5)
+		if _selected_route_id == info.id:
+			draw_arc(info.spawn_gate_pos, gate_r + 8.0, 0.0, TAU, 32, UITokens.NEON_CYAN, 2.0)
 
 		# Animated glowing directional chevrons along active routes
 		if info.is_active:

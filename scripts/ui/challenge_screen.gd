@@ -16,6 +16,7 @@ const MISSION_CARD_SCENE: PackedScene = preload("res://scenes/ui/components/miss
 
 var _selected: Dictionary = {}
 var _cards: Dictionary = {}
+var _seed_input: LineEdit = null
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ready() -> void:
 	launch_btn.pressed.connect(_on_launch_pressed)
 	UITokens.apply_blue_button(back_btn, false)
 	UITokens.apply_blue_button(launch_btn, true)
+	_setup_seed_controls()
 	_populate()
 	_apply_responsive_layout()
 	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_responsive_layout):
@@ -110,6 +112,9 @@ func _select_challenge(cid: String) -> void:
 	]
 	rules_lbl.text = "\n".join(rules)
 
+	if _seed_input != null:
+		_seed_input.text = str(int(_selected.get("seed", 1)))
+
 	var rec: Dictionary = ProgressManager.challenge_records.get(cid, {})
 	if rec.is_empty():
 		record_lbl.text = "LOCAL PERSONAL RECORD: Not attempted yet."
@@ -131,12 +136,61 @@ func _on_launch_pressed() -> void:
 	GameState.challenge_upgrades_disabled = not bool(_selected.get("allow_upgrades", true))
 	GameState.challenge_perfect_network = bool(_selected.get("perfect_required", false))
 	GameState.challenge_endless = bool(_selected.get("endless", false))
-	GameState.challenge_seed = int(_selected.get("seed", 1))
+	var custom_seed: int = int(_selected.get("seed", 1))
+	if _seed_input != null and _seed_input.text.strip_edges().is_valid_int():
+		custom_seed = maxi(1, int(_seed_input.text.strip_edges()))
+	GameState.challenge_seed = custom_seed
 	GameState.selected_level_id = str(_selected.get("map_id", "server_room"))
 	GameState.selected_level_path = str(_selected.get("level_path", "res://data/waves/level_01.tres"))
 	ProgressManager.active_campaign_chapter = 0
 	ProgressManager.last_run_from_campaign = false
 	UIManager.change_scene("res://scenes/levels/level_01.tscn")
+
+
+func _setup_seed_controls() -> void:
+	if launch_btn == null or launch_btn.get_parent() == null:
+		return
+	var right_v: Node = launch_btn.get_parent()
+	var seed_row: HBoxContainer = HBoxContainer.new()
+	seed_row.add_theme_constant_override("separation", 6)
+	right_v.add_child(seed_row)
+	right_v.move_child(seed_row, launch_btn.get_index())
+
+	var s_lbl: Label = Label.new()
+	s_lbl.text = "RUN SEED:"
+	s_lbl.add_theme_font_size_override("font_size", 10)
+	s_lbl.add_theme_color_override("font_color", UITokens.BLUE_TEXT_SEC)
+	seed_row.add_child(s_lbl)
+
+	_seed_input = LineEdit.new()
+	_seed_input.custom_minimum_size = Vector2(110, 30)
+	_seed_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seed_input.placeholder_text = "Seed #"
+	seed_row.add_child(_seed_input)
+
+	var daily_btn: Button = Button.new()
+	daily_btn.text = "TODAY SEED"
+	daily_btn.custom_minimum_size = Vector2(98, 30)
+	daily_btn.add_theme_font_size_override("font_size", 9)
+	daily_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click")
+		var d: Dictionary = Time.get_date_dict_from_system()
+		var daily: int = int(d.get("year", 2026)) * 10000 + int(d.get("month", 1)) * 100 + int(d.get("day", 1))
+		_seed_input.text = str(daily)
+	)
+	seed_row.add_child(daily_btn)
+	UITokens.apply_blue_button(daily_btn, false)
+
+	var rand_btn: Button = Button.new()
+	rand_btn.text = "RANDOM"
+	rand_btn.custom_minimum_size = Vector2(80, 30)
+	rand_btn.add_theme_font_size_override("font_size", 9)
+	rand_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click")
+		_seed_input.text = str(randi_range(10000, 99999))
+	)
+	seed_row.add_child(rand_btn)
+	UITokens.apply_blue_button(rand_btn, false)
 
 
 func _on_back_pressed() -> void:

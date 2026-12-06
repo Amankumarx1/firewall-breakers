@@ -38,6 +38,7 @@ func _preload_audio() -> void:
 		"tower_placed", "tower_sold", "upgrade", "packet_shot", "waf_shot",
 		"enemy_hit", "enemy_death", "enemy_reaches_server", "wave_start",
 		"wave_clear", "boss_warning", "ui_click", "error", "win_jingle", "lose_jingle",
+		"isolate_gate", "scan_ping", "quiz_correct",
 	]
 	for n: String in sfx_names:
 		var path: String = "res://assets/audio/sfx/%s.wav" % n
@@ -45,9 +46,16 @@ func _preload_audio() -> void:
 			_sfx_streams[n] = load(path)
 
 	for m: String in ["build_loop", "wave_loop"]:
-		var path: String = "res://assets/audio/music/%s.wav" % m
-		if ResourceLoader.exists(path):
-			_music_streams[m] = load(path)
+		var ogg_path: String = "res://assets/audio/music/%s.ogg" % m
+		var wav_path: String = "res://assets/audio/music/%s.wav" % m
+		if ResourceLoader.exists(ogg_path):
+			_music_streams[m] = load(ogg_path)
+		elif ResourceLoader.exists(wav_path):
+			_music_streams[m] = load(wav_path)
+
+
+func has_sfx(sfx_name: String) -> bool:
+	return _sfx_streams.has(sfx_name)
 
 
 func _connect_events() -> void:
@@ -137,6 +145,8 @@ func _start_track(track_name: String) -> void:
 		return
 	if stream is AudioStreamWAV:
 		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	elif stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
 	_music_player.stream = stream
 	apply_volumes(_music_linear, _sfx_linear, _master_linear)
 	_music_player.play()

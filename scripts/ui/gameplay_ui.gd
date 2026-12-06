@@ -85,6 +85,7 @@ var _learn_timer: float = 0.0
 
 var _selected_tower: TowerBase = null
 var _selected_enemy: EnemyBase = null
+var _selected_gateway_id: String = ""
 var _pending_td: TowerData = null
 var _sandbox_routes: Array[String] = ["north", "east", "south", "west"]
 var _sandbox_route_idx: int = 0
@@ -96,6 +97,27 @@ var _pending_room_action: String = ""
 var _confirm_paused_lock: bool = false
 var _insp_refresh_accum: float = 0.0
 var _integrity_fill_style: StyleBoxFlat = null
+var _towers_built_count: int = 0
+var _distinct_towers_built: Dictionary = {}
+
+# Widescreen desktop tactical rails (inspired by Mission Objectives / Threat Forecast / Target Intel / Mission Log)
+var _left_rail: VBoxContainer = null
+var _right_rail: VBoxContainer = null
+var _obj_checks: Array[Label] = []
+var _fc_card_icon: TextureRect = null
+var _fc_card_title: Label = null
+var _fc_card_desc: Label = null
+var _intel_icon: TextureRect = null
+var _intel_title: Label = null
+var _intel_sub: Label = null
+var _intel_services: Label = null
+var _intel_risk_lbl: Label = null
+var _intel_risk_bars: Array[ColorRect] = []
+var _intel_gw_btns: Dictionary = {}
+var _intel_action_1: Button = null
+var _intel_action_2: Button = null
+var _mission_log_vbox: VBoxContainer = null
+var _mission_log_entries: Array[Dictionary] = []
 var _em_cooldowns: Dictionary = {
 	"isolate": 0.0,
 	"traffic_filter": 0.0,
@@ -130,8 +152,11 @@ func _ready() -> void:
 	_setup_sandbox_bar()
 	_setup_emergency_bar()
 	_setup_learning_overlay()
+	_setup_command_rails()
 	_apply_blue_team_theme()
 	_refresh_inspector()
+	_refresh_objectives()
+	_refresh_target_intel()
 	var glm: Node = get_node_or_null("/root/GameplayLearningManager")
 	if glm != null:
 		glm.call("reset_session_tracking")
@@ -148,6 +173,8 @@ func _ready() -> void:
 		rmgr.connect("layout_changed", _on_responsive_layout_changed)
 		_apply_responsive_profile(int(rmgr.get("current_profile")), rmgr.get("safe_margins") as Dictionary)
 	call_deferred("_refresh_next_wave_preview")
+	call_deferred("_refresh_target_intel")
+	call_deferred("_refresh_forecast_rail")
 
 
 func _setup_emergency_bar() -> void:
@@ -269,6 +296,10 @@ func _connect_signals() -> void:
 	Events.tower_deselected.connect(_on_tower_deselected)
 	Events.enemy_selected.connect(_on_enemy_selected)
 	Events.enemy_deselected.connect(_on_enemy_deselected)
+	Events.gateway_selected.connect(_on_gateway_selected)
+	Events.gateway_deselected.connect(_on_gateway_deselected)
+	Events.tower_placed.connect(_on_tower_placed_hud)
+	Events.route_status_changed.connect(_on_route_status_changed_hud)
 	Events.tower_upgraded.connect(_on_tower_upgraded)
 	Events.boss_spawned.connect(_on_boss_spawned)
 
@@ -640,10 +671,12 @@ func _refresh_next_wave_preview() -> void:
 		next_wave_panel.visible = false
 		return
 	var txt: String = str(spawner.call("get_next_wave_preview"))
-	next_wave_panel.visible = not txt.is_empty() and not GameState.wave_active
+	if next_wave_panel != null:
+		next_wave_panel.visible = not txt.is_empty() and not GameState.wave_active and not _is_command_rails_visible()
 	next_wave_label.text = txt
 	if forecast_btn != null:
-		forecast_btn.visible = not GameState.wave_active and not GameState.level_finished
+		forecast_btn.visible = not GameState.wave_active and not GameState.level_finished and not _is_command_rails_visible()
+	_refresh_forecast_rail()
 
 
 func _open_room_confirm(action_id: String, msg: String) -> void:
@@ -700,12 +733,15 @@ func _update_integrity(val: int, max_val: int) -> void:
 		_integrity_fill_style = StyleBoxFlat.new()
 		integrity_bar.add_theme_stylebox_override("fill", _integrity_fill_style)
 	_integrity_fill_style.bg_color = fill_col
+	_refresh_objectives()
+	_refresh_target_intel()
 
 
 func _update_patch_points(pts: int, _delta: int) -> void:
 	if patch_val_label != null:
 		patch_val_label.text = "%02d" % pts
 	_refresh_inspector()
+	_refresh_target_intel()
 
 
 func _update_wave(cur: int, total: int) -> void:
@@ -722,9 +758,14 @@ func _on_wave_started(wave_num: int, total: int) -> void:
 	wave_banner_label.text = "WAVE %02d / %02d" % [wave_num, total]
 	wave_banner.visible = true
 	_banner_timer = 1.6
+	_append_mission_log("WAVE", "Wave %02d/%02d incoming!" % [wave_num, total], "warn")
+	_refresh_objectives()
+	_refresh_forecast_rail()
 
 
 func _on_wave_cleared(_wave_num: int, _bonus: int) -> void:
+	_append_mission_log("CLEAR", "Wave %02d repelled (+$%d, +2 PP)" % [_wave_num, _bonus], "good")
+	_refresh_objectives()
 	if GameState.current_wave < GameState.total_waves and not GameState.level_finished:
 		start_wave_btn.visible = true
 		_refresh_next_wave_preview()
@@ -751,7 +792,11 @@ func _show_toast(message: String, is_warning: bool) -> void:
 
 
 func _on_soc_log(tag: String, message: String, severity: String) -> void:
+	_append_mission_log(tag, message, severity)
 	if soc_panel == null or soc_label == null:
+		return
+	if _is_command_rails_visible():
+		soc_panel.visible = false
 		return
 	if _soc_cooldown > 0.0 and severity != "alert":
 		return
@@ -842,6 +887,14 @@ func _exit_tree() -> void:
 		Events.enemy_selected.disconnect(_on_enemy_selected)
 	if Events.enemy_deselected.is_connected(_on_enemy_deselected):
 		Events.enemy_deselected.disconnect(_on_enemy_deselected)
+	if Events.gateway_selected.is_connected(_on_gateway_selected):
+		Events.gateway_selected.disconnect(_on_gateway_selected)
+	if Events.gateway_deselected.is_connected(_on_gateway_deselected):
+		Events.gateway_deselected.disconnect(_on_gateway_deselected)
+	if Events.tower_placed.is_connected(_on_tower_placed_hud):
+		Events.tower_placed.disconnect(_on_tower_placed_hud)
+	if Events.route_status_changed.is_connected(_on_route_status_changed_hud):
+		Events.route_status_changed.disconnect(_on_route_status_changed_hud)
 	if Events.tower_upgraded.is_connected(_on_tower_upgraded):
 		Events.tower_upgraded.disconnect(_on_tower_upgraded)
 	if Events.boss_spawned.is_connected(_on_boss_spawned):
@@ -912,13 +965,26 @@ func _apply_responsive_profile(prof: int, safe: Dictionary) -> void:
 	if drawer_buttons_col != null:
 		drawer_buttons_col.visible = compact
 
+	var rmgr_cur: Node = get_node_or_null("/root/ResponsiveManager")
+	var vp_cur: Vector2 = rmgr_cur.get("logical_size") as Vector2 if rmgr_cur != null else get_viewport_rect().size
+	var show_rails: bool = (prof <= 1) and vp_cur.x >= 1000.0
+	if _left_rail != null:
+		_left_rail.visible = show_rails
+		_left_rail.position = Vector2(8.0 + float(sl), (62.0 if not GameState.sandbox_mode else 60.0) + float(st))
+		_left_rail.size = Vector2(184.0, maxf(240.0, vp_cur.y - _left_rail.position.y - (dock_h_cur(prof) + float(sb) + 8.0)))
+	if _right_rail != null:
+		_right_rail.visible = show_rails
+		_right_rail.position = Vector2(vp_cur.x - float(sr) - 210.0, (62.0 if not GameState.sandbox_mode else 60.0) + float(st))
+		_right_rail.size = Vector2(202.0, maxf(240.0, vp_cur.y - _right_rail.position.y - (dock_h_cur(prof) + float(sb) + (48.0 if not GameState.sandbox_mode else 8.0))))
+
 	if start_wave_btn != null:
 		var dock_off: float = 78.0 if is_mob else (96.0 if is_tab else 120.0)
 		start_wave_btn.offset_bottom = -(dock_off + 8.0 + float(sb))
 		start_wave_btn.offset_top = start_wave_btn.offset_bottom - (38.0 if compact else 36.0)
-		start_wave_btn.offset_right = -(12.0 + float(sr))
-		start_wave_btn.offset_left = start_wave_btn.offset_right - (168.0 if is_mob else 192.0)
+		start_wave_btn.offset_right = -(8.0 + float(sr)) if show_rails else -(12.0 + float(sr))
+		start_wave_btn.offset_left = start_wave_btn.offset_right - (202.0 if show_rails else (168.0 if is_mob else 192.0))
 	if forecast_btn != null and start_wave_btn != null:
+		forecast_btn.visible = (not GameState.wave_active) and (not GameState.level_finished) and (not show_rails) and (not GameState.sandbox_mode)
 		forecast_btn.offset_bottom = start_wave_btn.offset_bottom
 		forecast_btn.offset_top = start_wave_btn.offset_top
 		forecast_btn.offset_right = start_wave_btn.offset_left - 8.0
@@ -930,14 +996,23 @@ func _apply_responsive_profile(prof: int, safe: Dictionary) -> void:
 		emergency_bar.offset_top = (48.0 if is_mob else 58.0) + float(st)
 		emergency_bar.offset_bottom = emergency_bar.offset_top + (34.0 if compact else 28.0)
 	if _learn_toggle_btn != null:
-		_learn_toggle_btn.position = Vector2(12.0 + float(sl), (86.0 if is_mob else 92.0) + float(st))
+		_learn_toggle_btn.position = Vector2((200.0 if show_rails else 12.0) + float(sl), (86.0 if is_mob else 92.0) + float(st))
 	if _learn_panel != null:
-		_learn_panel.position = Vector2(12.0 + float(sl), (114.0 if is_mob else 120.0) + float(st))
+		_learn_panel.position = Vector2((200.0 if show_rails else 12.0) + float(sl), (114.0 if is_mob else 120.0) + float(st))
 		var panel_w: float = 260.0 if is_mob else (300.0 if is_tab else 330.0)
 		_learn_panel.custom_minimum_size.x = panel_w
 		_learn_panel.size.x = panel_w
 
 	_refresh_compact_drawers()
+	_refresh_next_wave_preview()
+
+
+static func dock_h_cur(prof: int) -> float:
+	if prof == 3:
+		return 78.0
+	elif prof == 2:
+		return 96.0
+	return 120.0
 
 
 func _refresh_compact_drawers() -> void:
@@ -956,6 +1031,7 @@ func _refresh_compact_drawers() -> void:
 
 func _on_budget_changed(_b: int, _d: int) -> void:
 	_refresh_inspector()
+	_refresh_target_intel()
 
 
 func _on_build_mode_entered(td: Resource) -> void:
@@ -973,10 +1049,12 @@ func _on_build_mode_exited() -> void:
 func _on_tower_selected(t: Node2D) -> void:
 	_pending_td = null
 	_selected_enemy = null
+	_selected_gateway_id = ""
 	_selected_tower = t as TowerBase
 	_mobile_inspector_open = true
 	_refresh_compact_drawers()
 	_refresh_inspector()
+	_refresh_target_intel()
 
 
 func _on_tower_deselected() -> void:
@@ -984,26 +1062,447 @@ func _on_tower_deselected() -> void:
 	_mobile_inspector_open = false
 	_refresh_compact_drawers()
 	_refresh_inspector()
+	_refresh_target_intel()
 
 
 func _on_enemy_selected(e: Node2D) -> void:
 	_pending_td = null
 	_selected_tower = null
+	_selected_gateway_id = ""
 	_selected_enemy = e as EnemyBase
 	_mobile_inspector_open = true
 	_refresh_compact_drawers()
 	_refresh_inspector()
+	_refresh_target_intel()
 
 
 func _on_enemy_deselected() -> void:
 	_selected_enemy = null
 	_refresh_inspector()
+	_refresh_target_intel()
+
+
+func _on_gateway_selected(route_id: String) -> void:
+	_pending_td = null
+	_selected_tower = null
+	_selected_enemy = null
+	_selected_gateway_id = route_id
+	_refresh_target_intel()
+
+
+func _on_gateway_deselected() -> void:
+	_selected_gateway_id = ""
+	_refresh_target_intel()
+
+
+func _on_tower_placed_hud(_t: Node2D, td: Resource, _g: Vector2i) -> void:
+	_towers_built_count += 1
+	if td is TowerData:
+		_distinct_towers_built[(td as TowerData).id] = true
+	_refresh_objectives()
+
+
+func _on_route_status_changed_hud(_rid: String, _act: bool, _cnt: int) -> void:
+	_refresh_target_intel()
 
 
 func _on_tower_upgraded(t: Node2D, _l: int, _c: int) -> void:
 	if t == _selected_tower:
 		_refresh_inspector()
+	_refresh_target_intel()
 
 
 func _on_boss_spawned(bname: String) -> void:
 	_show_toast("WARNING: %s Incoming!" % bname, true)
+	_append_mission_log("BOSS", "%s breached outer perimeter!" % bname, "alert")
+
+
+func _is_command_rails_visible() -> bool:
+	return _left_rail != null and _left_rail.visible
+
+
+func _setup_command_rails() -> void:
+	_left_rail = VBoxContainer.new()
+	_left_rail.name = "LeftCommandRail"
+	_left_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_left_rail.add_theme_constant_override("separation", 8)
+	add_child(_left_rail)
+
+	# 1. MISSION OBJECTIVES CARD
+	var obj_panel: PanelContainer = PanelContainer.new()
+	obj_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#061326EE"), UITokens.THREAT_RED, 2, 6, 8.0, 8.0))
+	_left_rail.add_child(obj_panel)
+	var obj_v: VBoxContainer = VBoxContainer.new()
+	obj_v.add_theme_constant_override("separation", 5)
+	obj_panel.add_child(obj_v)
+
+	var obj_hdr: Label = Label.new()
+	obj_hdr.text = "MISSION OBJECTIVES"
+	obj_hdr.add_theme_font_size_override("font_size", 10)
+	obj_hdr.add_theme_color_override("font_color", UITokens.RED_LIGHT)
+	obj_v.add_child(obj_hdr)
+
+	_obj_checks.clear()
+	for _i: int in range(3):
+		var c_lbl: Label = Label.new()
+		c_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c_lbl.add_theme_font_size_override("font_size", 9)
+		c_lbl.add_theme_color_override("font_color", UITokens.BLUE_TEXT)
+		obj_v.add_child(c_lbl)
+		_obj_checks.append(c_lbl)
+
+	# 2. THREAT FORECAST CARD
+	var fc_panel: PanelContainer = PanelContainer.new()
+	fc_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#120D1CEB"), UITokens.WARNING_ORANGE, 2, 6, 8.0, 8.0))
+	_left_rail.add_child(fc_panel)
+	var fc_v: VBoxContainer = VBoxContainer.new()
+	fc_v.add_theme_constant_override("separation", 5)
+	fc_panel.add_child(fc_v)
+
+	var fc_hdr: Label = Label.new()
+	fc_hdr.text = "! THREAT FORECAST"
+	fc_hdr.add_theme_font_size_override("font_size", 10)
+	fc_hdr.add_theme_color_override("font_color", UITokens.WARNING_ORANGE)
+	fc_v.add_child(fc_hdr)
+
+	var fc_row: HBoxContainer = HBoxContainer.new()
+	fc_row.add_theme_constant_override("separation", 6)
+	fc_v.add_child(fc_row)
+
+	_fc_card_icon = TextureRect.new()
+	_fc_card_icon.custom_minimum_size = Vector2(36, 36)
+	_fc_card_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fc_card_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fc_row.add_child(_fc_card_icon)
+
+	var fc_txt_col: VBoxContainer = VBoxContainer.new()
+	fc_txt_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fc_txt_col.add_theme_constant_override("separation", 2)
+	fc_row.add_child(fc_txt_col)
+
+	_fc_card_title = Label.new()
+	_fc_card_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_fc_card_title.add_theme_font_size_override("font_size", 9)
+	_fc_card_title.add_theme_color_override("font_color", Color.WHITE)
+	fc_txt_col.add_child(_fc_card_title)
+
+	_fc_card_desc = Label.new()
+	_fc_card_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_fc_card_desc.add_theme_font_size_override("font_size", 8)
+	_fc_card_desc.add_theme_color_override("font_color", UITokens.BLUE_TEXT_SEC)
+	fc_txt_col.add_child(_fc_card_desc)
+
+	var fc_open_btn: Button = Button.new()
+	fc_open_btn.text = "FULL INTEL"
+	fc_open_btn.custom_minimum_size = Vector2(0, 24)
+	fc_open_btn.add_theme_font_size_override("font_size", 8)
+	fc_open_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click")
+		var spw: Node = get_tree().get_first_node_in_group("wave_spawner_group")
+		if spw != null and spw.has_method("request_forecast_for_next_wave"):
+			spw.call("request_forecast_for_next_wave")
+	)
+	fc_v.add_child(fc_open_btn)
+	UITokens.apply_blue_button(fc_open_btn, false)
+
+	# RIGHT COMMAND RAIL
+	_right_rail = VBoxContainer.new()
+	_right_rail.name = "RightCommandRail"
+	_right_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_right_rail.add_theme_constant_override("separation", 8)
+	add_child(_right_rail)
+
+	# 3. TARGET INTELLIGENCE CARD
+	var intel_panel: PanelContainer = PanelContainer.new()
+	intel_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#061428EE"), UITokens.NEON_CYAN, 2, 6, 8.0, 8.0))
+	_right_rail.add_child(intel_panel)
+	var intel_v: VBoxContainer = VBoxContainer.new()
+	intel_v.add_theme_constant_override("separation", 5)
+	intel_panel.add_child(intel_v)
+
+	var intel_hdr: Label = Label.new()
+	intel_hdr.text = "TARGET INTELLIGENCE"
+	intel_hdr.add_theme_font_size_override("font_size", 10)
+	intel_hdr.add_theme_color_override("font_color", UITokens.BLUE_LIGHT)
+	intel_v.add_child(intel_hdr)
+
+	var gw_row: HBoxContainer = HBoxContainer.new()
+	gw_row.add_theme_constant_override("separation", 4)
+	intel_v.add_child(gw_row)
+	for gpair: Array in [["north", "N"], ["east", "E"], ["south", "S"], ["west", "W"]]:
+		var gid: String = str(gpair[0])
+		var gb: Button = Button.new()
+		gb.text = str(gpair[1])
+		gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gb.custom_minimum_size = Vector2(0, 22)
+		gb.add_theme_font_size_override("font_size", 8)
+		gb.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click")
+			_selected_gateway_id = gid
+			var rm: RouteManager = get_tree().get_first_node_in_group("route_manager_group") as RouteManager
+			if rm != null:
+				rm.set_selected_route(gid)
+			Events.gateway_selected.emit(gid)
+		)
+		gw_row.add_child(gb)
+		UITokens.apply_blue_button(gb, false)
+		_intel_gw_btns[gid] = gb
+
+	var id_row: HBoxContainer = HBoxContainer.new()
+	id_row.add_theme_constant_override("separation", 6)
+	intel_v.add_child(id_row)
+
+	_intel_icon = TextureRect.new()
+	_intel_icon.custom_minimum_size = Vector2(36, 36)
+	_intel_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_intel_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	id_row.add_child(_intel_icon)
+
+	var id_txt_col: VBoxContainer = VBoxContainer.new()
+	id_txt_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	id_txt_col.add_theme_constant_override("separation", 1)
+	id_row.add_child(id_txt_col)
+
+	_intel_title = Label.new()
+	_intel_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_intel_title.add_theme_font_size_override("font_size", 10)
+	_intel_title.add_theme_color_override("font_color", Color.WHITE)
+	id_txt_col.add_child(_intel_title)
+
+	_intel_sub = Label.new()
+	_intel_sub.add_theme_font_size_override("font_size", 8)
+	_intel_sub.add_theme_color_override("font_color", UITokens.NEON_CYAN)
+	id_txt_col.add_child(_intel_sub)
+
+	_intel_services = Label.new()
+	_intel_services.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_intel_services.add_theme_font_size_override("font_size", 8)
+	_intel_services.add_theme_color_override("font_color", UITokens.BLUE_TEXT_SEC)
+	intel_v.add_child(_intel_services)
+
+	var risk_row: HBoxContainer = HBoxContainer.new()
+	risk_row.add_theme_constant_override("separation", 3)
+	intel_v.add_child(risk_row)
+	_intel_risk_lbl = Label.new()
+	_intel_risk_lbl.text = "RISK: LOW"
+	_intel_risk_lbl.add_theme_font_size_override("font_size", 8)
+	_intel_risk_lbl.add_theme_color_override("font_color", UITokens.WARNING_ORANGE)
+	risk_row.add_child(_intel_risk_lbl)
+	_intel_risk_bars.clear()
+	for _r: int in range(4):
+		var bar_seg: ColorRect = ColorRect.new()
+		bar_seg.custom_minimum_size = Vector2(18, 7)
+		bar_seg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar_seg.color = Color(0.12, 0.22, 0.36, 0.8)
+		risk_row.add_child(bar_seg)
+		_intel_risk_bars.append(bar_seg)
+
+	var act_row: HBoxContainer = HBoxContainer.new()
+	act_row.add_theme_constant_override("separation", 4)
+	intel_v.add_child(act_row)
+	_intel_action_1 = Button.new()
+	_intel_action_1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_intel_action_1.custom_minimum_size = Vector2(0, 24)
+	_intel_action_1.add_theme_font_size_override("font_size", 8)
+	_intel_action_1.pressed.connect(_on_intel_action_1)
+	act_row.add_child(_intel_action_1)
+	UITokens.apply_blue_button(_intel_action_1, true)
+
+	_intel_action_2 = Button.new()
+	_intel_action_2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_intel_action_2.custom_minimum_size = Vector2(0, 24)
+	_intel_action_2.add_theme_font_size_override("font_size", 8)
+	_intel_action_2.pressed.connect(_on_intel_action_2)
+	act_row.add_child(_intel_action_2)
+	UITokens.apply_blue_button(_intel_action_2, false)
+
+	# 4. MISSION LOG CARD
+	var log_panel: PanelContainer = PanelContainer.new()
+	log_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	log_panel.add_theme_stylebox_override("panel", UITokens.make_panel_box(Color("#051020EB"), Color("#1E4B7A"), 2, 6, 8.0, 8.0))
+	_right_rail.add_child(log_panel)
+	var log_outer: VBoxContainer = VBoxContainer.new()
+	log_outer.add_theme_constant_override("separation", 4)
+	log_panel.add_child(log_outer)
+
+	var log_hdr: Label = Label.new()
+	log_hdr.text = "MISSION LOG"
+	log_hdr.add_theme_font_size_override("font_size", 10)
+	log_hdr.add_theme_color_override("font_color", UITokens.BLUE_LIGHT)
+	log_outer.add_child(log_hdr)
+
+	_mission_log_vbox = VBoxContainer.new()
+	_mission_log_vbox.add_theme_constant_override("separation", 3)
+	log_outer.add_child(_mission_log_vbox)
+
+	_append_mission_log("INIT", "Network map initialized", "good")
+	_append_mission_log("INTEL", "Click N/E/S/W gateways to inspect", "info")
+
+
+func _append_mission_log(tag: String, msg: String, severity: String) -> void:
+	_mission_log_entries.append({"tag": tag, "msg": msg, "sev": severity})
+	while _mission_log_entries.size() > 5:
+		_mission_log_entries.remove_at(0)
+	if _mission_log_vbox == null:
+		return
+	for c: Node in _mission_log_vbox.get_children():
+		c.queue_free()
+	for entry: Dictionary in _mission_log_entries:
+		var lbl: Label = Label.new()
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.add_theme_font_size_override("font_size", 8)
+		var sev: String = str(entry.get("sev", "info"))
+		var col: Color = UITokens.BLUE_TEXT_SEC
+		var dot: String = "•"
+		if sev == "good":
+			col = UITokens.SUCCESS_GREEN
+		elif sev == "warn":
+			col = UITokens.WARNING_ORANGE
+		elif sev == "alert":
+			col = UITokens.RED_LIGHT
+		lbl.add_theme_color_override("font_color", col)
+		lbl.text = "%s [%s] %s" % [dot, str(entry["tag"]), str(entry["msg"])]
+		_mission_log_vbox.add_child(lbl)
+
+
+func _refresh_objectives() -> void:
+	if _obj_checks.size() < 3:
+		return
+	var o1: bool = _towers_built_count >= 2
+	var o2: bool = _distinct_towers_built.size() >= 2
+	var o3: bool = GameState.integrity >= 75
+	var lines: Array[Array] = [
+		[o1, "Deploy 2+ controls (%d/2)" % mini(_towers_built_count, 2)],
+		[o2, "Layer 2+ control types (%d/2)" % mini(_distinct_towers_built.size(), 2)],
+		[o3, "Integrity >= 75%% (%d%%)" % GameState.integrity],
+	]
+	for i: int in range(3):
+		var done: bool = bool(lines[i][0])
+		var lbl: Label = _obj_checks[i]
+		lbl.text = "%s %s" % ["[OK]" if done else "[  ]", str(lines[i][1])]
+		lbl.add_theme_color_override("font_color", UITokens.SUCCESS_GREEN if done else UITokens.BLUE_TEXT_SEC)
+
+
+func _refresh_forecast_rail() -> void:
+	if _fc_card_title == null:
+		return
+	var spw: Node = get_tree().get_first_node_in_group("wave_spawner_group")
+	if spw == null or GameState.sandbox_mode:
+		_fc_card_title.text = "CYBER LAB SANDBOX"
+		_fc_card_desc.text = "Spawn any threat freely to test counters."
+		_fc_card_icon.texture = load("res://assets/ui/shield_emblem.png") as Texture2D
+		return
+	var wd: Node = spw.get("wave_director") as Node
+	var next_w: int = GameState.current_wave + 1
+	if wd == null or next_w > GameState.total_waves:
+		_fc_card_title.text = "FINAL WAVE ENGAGED"
+		_fc_card_desc.text = "All hostile waves queued."
+		return
+	var fc: Dictionary = wd.call("get_forecast_for_wave", next_w) as Dictionary
+	var eids: Array = fc.get("enemy_ids", []) as Array
+	var routes: Array = fc.get("routes", []) as Array
+	var lead_ed: EnemyData = GameState.get_enemy_data(str(eids[0])) if not eids.is_empty() else null
+	if lead_ed != null:
+		_fc_card_icon.texture = lead_ed.icon_texture
+		_fc_card_title.text = "W%02d: %s" % [next_w, lead_ed.display_name]
+		var extra: String = " (+%d more)" % (eids.size() - 1) if eids.size() > 1 else ""
+		var r_list: Array[String] = []
+		for r: Variant in routes:
+			r_list.append(str(r).to_upper())
+		_fc_card_desc.text = "Routes: %s%s" % [", ".join(r_list), extra]
+
+
+func _refresh_target_intel() -> void:
+	if _intel_title == null:
+		return
+	var rm: RouteManager = get_tree().get_first_node_in_group("route_manager_group") as RouteManager
+	var risk_rank: int = 1
+	if _selected_tower != null and is_instance_valid(_selected_tower) and _selected_tower.data != null:
+		var td: TowerData = _selected_tower.data
+		_intel_icon.texture = td.icon_texture
+		_intel_title.text = td.display_name
+		_intel_sub.text = "LV %d/3 · %s" % [_selected_tower.level, td.role]
+		_intel_services.text = "DMG %.0f | RNG %.1f | TGT %s" % [_selected_tower.get_effective_damage(), _selected_tower.get_effective_range_tiles(), _selected_tower.get_targeting_label()]
+		risk_rank = 1
+		_intel_risk_lbl.text = "STATUS: %s" % ("DISABLED" if _selected_tower.is_disabled else ("SATURATED" if _selected_tower.is_saturated else "ONLINE"))
+		_intel_action_1.text = "UPG $%d" % _selected_tower.get_upgrade_cost() if _selected_tower.can_upgrade() else "MAX LV"
+		_intel_action_1.disabled = not (_selected_tower.can_upgrade() and GameState.can_afford(_selected_tower.get_upgrade_cost()))
+		_intel_action_2.text = "TARGET"
+		_intel_action_2.disabled = (td.aoe_radius > 0.0 or td.restores_disabled or td.strips_armor)
+	elif _selected_enemy != null and is_instance_valid(_selected_enemy) and _selected_enemy.is_alive() and _selected_enemy.data != null:
+		var ed: EnemyData = _selected_enemy.data
+		_intel_icon.texture = ed.icon_texture
+		_intel_title.text = ed.display_name
+		_intel_sub.text = "%s GW · HP %.0f/%.0f" % [_selected_enemy.route_id.to_upper(), _selected_enemy.current_hp, _selected_enemy.max_hp]
+		_intel_services.text = "STOPPED BY: %s" % (ed.stopped_by_summary if not ed.stopped_by_summary.is_empty() else "Layered Defense")
+		risk_rank = 4 if ed.is_boss else (3 if ed.integrity_damage >= 10 else 2)
+		_intel_risk_lbl.text = "RISK: %s" % ("CRITICAL" if risk_rank == 4 else ("HIGH" if risk_rank == 3 else "MEDIUM"))
+		_intel_action_1.text = "ISOLATE GW"
+		_intel_action_1.disabled = not GameState.can_afford_patch(4)
+		_intel_action_2.text = "PATCH -3P"
+		_intel_action_2.disabled = not GameState.can_afford_patch(3)
+	else:
+		var rid: String = _selected_gateway_id if not _selected_gateway_id.is_empty() else "east"
+		var rinfo: RouteManager.RouteInfo = rm.get_route(rid) if rm != null else null
+		if rinfo != null:
+			_intel_icon.texture = load("res://assets/ui/server_rack.png") as Texture2D
+			_intel_title.text = rinfo.gateway_name.split("—")[0].strip_edges() + " GW"
+			_intel_sub.text = "IP: %s" % rinfo.ip_addr
+			_intel_services.text = "Services: %s\nActive Threats: %d%s" % [rinfo.services, rinfo.active_enemy_count, " (ISOLATED)" if rinfo.is_isolated else ""]
+			var rl: String = rinfo.risk_level
+			risk_rank = 4 if rl == "CRITICAL" else (3 if rl == "HIGH" else (2 if rl == "MEDIUM" else 1))
+			_intel_risk_lbl.text = "RISK: %s" % rl
+			_intel_action_1.text = "ISOLATE (-4P)"
+			_intel_action_1.disabled = not GameState.can_afford_patch(4)
+			_intel_action_2.text = "FILTER (-2P)"
+			_intel_action_2.disabled = not GameState.can_afford_patch(2)
+		else:
+			_intel_icon.texture = load("res://assets/ui/shield_emblem.png") as Texture2D
+			_intel_title.text = "SERVER CORE"
+			_intel_sub.text = "INTEGRITY %d%%" % GameState.integrity
+			_intel_services.text = "Click a Gateway, Tower, or Enemy to inspect telemetry."
+			_intel_risk_lbl.text = "RISK: LOW"
+			_intel_action_1.text = "ISOLATE (-4P)"
+			_intel_action_1.disabled = not GameState.can_afford_patch(4)
+			_intel_action_2.text = "PATCH (-3P)"
+			_intel_action_2.disabled = not GameState.can_afford_patch(3)
+
+	var bar_cols: Array[Color] = [UITokens.SUCCESS_GREEN, UITokens.REWARD_GOLD, UITokens.WARNING_ORANGE, UITokens.THREAT_RED]
+	for idx: int in range(_intel_risk_bars.size()):
+		_intel_risk_bars[idx].color = bar_cols[idx] if idx < risk_rank else Color(0.12, 0.22, 0.36, 0.75)
+
+
+func _on_intel_action_1() -> void:
+	if _selected_tower != null and is_instance_valid(_selected_tower):
+		if _selected_tower.upgrade():
+			_refresh_inspector()
+			_refresh_target_intel()
+		return
+	var spw: Node = get_tree().get_first_node_in_group("wave_spawner_group")
+	if spw == null:
+		return
+	var rid: String = _selected_enemy.route_id if (_selected_enemy != null and is_instance_valid(_selected_enemy)) else (_selected_gateway_id if not _selected_gateway_id.is_empty() else "east")
+	if GameState.spend_patch_points(4):
+		spw.call("isolate_specific_gateway", rid, true)
+		_refresh_target_intel()
+
+
+func _on_intel_action_2() -> void:
+	if _selected_tower != null and is_instance_valid(_selected_tower):
+		AudioManager.play_sfx("ui_click")
+		_selected_tower.cycle_targeting_mode()
+		_refresh_inspector()
+		_refresh_target_intel()
+		return
+	var spw: Node = get_tree().get_first_node_in_group("wave_spawner_group")
+	if _selected_enemy != null and is_instance_valid(_selected_enemy):
+		Events.emergency_patch_requested.emit()
+		_refresh_target_intel()
+	elif spw != null and not _selected_gateway_id.is_empty() and spw.has_method("filter_specific_gateway"):
+		var res: Dictionary = spw.call("filter_specific_gateway", _selected_gateway_id) as Dictionary
+		if not bool(res.get("ok", false)):
+			_show_toast(str(res.get("msg", "Need 2 Patch Points!")), true)
+		_refresh_target_intel()
+	else:
+		Events.emergency_patch_requested.emit()
+		_refresh_target_intel()

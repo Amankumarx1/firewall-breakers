@@ -168,6 +168,24 @@ func _draw() -> void:
 		var radius_px: float = data.disable_radius_tiles * TILE_SIZE
 		draw_arc(Vector2.ZERO, radius_px, 0.0, TAU, 36, Color(UITokens.NEON_PURPLE.r, UITokens.NEON_PURPLE.g, UITokens.NEON_PURPLE.b, _boss_pulse_alpha), 2.5)
 		draw_circle(Vector2.ZERO, radius_px, Color(UITokens.NEON_PURPLE.r, UITokens.NEON_PURPLE.g, UITokens.NEON_PURPLE.b, _boss_pulse_alpha * 0.15))
+	if _is_dead or data == null:
+		return
+	var pip_x: float = -12.0
+	var pip_y: float = -39.0 if data.is_boss else -23.0
+	if not is_patched and not data.immune_to_tower_ids.is_empty():
+		draw_rect(Rect2(pip_x, pip_y, 5.0, 3.0), UITokens.NEON_PURPLE)
+		pip_x += 7.0
+	elif not is_patched and data.armor_vs_non_counter > 0.0:
+		draw_rect(Rect2(pip_x, pip_y, 5.0, 3.0), UITokens.WARNING_ORANGE)
+		pip_x += 7.0
+	if is_patched:
+		draw_rect(Rect2(pip_x, pip_y, 5.0, 3.0), UITokens.REWARD_GOLD)
+		pip_x += 7.0
+	if _slow_amount > 0.0:
+		draw_rect(Rect2(pip_x, pip_y, 5.0, 3.0), UITokens.NEON_CYAN)
+		pip_x += 7.0
+	if data.is_hidden and is_revealed:
+		draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(0.0, 0.90, 1.0, 0.55), 1.5)
 
 
 func _trigger_ransomware_pulse() -> void:
@@ -334,6 +352,7 @@ func _update_visuals() -> void:
 	if sprite != null:
 		sprite.modulate = _get_base_modulate()
 	_update_hp_bar()
+	queue_redraw()
 
 
 func _update_hp_bar() -> void:
