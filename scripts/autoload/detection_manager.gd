@@ -29,12 +29,15 @@ var _threshold_40_hit: bool = false
 var _threshold_70_hit: bool = false
 var _threshold_100_hit: bool = false
 var _spotted_units: Dictionary = {} # instance_id:int -> float remaining ttl
+var _honeypot_touched_units: Dictionary = {} # instance_id:int -> bool (cleared per spawn/reset)
 var _recent_reasons: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	Events.unit_spotted.connect(_on_unit_spotted)
 	Events.unit_destroyed.connect(_on_unit_destroyed)
+	Events.unit_launched.connect(_on_unit_lifecycle)
+	Events.unit_reached_target.connect(_on_unit_lifecycle)
 	Events.ability_used.connect(_on_ability_used)
 
 
@@ -43,6 +46,10 @@ func _exit_tree() -> void:
 		Events.unit_spotted.disconnect(_on_unit_spotted)
 	if Events.unit_destroyed.is_connected(_on_unit_destroyed):
 		Events.unit_destroyed.disconnect(_on_unit_destroyed)
+	if Events.unit_launched.is_connected(_on_unit_lifecycle):
+		Events.unit_launched.disconnect(_on_unit_lifecycle)
+	if Events.unit_reached_target.is_connected(_on_unit_lifecycle):
+		Events.unit_reached_target.disconnect(_on_unit_lifecycle)
 	if Events.ability_used.is_connected(_on_ability_used):
 		Events.ability_used.disconnect(_on_ability_used)
 
@@ -58,6 +65,7 @@ func reset_mission(p_hardened: bool = false, p_active: bool = true) -> void:
 	_threshold_70_hit = false
 	_threshold_100_hit = false
 	_spotted_units.clear()
+	_honeypot_touched_units.clear()
 	_recent_reasons.clear()
 	Events.detection_changed.emit(0.0, MAX_DETECTION, 0.0)
 
@@ -164,6 +172,11 @@ func _on_unit_spotted(unit: Node2D, detector_tower_id: String) -> void:
 	if not is_active or _threshold_100_hit:
 		return
 	if detector_tower_id == "honeypot":
+		var u_key: int = unit.get_instance_id() if unit != null and is_instance_valid(unit) else 0
+		if u_key != 0:
+			if _honeypot_touched_units.has(u_key):
+				return
+			_honeypot_touched_units[u_key] = true
 		add_detection(HONEYPOT_SPIKE, "honeypot_triggered")
 		return
 	if detector_tower_id in ["ids_ips", "edr_sentinel"] and unit != null and is_instance_valid(unit):
@@ -176,7 +189,14 @@ func _on_unit_spotted(unit: Node2D, detector_tower_id: String) -> void:
 		_quiet_timer = 0.0
 
 
-func _on_unit_destroyed(_unit: Node2D, unit_id: String, killer_tower_id: String) -> void:
+func _on_unit_lifecycle(unit: Node2D, _arg2: Variant = null, _arg3: Variant = null) -> void:
+	if unit != null and is_instance_valid(unit):
+		_honeypot_touched_units.erase(unit.get_instance_id())
+
+
+func _on_unit_destroyed(unit: Node2D, unit_id: String, killer_tower_id: String) -> void:
+	if unit != null and is_instance_valid(unit):
+		_honeypot_touched_units.erase(unit.get_instance_id())
 	if not is_active or _threshold_100_hit:
 		return
 	add_detection(UNIT_DESTROYED_SPIKE, "destroyed:%s_by_%s" % [unit_id, killer_tower_id])

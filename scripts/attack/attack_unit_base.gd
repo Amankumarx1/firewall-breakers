@@ -20,6 +20,9 @@ var _exfil_used: bool = false
 var _exfil_channel_registered: bool = false
 var _sig_evasion_timer: float = 0.0
 var _delayed_activation_timer: float = 0.0
+var _creds_harvested: bool = false
+var _in_db_ready: bool = false
+var is_selected_unit: bool = false
 var _last_attacker_id: String = ""
 
 
@@ -40,6 +43,9 @@ func activate_from_pool(p_data: AttackUnitData, start_progress: float, p_route_i
 	_exfil_channel_registered = false
 	_sig_evasion_timer = p_data.signature_evasion_sec if p_data != null else 0.0
 	_delayed_activation_timer = p_data.delayed_activation_sec if p_data != null else 0.0
+	_creds_harvested = false
+	_in_db_ready = false
+	is_selected_unit = false
 	_last_attacker_id = ""
 	visible = true
 	set_process(true)
@@ -59,6 +65,9 @@ func reset_for_pool() -> void:
 	_clear_exfil_channel()
 	_sig_evasion_timer = 0.0
 	_delayed_activation_timer = 0.0
+	_creds_harvested = false
+	_in_db_ready = false
+	is_selected_unit = false
 	_slow_amount = 0.0
 	_slow_timer = 0.0
 	for sig: Signal in [died, reached_server, exfil_completed]:
@@ -164,6 +173,24 @@ func _process(delta: float) -> void:
 		_sig_evasion_timer = maxf(0.0, _sig_evasion_timer - delta)
 	if _delayed_activation_timer > 0.0:
 		_delayed_activation_timer = maxf(0.0, _delayed_activation_timer - delta)
+
+	if AttackManager.is_active and not AttackManager.mission_finished:
+		var rm: RouteManager = get_tree().get_first_node_in_group("route_manager_group") as RouteManager if get_tree() != null else null
+		if rm != null:
+			var seg: Dictionary = rm.get_segment_at_pos(rm.to_local(global_position))
+			var sid: String = str(seg.get("id", "")).to_lower()
+			var sname: String = str(seg.get("name", ""))
+			if data.id == "phishing_bait" and not _creds_harvested and not is_credential_blocked and sid in ["employee", "identity", "subway"]:
+				_creds_harvested = true
+				AttackManager.add_budget(20, "Phishing Cred Harvest")
+				Events.floating_text_requested.emit("CREDS +$20", global_position + Vector2(-24, -18), UITokens.REWARD_GOLD)
+			elif data.id == "data_exfiltrator" and not _exfil_used:
+				var now_db: bool = AttackManager.is_database_zone(sid, sname)
+				if now_db != _in_db_ready:
+					_in_db_ready = now_db
+					if _in_db_ready:
+						Events.floating_text_requested.emit("EXFIL READY!", global_position + Vector2(-26, -20), UITokens.SUCCESS_GREEN)
+					queue_redraw()
 	if _obfuscate_timer > 0.0:
 		_obfuscate_timer = maxf(0.0, _obfuscate_timer - delta)
 		if _obfuscate_timer <= 0.0:
@@ -193,6 +220,10 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 17.0, 0.0, TAU, 16, Color("#B56AFF"), 1.5)
 	if _exfil_timer > 0.0:
 		draw_arc(Vector2.ZERO, 19.0, 0.0, TAU, 20, Color("#4ADE80"), 2.0)
+	elif _in_db_ready:
+		draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 16, Color(0.29, 0.87, 0.50, 0.7), 1.5)
+	if is_selected_unit:
+		draw_arc(Vector2.ZERO, 21.0, 0.0, TAU, 24, UITokens.NEON_CYAN, 2.0)
 
 
 func _die() -> void:

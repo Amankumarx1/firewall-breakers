@@ -241,10 +241,13 @@ func notify_rate_limiter_scrub() -> void:
 
 
 func _draw() -> void:
-	if data == null:
+	if data == null or not is_revealed_to_attacker:
 		return
 	var r_px: float = get_effective_range_tiles() * TILE_SIZE
 	var r_sq: float = r_px * r_px
+	if _temp_attacker_reveal_timer > 0.0 and not is_selected and not is_hovered:
+		draw_circle(Vector2.ZERO, r_px, Color(0.0, 0.85, 1.0, 0.06))
+		draw_arc(Vector2.ZERO, r_px, 0.0, TAU, 36, Color(0.0, 0.85, 1.0, 0.35), 1.2)
 	if is_selected or is_hovered:
 		draw_circle(Vector2.ZERO, r_px, UITokens.RANGE_RING_FILL)
 		draw_arc(Vector2.ZERO, r_px, 0.0, TAU, 48, UITokens.RANGE_RING_STROKE, 1.5)
@@ -592,7 +595,7 @@ func _pulse_rate_limiter() -> bool:
 			if not enemy.is_revealed:
 				enemy.reveal()
 			Events.unit_spotted.emit(enemy, "honeypot")
-			if not GameState.wave_honeypot_rp_awarded:
+			if not AttackManager.is_active and not GameState.wave_honeypot_rp_awarded:
 				GameState.wave_honeypot_rp_awarded = true
 				ProgressManager.award_research_points(1, "Honeypot Threat Intel")
 				Events.floating_text_requested.emit("+1 RP INTEL", global_position + Vector2(-22, -20), UITokens.REWARD_GOLD)

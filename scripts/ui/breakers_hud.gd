@@ -18,6 +18,7 @@ var _budget_lbl: Label
 var _ep_lbl: Label
 var _det_bar: ProgressBar
 var _det_lbl: Label
+var _det_fill_sb: StyleBoxFlat
 var _obj_bar: ProgressBar
 var _obj_lbl: Label
 var _speed_btn: Button
@@ -98,7 +99,14 @@ func bind_mission(p_ctrl: BreakersMissionController, p_mission: MissionData) -> 
 	controller = p_ctrl
 	mission = p_mission
 	if mission != null:
-		_mission_lbl.text = "CH %d · %s" % [mission.chapter, mission.title.to_upper()]
+		var mode_tag: String = ""
+		if AttackManager.sandbox_range_mode:
+			mode_tag = " [ATTACK RANGE]"
+		elif not AttackManager.active_challenge.is_empty():
+			mode_tag = " [CHALLENGE]"
+		elif GameState.hardened_mode:
+			mode_tag = " [HARDENED]"
+		_mission_lbl.text = "CH %d · %s%s" % [mission.chapter, mission.title.to_upper(), mode_tag]
 		_roe_title.text = "RULES OF ENGAGEMENT — %s" % mission.title.to_upper()
 		_roe_body.text = "[b]SCOPE:[/b] %s\n\n[b]AUTHORIZATION:[/b] %s\n\n[b]OUT OF BOUNDS:[/b] %s\n\n[b]MISSION BRIEFING:[/b] %s" % [
 			mission.roe_scope,
@@ -122,7 +130,25 @@ func _process(delta: float) -> void:
 	_last_hud_refresh += delta
 	if _last_hud_refresh >= 0.12:
 		_last_hud_refresh = 0.0
+		if _speed_btn != null and controller != null:
+			_speed_btn.text = "2x SPEED" if controller._speed_mult > 1.5 else "1x SPEED"
 		_refresh_dynamic_bars()
+
+
+func queue_deck_slot(slot_idx: int) -> void:
+	var vis_ids: Array[String] = []
+	for uid_k: Variant in _unit_btns.keys():
+		var uid_s: String = str(uid_k)
+		var is_core: bool = _core_unit_ids.has(uid_s)
+		if (is_core and not _specialist_page) or (not is_core and _specialist_page):
+			vis_ids.append(uid_s)
+	if slot_idx >= 0 and slot_idx < vis_ids.size():
+		var res: Dictionary = AttackManager.queue_unit_for_wave(vis_ids[slot_idx], AttackManager.selected_route_id)
+		if not bool(res.get("ok", false)):
+			Events.toast_requested.emit(str(res.get("msg", "Unavailable")), true)
+		else:
+			AudioManager.play_sfx("ui_click")
+		refresh_view()
 
 
 func _refresh_dynamic_bars() -> void:
@@ -132,26 +158,32 @@ func _refresh_dynamic_bars() -> void:
 	_det_bar.value = det
 	var state_str: String = DetectionManager.get_alert_state().to_upper()
 	_det_lbl.text = "DETECTION: %.0f%% [%s]" % [det, state_str]
-	_det_lbl.add_theme_color_override(
-		"font_color",
-		RED_ACCENT if det >= 70.0 else (UITokens.WARNING_ORANGE if det >= 40.0 else UITokens.NEON_CYAN)
-	)
+	var det_col: Color = RED_ACCENT if det >= 70.0 else (UITokens.WARNING_ORANGE if det >= 40.0 else UITokens.NEON_CYAN)
+	_det_lbl.add_theme_color_override("font_color", det_col)
+	if _det_fill_sb != null:
+		_det_fill_sb.bg_color = det_col
 	var obj: float = AttackManager.objective_progress
 	_obj_bar.value = obj
 	_obj_lbl.text = "OBJECTIVE: %.0f%%" % obj
 
+	var banned: Array = AttackManager.active_challenge.get("banned_abilities", []) as Array if not AttackManager.active_challenge.is_empty() else []
 	for aid: Variant in _ability_btns.keys():
 		var aid_s: String = str(aid)
 		var btn: Button = _ability_btns[aid] as Button
 		var ab: AbilityData = GameState.get_ability_data(aid_s)
 		var cd: float = AttackManager.get_cooldown_remaining(aid_s)
-		var base_txt: String = "%s (%d EP)" % [ab.display_name.to_upper() if ab != null else aid_s.to_upper(), ab.ep_cost if ab != null else 1]
-		if cd > 0.05:
-			btn.text = "%s\n%.0fs" % [base_txt, ceilf(cd)]
+		var key_map: Dictionary = {"scan": "Q", "spoof": "W", "pivot": "E", "obfuscate": "R", "exfil": "T"}
+		var k_tag: String = "[%s] " % str(key_map.get(aid_s, ""))
+		var base_txt: String = "%s%s (%d EP)" % [k_tag, ab.display_name.to_upper() if ab != null else aid_s.to_upper(), ab.ep_cost if ab != null else 1]
+		if banned.has(aid_s):
+			btn.text = "%s · LOCKED" % [k_tag + (ab.display_name.to_upper() if ab != null else aid_s.to_upper())]
+			btn.disabled = true
+		elif cd > 0.05:
+			btn.text = "%s · %.0fs" % [base_txt, ceilf(cd)]
 			btn.disabled = true
 		else:
 			btn.text = "%s%s" % [base_txt, " [ARMED]" if AttackManager.selected_ability_id == aid_s else ""]
-			btn.disabled = (ab != null and AttackManager.exploit_points < ab.ep_cost) or AttackManager.mission_finished
+			btn.disabled = (ab != null and AttackManager.exploit_points < ab.ep_cost and not AttackManager.sandbox_range_mode) or AttackManager.mission_finished
 
 
 func refresh_view() -> void:
@@ -162,14 +194,19 @@ func refresh_view() -> void:
 	_budget_lbl.text = "BUDGET: $%d" % AttackManager.budget
 	_ep_lbl.text = "EP: %d" % AttackManager.exploit_points
 
+	var forced_gw: String = str(AttackManager.active_challenge.get("single_gateway", "")) if not AttackManager.active_challenge.is_empty() else ""
 	for rid: Variant in _route_btns.keys():
 		var rb: Button = _route_btns[rid] as Button
-		var is_sel: bool = (AttackManager.selected_route_id == str(rid))
-		rb.modulate = Color(1.0, 1.0, 1.0, 1.0) if is_sel else Color(0.65, 0.72, 0.85, 0.9)
+		var rid_str: String = str(rid)
+		var is_sel: bool = (AttackManager.selected_route_id == rid_str)
+		var gw_locked: bool = (not forced_gw.is_empty() and rid_str != forced_gw)
+		rb.disabled = gw_locked
+		rb.modulate = Color(0.45, 0.45, 0.55, 0.5) if gw_locked else (Color(1.0, 1.0, 1.0, 1.0) if is_sel else Color(0.65, 0.72, 0.85, 0.9))
 
 	var q: Array[Dictionary] = AttackManager.get_queued_entries()
 	if q.is_empty():
 		_queue_lbl.text = "Queue: Empty — pick a gateway & unit"
+		_launch_btn.text = "LAUNCH WAVE"
 	else:
 		var counts: Dictionary = {}
 		for e: Dictionary in q:
@@ -179,6 +216,7 @@ func refresh_view() -> void:
 		for kv: Variant in counts.keys():
 			parts.append("%sx%d" % [str(kv), int(counts[kv])])
 		_queue_lbl.text = "Queue ($%d): %s" % [AttackManager.get_queued_cost(), ", ".join(parts)]
+		_launch_btn.text = "LAUNCH WAVE (%d)" % q.size()
 
 	var can_loadout: bool = (controller != null and controller.stage == BreakersMissionController.MissionStage.RECON_LOADOUT)
 	_undo_btn.disabled = (not can_loadout or q.is_empty())
@@ -205,6 +243,8 @@ func refresh_view() -> void:
 			_mode_hint_lbl.text = "RECON & LOADOUT: SCAN for controls, build queue, or Launch Wave"
 		else:
 			_mode_hint_lbl.text = "EXECUTION: Click a moving unit to target SPOOF, PIVOT, or EXFIL"
+	if _speed_btn != null and controller != null:
+		_speed_btn.text = "2x SPEED" if controller._speed_mult > 1.5 else "1x SPEED"
 	_refresh_dynamic_bars()
 
 
@@ -265,6 +305,10 @@ func _build_ui() -> void:
 	_det_bar.max_value = 100.0
 	_det_bar.show_percentage = false
 	_det_bar.custom_minimum_size = Vector2(140.0, 14.0)
+	_det_fill_sb = StyleBoxFlat.new()
+	_det_fill_sb.bg_color = UITokens.NEON_CYAN
+	_det_fill_sb.set_corner_radius_all(3)
+	_det_bar.add_theme_stylebox_override("fill", _det_fill_sb)
 	det_v.add_child(_det_lbl)
 	det_v.add_child(_det_bar)
 	top_h.add_child(det_v)
@@ -320,7 +364,7 @@ func _build_ui() -> void:
 	_bottom_dock.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_bottom_dock.offset_left = 12.0
 	_bottom_dock.offset_right = -12.0
-	_bottom_dock.offset_top = -152.0
+	_bottom_dock.offset_top = -182.0
 	_bottom_dock.offset_bottom = -8.0
 	add_child(_bottom_dock)
 
@@ -402,7 +446,7 @@ func _build_ui() -> void:
 	)
 	_range_bar.add_child(r_rst)
 
-	# Middle row: 6/6 Unit Deck + Page Toggle + 5 Ability buttons
+	# Middle row 1: Core/Specialist Switcher + 6 Attack Units
 	var deck_row := HBoxContainer.new()
 	deck_row.add_theme_constant_override("separation", 6)
 	dock_v.add_child(deck_row)
@@ -416,11 +460,19 @@ func _build_ui() -> void:
 	)
 	deck_row.add_child(_deck_page_btn)
 
+	var core_slot_idx: int = 0
+	var spec_slot_idx: int = 0
 	for ud: AttackUnitData in GameState.get_attack_unit_catalog(true):
 		var uid: String = ud.id
+		var is_core_u: bool = _core_unit_ids.has(uid)
+		var hk: int = (core_slot_idx + 1) if is_core_u else (spec_slot_idx + 1)
+		if is_core_u:
+			core_slot_idx += 1
+		else:
+			spec_slot_idx += 1
 		var ub := Button.new()
 		ub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ub.text = "%s\n$%d%s" % [ud.display_name, ud.deploy_cost, " (x%d)" % ud.group_size if ud.group_size > 1 else ""]
+		ub.text = "[%d] %s\n$%d%s" % [hk, ud.display_name, ud.deploy_cost, " (x%d)" % ud.group_size if ud.group_size > 1 else ""]
 		ub.tooltip_text = "%s — %s" % [ud.role_summary, ud.behavior_line]
 		ub.pressed.connect(func() -> void:
 			var res: Dictionary = AttackManager.queue_unit_for_wave(uid, AttackManager.selected_route_id)
@@ -433,8 +485,10 @@ func _build_ui() -> void:
 		_unit_btns[uid] = ub
 		deck_row.add_child(ub)
 
-	var sep := VSeparator.new()
-	deck_row.add_child(sep)
+	# Middle row 2: 5 Active Red-Team Abilities (with hotkeys Q/W/E/R/T)
+	var ab_row := HBoxContainer.new()
+	ab_row.add_theme_constant_override("separation", 6)
+	dock_v.add_child(ab_row)
 
 	for aid: String in ["scan", "spoof", "pivot", "obfuscate", "exfil"]:
 		var ab: AbilityData = GameState.get_ability_data(aid)
@@ -449,7 +503,7 @@ func _build_ui() -> void:
 			refresh_view()
 		)
 		_ability_btns[aid] = ab_btn
-		deck_row.add_child(ab_btn)
+		ab_row.add_child(ab_btn)
 
 	_mode_hint_lbl = Label.new()
 	_mode_hint_lbl.add_theme_font_size_override("font_size", 11)
@@ -605,6 +659,7 @@ func _populate_debrief(stats: Dictionary) -> void:
 			_next_btn.text = "NEXT CAMPAIGN MISSION" if idx_next >= 0 else "NEXT MISSION"
 
 	for ch: Node in _playbook_box.get_children():
+		_playbook_box.remove_child(ch)
 		ch.queue_free()
 	var rows: Array = stats.get("playbook", []) as Array
 	if rows.is_empty():

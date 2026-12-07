@@ -55,6 +55,8 @@ var _advanced_ops: Array[Dictionary] = []
 
 var _selected_mission_idx: int = 0
 var _selected_enc_idx: int = 0
+var _chapter_filter: int = 0 # 0 = ALL, 1..7 = Chapter filter
+var _chapter_filter_btns: Array[Button] = []
 var _difficulty_mode: String = "standard"
 
 var _ops_panel: Control
@@ -251,9 +253,30 @@ func _build_ui() -> void:
 	_ops_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	stack.add_child(_ops_panel)
 
+	var left_col := VBoxContainer.new()
+	left_col.custom_minimum_size = Vector2(400.0, 0.0)
+	left_col.add_theme_constant_override("separation", 6)
+	_ops_panel.add_child(left_col)
+
+	var ch_filter_row := HBoxContainer.new()
+	ch_filter_row.add_theme_constant_override("separation", 4)
+	left_col.add_child(ch_filter_row)
+	for fch: int in range(0, 8):
+		var fb := Button.new()
+		fb.text = "ALL" if fch == 0 else "C%d" % fch
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.add_theme_font_size_override("font_size", 11)
+		var fch_copy: int = fch
+		fb.pressed.connect(func() -> void:
+			_chapter_filter = fch_copy
+			_refresh_missions()
+		)
+		_chapter_filter_btns.append(fb)
+		ch_filter_row.add_child(fb)
+
 	var m_scroll := ScrollContainer.new()
-	m_scroll.custom_minimum_size = Vector2(380.0, 0.0)
-	_ops_panel.add_child(m_scroll)
+	m_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_col.add_child(m_scroll)
 
 	_mission_list_box = VBoxContainer.new()
 	_mission_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -383,6 +406,7 @@ func _refresh_advanced_ops() -> void:
 	if _adv_box == null:
 		return
 	for ch: Node in _adv_box.get_children():
+		_adv_box.remove_child(ch)
 		ch.queue_free()
 	for a_dict: Dictionary in _advanced_ops:
 		var card := PanelContainer.new()
@@ -426,6 +450,7 @@ func _refresh_challenges() -> void:
 	if _chal_box == null:
 		return
 	for ch: Node in _chal_box.get_children():
+		_chal_box.remove_child(ch)
 		ch.queue_free()
 	for c_dict: Dictionary in _challenges:
 		var card := PanelContainer.new()
@@ -479,23 +504,38 @@ func _refresh_header_stats() -> void:
 
 
 func _refresh_missions() -> void:
+	for b_idx: int in range(_chapter_filter_btns.size()):
+		var f_btn: Button = _chapter_filter_btns[b_idx]
+		f_btn.add_theme_color_override("font_color", UITokens.NEON_CYAN if b_idx == _chapter_filter else UITokens.MUTED_TEXT)
 	for ch: Node in _mission_list_box.get_children():
+		_mission_list_box.remove_child(ch)
 		ch.queue_free()
+	var first_visible: int = -1
 	for i: int in range(_missions.size()):
 		var md: MissionData = _missions[i]
+		if _chapter_filter > 0 and md.chapter != _chapter_filter:
+			continue
+		if first_visible < 0:
+			first_visible = i
 		var rec: Dictionary = ProgressManager.completed_missions.get("breakers_%s" % md.id, {}) as Dictionary
 		var st: int = int(rec.get("stars", 0))
 		var star_str: String = " [%d★]" % st if st > 0 else " [NEW]"
 		var btn := Button.new()
 		btn.text = "Ch%d · %s (%s)%s" % [md.chapter, md.title, md.map_id.replace("_", " ").capitalize(), star_str]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0.0, 42.0)
+		btn.custom_minimum_size = Vector2(0.0, 40.0)
+		var is_sel_m: bool = (i == _selected_mission_idx)
+		btn.add_theme_color_override("font_color", RED_ACCENT if is_sel_m else UITokens.BLUE_LIGHT)
 		var idx_copy: int = i
 		btn.pressed.connect(func() -> void:
 			_selected_mission_idx = idx_copy
-			_show_mission_detail()
+			_refresh_missions()
 		)
 		_mission_list_box.add_child(btn)
+	if first_visible >= 0 and (_chapter_filter > 0 and _missions[clampi(_selected_mission_idx, 0, _missions.size() - 1)].chapter != _chapter_filter):
+		_selected_mission_idx = first_visible
+		_refresh_missions()
+		return
 	_show_mission_detail()
 
 
@@ -521,6 +561,8 @@ func _show_mission_detail() -> void:
 
 func _on_launch_mission() -> void:
 	var idx: int = clampi(_selected_mission_idx, 0, MISSION_PATHS.size() - 1)
+	AttackManager.sandbox_range_mode = false
+	AttackManager.active_challenge.clear()
 	AttackManager.selected_mission_path = MISSION_PATHS[idx]
 	AttackManager.selected_difficulty_override = _difficulty_mode
 	AudioManager.play_sfx("ui_click")
@@ -529,6 +571,7 @@ func _on_launch_mission() -> void:
 
 func _refresh_encyclopedia() -> void:
 	for ch: Node in _enc_list_box.get_children():
+		_enc_list_box.remove_child(ch)
 		ch.queue_free()
 	for i: int in range(_encyclopedia.size()):
 		var entry: Dictionary = _encyclopedia[i]
@@ -569,6 +612,7 @@ func _show_enc_detail() -> void:
 
 func _refresh_quizzes() -> void:
 	for ch: Node in _quiz_box.get_children():
+		_quiz_box.remove_child(ch)
 		ch.queue_free()
 	for i: int in range(_quizzes.size()):
 		var q: Dictionary = _quizzes[i]

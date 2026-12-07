@@ -38,6 +38,11 @@ var _scan_circle_pos: Vector2 = Vector2.ZERO
 var _scan_circle_timer: float = 0.0
 var sandbox_place_tower_id: String = ""
 var _challenge_elapsed: float = 0.0
+var _shake_intensity: float = 0.0
+var _shake_timer: float = 0.0
+var _base_camera_pos: Vector2 = Vector2.ZERO
+var _server_anim_timer: float = 0.0
+var _server_frame: int = 0
 
 
 func _ready() -> void:
@@ -105,6 +110,8 @@ func _connect_signals() -> void:
 	Events.detection_changed.connect(_on_detection_changed)
 	Events.detection_threshold_crossed.connect(_on_detection_threshold_crossed)
 	Events.impact_spark_requested.connect(_on_impact_spark)
+	Events.floating_text_requested.connect(_spawn_floating_text)
+	Events.screen_shake_requested.connect(_on_screen_shake)
 	if ResponsiveManager != null and not ResponsiveManager.layout_changed.is_connected(_on_layout_changed):
 		ResponsiveManager.layout_changed.connect(_on_layout_changed)
 
@@ -118,6 +125,10 @@ func _disconnect_signals() -> void:
 		Events.detection_threshold_crossed.disconnect(_on_detection_threshold_crossed)
 	if Events.impact_spark_requested.is_connected(_on_impact_spark):
 		Events.impact_spark_requested.disconnect(_on_impact_spark)
+	if Events.floating_text_requested.is_connected(_spawn_floating_text):
+		Events.floating_text_requested.disconnect(_spawn_floating_text)
+	if Events.screen_shake_requested.is_connected(_on_screen_shake):
+		Events.screen_shake_requested.disconnect(_on_screen_shake)
 	if ResponsiveManager != null and ResponsiveManager.layout_changed.is_connected(_on_layout_changed):
 		ResponsiveManager.layout_changed.disconnect(_on_layout_changed)
 
@@ -131,12 +142,13 @@ func _fit_battlefield() -> void:
 		return
 	var vp_sz: Vector2 = ResponsiveManager.logical_size if ResponsiveManager != null else get_viewport_rect().size
 	var avail_w: float = maxf(320.0, vp_sz.x - 40.0)
-	var avail_h: float = maxf(240.0, vp_sz.y - 210.0)
+	var avail_h: float = maxf(240.0, vp_sz.y - 252.0)
 	var world_w: float = float(LevelController.MAP_COLS * LevelController.TILE_SIZE)
 	var world_h: float = float(LevelController.MAP_ROWS * LevelController.TILE_SIZE)
 	var z: float = clampf(minf(avail_w / world_w, avail_h / world_h), 0.45, 2.0)
 	camera.zoom = Vector2(z, z)
-	camera.position = Vector2(world_w * 0.5, 56.0 + world_h * 0.5 + 32.0 / z)
+	_base_camera_pos = Vector2(world_w * 0.5, 56.0 + world_h * 0.5 + 58.0 / z)
+	camera.position = _base_camera_pos
 
 
 func accept_roe_and_begin() -> void:
@@ -155,6 +167,11 @@ func toggle_speed() -> float:
 
 
 func select_ability_mode(ability_id: String) -> Dictionary:
+	var chk: Dictionary = AttackManager.can_use_ability(ability_id)
+	if not bool(chk.get("ok", false)):
+		AttackManager.selected_ability_id = ""
+		_refresh_hud()
+		return chk
 	if ability_id == "obfuscate":
 		var res_obf: Dictionary = AttackManager.execute_obfuscate(get_tree())
 		AttackManager.selected_ability_id = ""
@@ -185,6 +202,34 @@ func _trigger_unit_ability(ability_id: String, unit: AttackUnitBase) -> Dictiona
 func _unhandled_input(event: InputEvent) -> void:
 	if AttackManager.mission_finished or stage == MissionStage.ROE or stage == MissionStage.DEBRIEF:
 		return
+	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		var kc: int = (event as InputEventKey).keycode
+		match kc:
+			KEY_Q:
+				select_ability_mode("scan")
+			KEY_W:
+				select_ability_mode("spoof")
+			KEY_E:
+				select_ability_mode("pivot")
+			KEY_R:
+				select_ability_mode("obfuscate")
+			KEY_T:
+				select_ability_mode("exfil")
+			KEY_SPACE:
+				if stage == MissionStage.RECON_LOADOUT and not AttackManager.get_queued_entries().is_empty():
+					launch_queued_wave()
+				elif stage == MissionStage.EXECUTING:
+					toggle_speed()
+					_refresh_hud()
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+				if stage == MissionStage.RECON_LOADOUT and hud != null and hud.has_method("queue_deck_slot"):
+					hud.call("queue_deck_slot", kc - KEY_1)
+			KEY_ESCAPE:
+				if not AttackManager.selected_ability_id.is_empty():
+					AttackManager.selected_ability_id = ""
+					_refresh_hud()
+					get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if not mb.pressed:
@@ -192,6 +237,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var world_pos: Vector2 = get_global_mouse_position()
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			AttackManager.selected_ability_id = ""
+			sandbox_place_tower_id = ""
 			_refresh_hud()
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -229,7 +275,12 @@ func _handle_battlefield_click(world_pos: Vector2) -> void:
 
 	var near_u: AttackUnitBase = _find_nearest_attack_unit(world_pos, 26.0)
 	if near_u != null:
+		if selected_unit != null and is_instance_valid(selected_unit):
+			selected_unit.is_selected_unit = false
+			selected_unit.queue_redraw()
 		selected_unit = near_u
+		selected_unit.is_selected_unit = true
+		selected_unit.queue_redraw()
 		if ab_id in ["spoof", "pivot", "exfil"]:
 			var ures: Dictionary = _trigger_unit_ability(ab_id, near_u)
 			if not bool(ures.get("ok", false)):
@@ -298,6 +349,17 @@ func launch_queued_wave() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	if server_sprite != null and GameState.animations_enabled():
+		_server_anim_timer += delta
+		if _server_anim_timer >= 0.25:
+			_server_anim_timer = 0.0
+			_server_frame = (_server_frame + 1) % 4
+			server_sprite.frame = _server_frame
+	if _shake_timer > 0.0 and camera != null:
+		_shake_timer = maxf(0.0, _shake_timer - delta)
+		camera.position = _base_camera_pos + Vector2(randf_range(-_shake_intensity, _shake_intensity), randf_range(-_shake_intensity, _shake_intensity))
+		if _shake_timer <= 0.0:
+			camera.position = _base_camera_pos
 	if _scan_circle_timer > 0.0:
 		_scan_circle_timer = maxf(0.0, _scan_circle_timer - delta)
 		if _spark_drawer != null:
@@ -491,6 +553,21 @@ func _enter_stage(new_stage: MissionStage, extra: Dictionary = {}) -> void:
 func _refresh_hud() -> void:
 	if hud != null and hud.has_method("refresh_view"):
 		hud.call("refresh_view")
+
+
+func _spawn_floating_text(p_text: String, world_pos: Vector2, p_color: Color) -> void:
+	if effects_container == null or not GameState.show_damage_indicators:
+		return
+	var ft: FloatingText = FloatingText.new()
+	effects_container.add_child(ft)
+	ft.setup(p_text, world_pos, p_color)
+
+
+func _on_screen_shake(intensity: float, duration: float) -> void:
+	if not GameState.full_animations_enabled():
+		return
+	_shake_intensity = maxf(_shake_intensity, intensity)
+	_shake_timer = maxf(_shake_timer, duration)
 
 
 func _on_impact_spark(world_pos: Vector2, color: Color) -> void:
