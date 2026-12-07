@@ -1,0 +1,2 @@
+releases/**/web/*.html text eol=lf
+releases/**/web/*.js text eol=lf
